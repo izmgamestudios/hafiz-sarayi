@@ -3,6 +3,7 @@
 @media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f4f7f5;--bg2:#ffffff;--card:#ffffff;--line:rgba(0,0,0,.12);--txt:#13201a;--mut:#5b6b63}}
 :root[data-theme=light]{--bg:#f4f7f5;--bg2:#ffffff;--card:#ffffff;--line:rgba(0,0,0,.12);--txt:#13201a;--mut:#5b6b63}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 Inter,system-ui,sans-serif}
 a{color:var(--tq)}
 button,.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--bg2);color:var(--txt);border-radius:10px;padding:.5em .9em;cursor:pointer}

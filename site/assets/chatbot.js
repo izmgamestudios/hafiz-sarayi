@@ -8,10 +8,12 @@
     try { const s = JSON.parse(localStorage.getItem('hafiz:settings') || '{}').lang; if (['tr', 'en', 'ar'].includes(s)) return s; } catch {}
     return 'tr';
   };
+  // Uygulamayla aynı anonim ad (yoksa üretilir): bildirimler bu adla gelir
+  const ANON = (() => { let a = ''; try { a = JSON.parse(localStorage.getItem('hafiz:anon') || '""'); } catch {} if (!/^anonim\d{4,6}$/.test(a)){ a = 'anonim' + (1000 + Math.floor(Math.random() * 999000)); try { localStorage.setItem('hafiz:anon', JSON.stringify(a)); } catch {} } return a; })();
   const U = {
-    tr: { title: 'Yardım', hi: 'Selamün aleyküm! 👋 Hafız Sarayı hakkında soru sorabilir ya da öneri, istek veya hata bildirebilirsin.', ph: 'Sorunu yaz…', send: 'Gönder', none: 'Bunu tam anlayamadım. Aşağıdan bir konu seç ya da bize yaz:', report: '📝 Öneri / hata bildir', kinds: { oneri: '💡 Öneri', istek: '🙋 İstek', hata: '🐞 Hata', soru: '❓ Soru' }, askKind: 'Ne bildirmek istersin?', askBody: 'Kısaca anlat. Hangi sayfada, hangi surede/ayette olduğunu yazarsan çok yardımcı olur.', askContact: 'Sana dönmemizi istersen e-posta ya da telefonunu yaz (isteğe bağlı). Boş geçmek için “Geç” de.', skip: 'Geç', thanks: '✅ Teşekkürler! Bildirimin ekibimize ulaştı. Allah razı olsun.', fail: 'Gönderilemedi. E-postayla iletebilirsin:', more: 'Başka bir konu:', open: 'Yardım ve SSS', close: 'Kapat' },
-    en: { title: 'Help', hi: 'Peace be upon you! 👋 Ask about Hafız Sarayı, or send a suggestion, request or bug report.', ph: 'Type your question…', send: 'Send', none: 'I didn’t quite get that. Pick a topic below or write to us:', report: '📝 Suggest / report', kinds: { oneri: '💡 Suggestion', istek: '🙋 Request', hata: '🐞 Bug', soru: '❓ Question' }, askKind: 'What would you like to send?', askBody: 'Tell us briefly. Mention the page, surah or ayah if you can.', askContact: 'Leave an email or phone if you’d like a reply (optional). Say “Skip” to leave it empty.', skip: 'Skip', thanks: '✅ Thank you! Your message reached our team.', fail: 'Could not send. You can email it:', more: 'Another topic:', open: 'Help & FAQ', close: 'Close' },
-    ar: { title: 'مساعدة', hi: 'السلام عليكم! 👋 اسأل عن قصر الحافظ أو أرسل اقتراحًا أو طلبًا أو بلاغ خطأ.', ph: 'اكتب سؤالك…', send: 'إرسال', none: 'لم أفهم تمامًا. اختر موضوعًا أو راسلنا:', report: '📝 اقتراح / بلاغ', kinds: { oneri: '💡 اقتراح', istek: '🙋 طلب', hata: '🐞 خطأ', soru: '❓ سؤال' }, askKind: 'ماذا تريد أن ترسل؟', askBody: 'اشرح باختصار، واذكر الصفحة أو السورة أو الآية إن أمكن.', askContact: 'اترك بريدًا أو هاتفًا إن أردت الرد (اختياري). قل «تخطَّ» لتركه فارغًا.', skip: 'تخطَّ', thanks: '✅ شكرًا لك! وصل بلاغك إلى فريقنا.', fail: 'تعذر الإرسال. يمكنك المراسلة بالبريد:', more: 'موضوع آخر:', open: 'المساعدة والأسئلة', close: 'إغلاق' },
+    tr: { title: 'Yardım', hi: 'Selamün aleyküm! 👋 Hafız Sarayı hakkında soru sorabilir ya da öneri, istek veya hata bildirebilirsin.', ph: 'Sorunu yaz…', send: 'Gönder', none: 'Bunu tam anlayamadım. Aşağıdan bir konu seç ya da bize yaz:', report: '📝 Öneri / hata bildir', kinds: { oneri: '💡 Öneri', istek: '🙋 İstek', hata: '🐞 Hata', soru: '❓ Soru' }, askKind: 'Ne bildirmek istersin?', askBody: 'Kısaca anlat. Hangi sayfada, hangi surede/ayette olduğunu yazarsan çok yardımcı olur.', askContact: 'Sana dönmemizi istersen e-posta ya da telefonunu yaz (isteğe bağlı). Boş geçmek için “Geç” de. Bildirimin {a} adıyla gelir.', skip: 'Geç', thanks: '✅ Teşekkürler! Bildirimin ekibimize ulaştı. Allah razı olsun.', fail: 'Gönderilemedi. E-postayla iletebilirsin:', more: 'Başka bir konu:', open: 'Yardım ve SSS', close: 'Kapat' },
+    en: { title: 'Help', hi: 'Peace be upon you! 👋 Ask about Hafız Sarayı, or send a suggestion, request or bug report.', ph: 'Type your question…', send: 'Send', none: 'I didn’t quite get that. Pick a topic below or write to us:', report: '📝 Suggest / report', kinds: { oneri: '💡 Suggestion', istek: '🙋 Request', hata: '🐞 Bug', soru: '❓ Question' }, askKind: 'What would you like to send?', askBody: 'Tell us briefly. Mention the page, surah or ayah if you can.', askContact: 'Leave an email or phone if you’d like a reply (optional). Say “Skip” to leave it empty. Your message arrives as {a}.', skip: 'Skip', thanks: '✅ Thank you! Your message reached our team.', fail: 'Could not send. You can email it:', more: 'Another topic:', open: 'Help & FAQ', close: 'Close' },
+    ar: { title: 'مساعدة', hi: 'السلام عليكم! 👋 اسأل عن قصر الحافظ أو أرسل اقتراحًا أو طلبًا أو بلاغ خطأ.', ph: 'اكتب سؤالك…', send: 'إرسال', none: 'لم أفهم تمامًا. اختر موضوعًا أو راسلنا:', report: '📝 اقتراح / بلاغ', kinds: { oneri: '💡 اقتراح', istek: '🙋 طلب', hata: '🐞 خطأ', soru: '❓ سؤال' }, askKind: 'ماذا تريد أن ترسل؟', askBody: 'اشرح باختصار، واذكر الصفحة أو السورة أو الآية إن أمكن.', askContact: 'اترك بريدًا أو هاتفًا إن أردت الرد (اختياري). قل «تخطَّ» لتركه فارغًا. يصل بلاغك باسم {a}.', skip: 'تخطَّ', thanks: '✅ شكرًا لك! وصل بلاغك إلى فريقنا.', fail: 'تعذر الإرسال. يمكنك المراسلة بالبريد:', more: 'موضوع آخر:', open: 'المساعدة والأسئلة', close: 'إغلاق' },
   };
   // SSS: anahtar sözcükler (küçük harf, Türkçe karakterler sadeleştirilmiş) + cevap + bağlantılar
   const FAQ = [
@@ -131,9 +133,9 @@
   async function flowStep(v){
     const l = lang();
     if (flow.step === 'kind'){ flow = { step: 'body', kind: 'oneri' }; }
-    if (flow.step === 'body'){ flow.body = v.slice(0, 3000); flow.step = 'contact'; say(U[l].askContact); chips([[U[l].skip, () => { say(U[l].skip, 'me'); flowStep(''); }]]); return; }
+    if (flow.step === 'body'){ flow.body = v.slice(0, 3000); flow.step = 'contact'; say(U[l].askContact.replace('{a}', ANON)); chips([[U[l].skip, () => { say(U[l].skip, 'me'); flowStep(''); }]]); return; }
     if (flow.step === 'contact'){
-      const data = { kind: flow.kind, body: flow.body, contact: (v === U[l].skip ? '' : v).slice(0, 160), page: location.pathname + location.hash, lang: l };
+      const data = { anon: ANON, kind: flow.kind, body: flow.body, contact: (v === U[l].skip ? '' : v).slice(0, 160), page: location.pathname + location.hash, lang: l };
       flow = null;
       try {
         const r = await fetch('/pb/api/collections/feedback/records', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
@@ -147,7 +149,7 @@
   }
   function open(){ if (!box) build(false); box.classList.add('show'); const b = document.getElementById('hbBtn'); if (b) b.style.display = 'none'; relabel(); if (!started){ started = true; say(U[lang()].hi); topics(); } setTimeout(() => inp.focus(), 50); }
   function close(){ box.classList.remove('show'); const b = document.getElementById('hbBtn'); if (b) b.style.display = ''; }
-  window.HafizBot = { open, close, relabel, report: () => { open(); startReport(); } };
+  window.HafizBot = { open, close, relabel, anon: ANON, report: () => { open(); startReport(); } };
   const s = document.currentScript, auto = !s || s.dataset.launcher !== 'off';
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => build(auto)); else build(auto);
 })();

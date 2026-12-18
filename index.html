@@ -98,6 +98,11 @@
     <button id="lpRep" aria-label="Tekrar">🔁 1×</button><button id="lpHold" aria-label="Ayet arası bekle">⏳</button>
   </div>
 </aside>
+<div id="consent" class="hidden" role="dialog" aria-label="Çerez tercihi" style="position:fixed;left:8px;right:8px;bottom:calc(var(--navH) + var(--safe) + 8px);z-index:65;max-width:620px;margin:0 auto;background:var(--panel);border:2px solid var(--gold);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 40px #000b">
+  <b id="cnTitle">🍪 Çerez ve anonim kullanım</b>
+  <span id="cnText" style="font-size:14px;line-height:1.45"></span>
+  <div class="row"><button id="cnYes" class="on grow">Kabul et</button><button id="cnNo" class="grow">Reddet</button><a id="cnMore" href="/cerez-politikasi/" target="_blank" style="align-self:center;color:var(--gold)">Politika</a></div>
+</div>
 <div id="toast"></div>
 <div id="formula" class="hidden" style="position:fixed;left:50%;top:56%;transform:translate(-50%,-50%);z-index:70;width:min(92vw,560px);box-sizing:border-box;background:#0f2a20ee;border:3px solid #e2b857;border-radius:20px;padding:16px 20px;text-align:center;max-width:min(92vw,560px);box-shadow:0 10px 40px #000c;pointer-events:none"><div id="fAr" style="font-family:QuranFont,serif;font-size:clamp(26px,7vw,44px);color:#ffe9a8;direction:rtl;line-height:1.7"></div><div id="fOk" style="color:#e2b857;font-weight:700;margin-top:4px"></div><div id="fTr" class="mut" style="margin-top:2px"></div></div>
 
@@ -291,7 +296,7 @@
 </section>
 
 <section class="sheet hidden" id="shMenu" aria-label="Menü">
-  <header><h2>☰ Menü</h2><button class="x" data-close>✕</button></header>
+  <header><h2>☰ Menü</h2><span class="chip" id="anonChip" title="Anonim kullanıcı adın">👤</span><button class="x" data-close>✕</button></header>
   <div class="body">
     <div class="tiles">
       <button data-open="shSettings"><b>⚙️</b>Ayarlar</button>
@@ -421,12 +426,35 @@ const hlog = store.get('log', { days: {} });
 const dayOf = t => hlog.days[t] || (hlog.days[t] = { sec: 0, ay: {}, xp: 0, first: Date.now(), last: Date.now() });
 let lastAct = Date.now();
 ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(e => addEventListener(e, () => { lastAct = Date.now(); }, { passive: true }));
+/* Anonim kimlik ve anonim kullanım kaydı: yalnızca çerez onayı verilirse, kişisel veri yok */
+const ANON = (() => { let a = store.get('anon', ''); if (!/^anonim\d{4,6}$/.test(a)){ a = 'anonim' + (1000 + Math.floor(Math.random() * 999000)); store.set('anon', a); } return a; })();
+const SID = Math.random().toString(36).slice(2, 12) + Date.now().toString(36).slice(-4);
+const DEVICE = /iPad|Tablet/i.test(navigator.userAgent) ? 'tablet' : /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'mobile' : 'desktop';
+const consentOk = () => store.get('consent', '') === 'yes';
+let chunk = { sec: 0, clicks: 0, views: {}, surahs: {} };
+addEventListener('pointerdown', () => { if (consentOk()) chunk.clicks++; }, { passive: true });
+function flushActivity(){
+  if (!SELF || !consentOk() || (!chunk.sec && !chunk.clicks)) return;
+  const body = JSON.stringify({ anon: ANON, sid: SID, sec: Math.min(900, chunk.sec), clicks: Math.min(5000, chunk.clicks), views: chunk.views, surahs: chunk.surahs, path: location.pathname.slice(0, 120), lang: S.lang, device: DEVICE });
+  chunk = { sec: 0, clicks: 0, views: {}, surahs: {} };
+  try { if (!navigator.sendBeacon('/pb/api/collections/activity/records', new Blob([body], { type: 'application/json' }))) throw 0; }
+  catch { fetch('/pb/api/collections/activity/records', { method: 'POST', headers: { 'content-type': 'application/json' }, body, keepalive: true }).catch(() => {}); }
+}
+setInterval(flushActivity, 60000);
+addEventListener('visibilitychange', () => { if (document.hidden) flushActivity(); });
+addEventListener('pagehide', flushActivity);
 function logTick(sec){
   if (document.hidden) return;
   if (!state.playing && Date.now() - lastAct > 90e3) return;          // 90 sn hareketsizse sayma
   const d = dayOf(todayStr()); d.sec += sec; d.last = Date.now();
   const key = state.surah && state.view !== 'city' ? `${state.surah.id}:${state.ayah}` : 'city';
   d.ay[key] = (d.ay[key] || 0) + sec;
+  if (consentOk()){
+    chunk.sec += sec;
+    const v = state.sheet ? 'sheet:' + state.sheet.replace(/^sh/, '').toLowerCase() : state.playing ? 'listen:' + state.view : state.view;
+    chunk.views[v] = (chunk.views[v] || 0) + sec;
+    if (key !== 'city') chunk.surahs[key] = (chunk.surahs[key] || 0) + sec;
+  }
   const ks = Object.keys(hlog.days).sort(); while (ks.length > 400) delete hlog.days[ks.shift()];   // ~13 ay
   store.set('log', hlog);
 }
@@ -684,7 +712,9 @@ const D = {
   'Okuma hızı': ['Reading speed', 'سرعة القراءة'], 'Duvar altyazıları (bir veya birkaç dil)': ['Wall captions (one or more languages)', 'ترجمات الجدران (لغة أو أكثر)'],
   '🗣 Türkçe okunuş': ['🗣 Turkish pronunciation', '🗣 النطق بالتركية'], '🔤 Latin harfleri': ['🔤 Latin letters', '🔤 الحروف اللاتينية'], '🇹🇷 Türkçe anlam': ['🇹🇷 Turkish meaning', '🇹🇷 المعنى بالتركية'], '🇬🇧 English meaning': ['🇬🇧 English meaning', '🇬🇧 المعنى بالإنجليزية'],
   'Dinlerken': ['While listening', 'أثناء الاستماع'], '📖 Ayetten sonra meali oku': ['📖 Read the meaning after each ayah', '📖 اقرأ المعنى بعد كل آية'], '📚 Ayetten sonra tefsiri oku': ['📚 Read the tafsir after each ayah', '📚 اقرأ التفسير بعد كل آية'],
-  'Tefsir': ['Tafsir', 'التفسير'], 'Önce kısaca yaz.': ['Please write a short note first.', 'اكتب ملاحظة قصيرة أولًا.'],
+  'Tefsir': ['Tafsir', 'التفسير'], 'Gizlilik': ['Privacy', 'الخصوصية'], '📊 Anonim kullanım verisi gönder': ['📊 Send anonymous usage data', '📊 إرسال بيانات استخدام مجهولة'],
+  '🍪 Çerez ve anonim kullanım': ['🍪 Cookies and anonymous usage', '🍪 ملفات تعريف الارتباط والاستخدام المجهول'], 'Kabul et': ['Accept', 'قبول'], 'Reddet': ['Decline', 'رفض'], 'Çerez politikası': ['Cookie policy', 'سياسة الكوكيز'], 'Teşekkürler 🤲': ['Thank you 🤲', 'شكرًا 🤲'],
+  'Hafız Sarayı’nda sana {a} adında anonim bir kullanıcı adı verildi. İzin verirsen yalnızca anonim kullanım bilgileri (hangi ekranda ne kadar kaldığın, tıklama sayısı, hangi ayette çalıştığın) uygulamayı geliştirmek için saklanır. Ad, e-posta, konum gibi kişisel veri toplanmaz; ezber verilerin cihazında kalır.': ['You have been given the anonymous name {a}. If you allow it, only anonymous usage data (time spent on each screen, click counts, which ayah you studied) is stored to improve the app. No personal data such as name, email or location is collected; your memorisation data stays on your device.', 'أُعطيت اسمًا مجهولًا هو {a}. إن سمحت، تُحفظ بيانات استخدام مجهولة فقط (الوقت على كل شاشة، عدد النقرات، الآية التي درستها) لتحسين التطبيق. لا تُجمع بيانات شخصية كالاسم أو البريد أو الموقع، وتبقى بيانات حفظك على جهازك.'], 'Önce kısaca yaz.': ['Please write a short note first.', 'اكتب ملاحظة قصيرة أولًا.'],
   '✅ Gönderildi, Allah razı olsun. Danışmanlarımız inceleyecek.': ['✅ Sent, thank you. Our advisors will review it.', '✅ أُرسل، جزاك الله خيرًا. سيراجعه مستشارونا.'],
   'Gönderilemedi. E-posta: izmgamestudios@gmail.com': ['Could not send. Email: izmgamestudios@gmail.com', 'تعذر الإرسال. البريد: izmgamestudios@gmail.com'],
   'Bildirim kendi sunucunda (hafiz.ortakofis.org) çalışır; önizlemede gönderilemez.': ['Reports work on hafiz.ortakofis.org, not in this preview.', 'البلاغات تعمل على hafiz.ortakofis.org وليس في المعاينة.'], 'Oynatma listem': ['My playlist', 'قائمتي'], 'Kat {a}': ['Floor {a}', 'الطابق {a}'], '🎵 Oynatma listem': ['🎵 My playlists', '🎵 قوائم التشغيل'], '▶ Nereden devam edelim?': ['▶ Where shall we continue?', '▶ من أين نتابع؟'], '▶ Nereden devam?': ['▶ Continue from…', '▶ تابع من…'],
@@ -2609,6 +2639,8 @@ function renderSettings(){
   head(L('Meal / tefsir sesi'));
   segRow([['piper', '🎙 Doğal erkek sesi (açık kaynak)'], ['device', '🤖 Cihaz sesi']], () => S.voice, v => S.voice = v);
   tog('📚 Ayetten sonra tefsiri oku', () => S.playTafsir, v => S.playTafsir = v);
+  head(L('Gizlilik'));
+  tog('📊 Anonim kullanım verisi gönder', () => consentOk(), v => { store.set('consent', v ? 'yes' : 'no'); if (!v) chunk = { sec: 0, clicks: 0, views: {}, surahs: {} }; });
   head(L('Veri'));
   const r = document.createElement('button'); r.textContent = L(resetArm ? '⚠️ Emin misin? Tüm renkler ve XP silinecek. Tekrar bas.' : '🗑 İlerlemeyi sıfırla');
   if (resetArm) r.style.background = 'var(--bad)';
@@ -2744,7 +2776,7 @@ $('ayRepSend').onclick = async () => {
   m.textContent = '…';
   try {
     const r = await fetch('/pb/api/collections/reports/records', { method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ surah: state.surah.id, ayah: state.ayah, word: wcIndex >= 0 ? wcIndex + 1 : 0, kind: $('ayRepKind').value, body: body.slice(0, 2000), contact: $('ayRepContact').value.trim().slice(0, 120) }) });
+      body: JSON.stringify({ anon: ANON, surah: state.surah.id, ayah: state.ayah, word: wcIndex >= 0 ? wcIndex + 1 : 0, kind: $('ayRepKind').value, body: body.slice(0, 2000), contact: $('ayRepContact').value.trim().slice(0, 120) }) });
     if (!r.ok) throw new Error(r.status);
     m.textContent = L('✅ Gönderildi, Allah razı olsun. Danışmanlarımız inceleyecek.'); $('ayRepBody').value = ''; addXP(2);
   } catch { m.textContent = L('Gönderilemedi. E-posta: izmgamestudios@gmail.com'); }
@@ -2755,6 +2787,17 @@ $('mHelp').onclick = () => {
   if (!SELF){ openInfo('about'); return; }
   const sc = document.createElement('script'); sc.src = '/assets/chatbot.js'; sc.dataset.launcher = 'off'; sc.onload = () => setTimeout(() => window.HafizBot && HafizBot.open(), 50); document.head.appendChild(sc);
 };
+function showConsent(){
+  if (!SELF || store.get('consent', '')) return;
+  $('cnTitle').textContent = L('🍪 Çerez ve anonim kullanım');
+  $('cnText').textContent = L('Hafız Sarayı’nda sana {a} adında anonim bir kullanıcı adı verildi. İzin verirsen yalnızca anonim kullanım bilgileri (hangi ekranda ne kadar kaldığın, tıklama sayısı, hangi ayette çalıştığın) uygulamayı geliştirmek için saklanır. Ad, e-posta, konum gibi kişisel veri toplanmaz; ezber verilerin cihazında kalır.', { a: ANON });
+  $('cnYes').textContent = L('Kabul et'); $('cnNo').textContent = L('Reddet'); $('cnMore').textContent = L('Çerez politikası');
+  $('consent').classList.remove('hidden');
+}
+$('cnYes').onclick = () => { store.set('consent', 'yes'); $('consent').classList.add('hidden'); toast(L('Teşekkürler 🤲')); };
+$('cnNo').onclick = () => { store.set('consent', 'no'); $('consent').classList.add('hidden'); };
+$('anonChip').textContent = '👤 ' + ANON;
+setTimeout(showConsent, 1500);
 $('mSite').onclick = () => { location.href = SELF ? '/' : 'https://hafiz.ortakofis.org/'; };
 $('ayTafBtn').onclick = () => { stopAudio(); sayQuiet(tafsirText(state.surah, state.ayah), playTok); }; $('ayPlay').onclick = () => playHall('hall');
 document.querySelectorAll('#ayFollow button').forEach(b => b.onclick = () => { S.follow = b.dataset.f; saveS(); renderAyFollow(); });
