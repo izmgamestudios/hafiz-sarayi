@@ -4,6 +4,12 @@
 
 İlk herkese açık sürüm.
 
+- 🎧 Salonu / binayı dinle: kelimeler sırayla okunur, kamera takip eder, okunan kelimenin hat rengi değişir (okunan turuncu, bitenler yeşil); bina modunda kat kat ilerler.
+- Okuma hızı 0.5×–2× (Ayarlar + rehber kartındaki ⏩ butonu).
+- Duvar altyazıları: Türkçe okunuş, Latin harfleri, Türkçe ve İngilizce anlam; tek veya çok dil seçilebilir.
+- Dinlerken ayetten sonra meal ve/veya tefsir okunması; Tam ayet penceresinde tefsir metni ve 🔊 Tefsiri oku.
+- Testte "hangi kelime" sorusunun yanında 🔊 dinle butonu.
+- Üst çubukta 🌐 dil değiştirme butonu (TR → EN → AR).
 - 3D şehir: 114 sure binası; Mushaf, Nüzul, Cüz, A–Z, Mekkî/Medenî, Uzunluk, Durum, Olaylar gruplaması
 - Gerçek bina: cam cephe, kalın döşeme, altın kubbe, camdan görünen salonlar, kesit görünümü
 - Salon: ayetin kelimeleri duvarlarda; ayete göre lowpoly nesne ya da mecazi sembol (elle değiştirilebilir)

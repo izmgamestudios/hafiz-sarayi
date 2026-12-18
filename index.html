@@ -57,12 +57,12 @@
   #toast.show{opacity:1}
 </style>
 <div id="top">
-  <div class="bar"><div class="panel" id="crumb"></div><span class="chip ver" id="verChip" title="Beta · Erken erişim">β v0.1.0</span><span class="grow"></span><span class="chip" id="xpChip">⭐ 0</span><span class="chip" id="streakChip">🔥 0</span></div>
+  <div class="bar"><div class="panel" id="crumb"></div><button class="chip" id="langChip" aria-label="Dil" style="min-height:0">🌐 TR</button><span class="chip ver" id="verChip" title="Beta · Erken erişim">β v0.1.0</span><span class="grow"></span><span class="chip" id="xpChip">⭐ 0</span><span class="chip" id="streakChip">🔥 0</span></div>
   <div class="panel" id="guide">
     <div id="gHead"><div class="grow"><div id="gTitle"></div><div id="gText"></div></div><button id="gFold" aria-label="Rehberi daralt" style="min-height:38px;padding:.2em .6em">▴</button></div>
     <div id="gBody">
       <div class="row" id="gActions"></div>
-      <div id="gTest" class="hidden"><div class="row"><div class="mut grow" id="testInfo"></div><label class="mut"><input type="checkbox" id="pinOnly" style="min-height:0"> sadece pinli</label></div><div class="opts" id="opts"></div></div>
+      <div id="gTest" class="hidden"><div class="row"><button id="testListen" aria-label="Kelimeyi dinle" style="min-height:40px;padding:.3em .7em">🔊</button><div class="mut grow" id="testInfo"></div><label class="mut"><input type="checkbox" id="pinOnly" style="min-height:0"> sadece pinli</label></div><div class="opts" id="opts"></div></div>
     </div>
   </div>
 </div>
@@ -174,7 +174,7 @@
     <div class="row" id="dMarks"><button data-mark="e" class="st-e grow">✅ Öğrendim</button><button data-mark="c" class="st-c grow">📖 Çalışıyorum</button><button data-mark="z" class="st-z grow">🔴 Zorlanıyorum</button><button data-mark="pin" class="pin">📌</button></div>
     <div id="dAyah">
       <div class="row" style="margin-bottom:8px"><span class="mut">🧩 Salon nesnesi</span><select id="dObj" class="grow" aria-label="Salon nesnesi"></select></div>
-      <div class="row"><button id="reciteBtn" class="grow">🔊 Tilavet</button><button id="arTrBtn" class="grow">▶ Arapça + meal</button><button id="tourBtn" class="grow">🚶 Sesli tur</button></div>
+      <div class="row"><button id="reciteBtn" class="grow">🔊 Tilavet</button><button id="arTrBtn" class="grow">▶ Arapça + meal</button><button id="tourBtn" class="grow">🎧 Salonu dinle</button></div>
       <div class="scroll" id="tabs" style="margin-top:8px"><button data-t="mtr">Meal TR</button><button data-t="men">Meal EN</button><button data-t="ttr">Tefsir TR</button><button data-t="ten">Tefsir EN</button><button data-t="tar">Tefsir AR</button><button data-t="wbw">Kelimeler</button></div>
       <div class="row" style="margin-top:6px"><span class="mut grow" id="tabSrc"></span><button id="speakBtn">🔊 Oku</button></div>
       <div class="tabbody" id="tabBody"></div>
@@ -203,7 +203,9 @@
       <span>Latin</span><i id="ayLat"></i>
       <span>Meal TR</span><span id="ayTr"></span>
       <span>Meal EN</span><span id="ayEn"></span>
+      <span>Tefsir</span><span id="ayTaf" class="tabbody"></span>
     </div>
+    <div class="row"><button id="ayTafBtn" class="grow">🔊 Tefsiri oku</button><button id="ayPlay" class="grow on">🎧 Salonu dinle</button></div>
     <div class="mut">Okunuş, Latin harf çevirisinden otomatik üretilir ve yaklaşıktır; doğru telaffuz için tilaveti dinleyin.</div>
     <b>Kelimeler</b>
     <div class="wlist" id="ayWords"></div>
@@ -375,11 +377,13 @@ async function tafsir(key, s, a){
 /* ================= audio: tilavet + erkek ses TTS ================= */
 const player = new Audio(); player.preload = 'auto';
 let playToken = 0;
-function stopAudio(){ playToken++; try { player.pause(); } catch {} try { speechSynthesis.cancel(); } catch {} }
+let curReject = null;
+function stopAudio(){ playToken++; try { player.pause(); } catch {} try { speechSynthesis.cancel(); } catch {} if (curReject){ const r = curReject; curReject = null; r(new Error('stop')); } }
 function playUrl(url){
   return new Promise((ok, fail) => {
-    player.onended = ok; player.onerror = () => fail(new Error('audio'));
-    player.src = url; player.play().catch(fail);
+    curReject = fail;
+    player.onended = () => { curReject = null; ok(); }; player.onerror = () => { curReject = null; fail(new Error('audio')); };
+    player.src = url; player.playbackRate = S.rate || 1; player.play().catch(e => { curReject = null; fail(e); });
   });
 }
 const MALE = /(male|erkek|tolga|cem|ahmet|daniel|alex|fred|aaron|arthur|david|guy|mark|james|thomas|rishi|oliver|maged|tarik|hamed|naayf|shakir|rami|jorge|christopher|eric|ryan|brian)/i;
@@ -395,7 +399,7 @@ function speak(text, lang){
     const u = new SpeechSynthesisUtterance(text), v = maleVoice(lang);
     u.lang = { tr: 'tr-TR', en: 'en-US', ar: 'ar-SA' }[lang]; if (v) u.voice = v;
     u.pitch = v && MALE.test(v.name) ? 1 : 0.7;                           // erkek ses yoksa tonu kalınlaştır
-    u.rate = 0.95; u.onend = ok; u.onerror = () => fail(new Error('tts'));
+    u.rate = Math.min(2, .95 * (S.rate || 1)); u.onend = ok; u.onerror = () => fail(new Error('tts'));
     speechSynthesis.speak(u);
   });
 }
@@ -416,9 +420,9 @@ const cityG = new THREE.Group(), plateG = new THREE.Group(), bldG = new THREE.Gr
 cityG.add(plateG); scene.add(cityG, bldG, roomG);
 
 /* ================= ayarlar + durum ================= */
-const S = Object.assign({ free: false, big: false, autoAudio: true, pad: true, labels: true, signs: true, flags: true, lang: ({ tr: 'tr', en: 'en', ar: 'ar' })[(navigator.language || 'tr').slice(0, 2)] || 'tr' }, store.get('settings', {}));
+const S = Object.assign({ free: false, big: false, autoAudio: true, pad: true, labels: true, signs: true, flags: true, rate: 1, subs: ['ok', 'tr'], playMeal: true, playTafsir: false, lang: ({ tr: 'tr', en: 'en', ar: 'ar' })[(navigator.language || 'tr').slice(0, 2)] || 'tr' }, store.get('settings', {}));
 const saveS = () => store.set('settings', S);
-const state = { cut: store.get('cut', true), view: 'city', layout: store.get('layout', 'mushaf'), sel: null, surah: null, ayah: 1, mode: 'study', focus: 0, tour: 0, test: null, multi: false, tab: ({ tr: 'mtr', en: 'men', ar: 'tar' })[S.lang] || 'mtr', list: 'z', info: 'about', sheet: null, fold: false };
+const state = { playing: null, playIdx: -1, cut: store.get('cut', true), view: 'city', layout: store.get('layout', 'mushaf'), sel: null, surah: null, ayah: 1, mode: 'study', focus: 0, tour: 0, test: null, multi: false, tab: ({ tr: 'mtr', en: 'men', ar: 'tar' })[S.lang] || 'mtr', list: 'z', info: 'about', sheet: null, fold: false };
 
 function resize(){
   const w = innerWidth, h = innerHeight;
@@ -523,7 +527,12 @@ const D = {
   'Geçersiz yedek dosyası': ['Invalid backup file', 'ملف نسخ احتياطي غير صالح'], 'İçe aktarıldı: {n} kayıt': ['Imported: {n} records', 'تم الاستيراد: {n} سجلاً'],
   'Bu cihazdaki ilerleme dosyadakiyle değiştirilecek. Emin misin? Tekrar bas.': ['Progress on this device will be replaced by the file. Sure? Press again.', 'سيُستبدل التقدم على هذا الجهاز بما في الملف. هل أنت متأكد؟ اضغط مرة أخرى.'],
   'İlerleme, renkler, pinler, salon nesneleri ve ayarlar tek dosyada: .hfztdz (Hafız Sarayı · Teknodoz). Başka cihaza taşımak ya da yedeklemek için.': ['Progress, colors, pins, hall objects and settings in one file: .hfztdz (Hafiz Palace · Teknodoz). To back up or move to another device.', 'التقدم والألوان والمثبّتات ومجسّمات القاعات والإعدادات في ملف واحد: ‎.hfztdz (قصر الحافظ · تكنودوز). للنسخ الاحتياطي أو النقل إلى جهاز آخر.'],
-  'Zaman çizelgesi': ['Timeline', 'الخط الزمني'], '☑ Çoklu seçim': ['☑ Multi-select', '☑ تحديد متعدد'], '✖ Temizle': ['✖ Clear', '✖ مسح'],
+  'Zaman çizelgesi': ['Timeline', 'الخط الزمني'], '🎧 Salonu dinle': ['🎧 Listen to hall', '🎧 استمع إلى القاعة'], '🏢 Binayı dinle': ['🏢 Listen to building', '🏢 استمع إلى المبنى'],
+  '⏹ Durdur': ['⏹ Stop', '⏹ إيقاف'], '🎧 Bina okunuyor': ['🎧 Reading the building', '🎧 قراءة المبنى'], '🎧 Salon okunuyor': ['🎧 Reading the hall', '🎧 قراءة القاعة'], '🎧 Okuma bitti': ['🎧 Reading finished', '🎧 انتهت القراءة'],
+  'Okuma hızı': ['Reading speed', 'سرعة القراءة'], 'Duvar altyazıları (bir veya birkaç dil)': ['Wall captions (one or more languages)', 'ترجمات الجدران (لغة أو أكثر)'],
+  '🗣 Türkçe okunuş': ['🗣 Turkish pronunciation', '🗣 النطق بالتركية'], '🔤 Latin harfleri': ['🔤 Latin letters', '🔤 الحروف اللاتينية'], '🇹🇷 Türkçe anlam': ['🇹🇷 Turkish meaning', '🇹🇷 المعنى بالتركية'], '🇬🇧 English meaning': ['🇬🇧 English meaning', '🇬🇧 المعنى بالإنجليزية'],
+  'Dinlerken': ['While listening', 'أثناء الاستماع'], '📖 Ayetten sonra meali oku': ['📖 Read the meaning after each ayah', '📖 اقرأ المعنى بعد كل آية'], '📚 Ayetten sonra tefsiri oku': ['📚 Read the tafsir after each ayah', '📚 اقرأ التفسير بعد كل آية'],
+  'Tefsir': ['Tafsir', 'التفسير'], '🔊 Tefsiri oku': ['🔊 Read tafsir', '🔊 اقرأ التفسير'], '☑ Çoklu seçim': ['☑ Multi-select', '☑ تحديد متعدد'], '✖ Temizle': ['✖ Clear', '✖ مسح'],
   '☑ {n} sure seçili': ['☑ {n} surahs selected', '☑ {n} سور محددة'], 'Binalara dokunarak seç. ▶ İleri: son seçtiğin binaya gir.': ['Tap buildings to select. ▶ Next: enter the last one you picked.', 'المس المباني لتحديدها. ▶ التالي: ادخل آخر مبنى اخترته.'],
   '☑ Çoklu seçim: binalara dokunarak ekle / çıkar': ['☑ Multi-select: tap buildings to add / remove', '☑ تحديد متعدد: المس المباني للإضافة أو الإزالة'], 'Çoklu seçim kapandı': ['Multi-select off', 'أُوقف التحديد المتعدد'], '📜 Tam ayet': ['📜 Full ayah', '📜 الآية كاملة'], 'Okunuş': ['Pronunciation', 'النطق'], 'Latin': ['Latin', 'لاتيني'],
   '🔊 Meali oku': ['🔊 Read meaning', '🔊 اقرأ المعنى'], 'Kelimeler': ['Words', 'الكلمات'],
@@ -551,7 +560,7 @@ function applyLang(){
   document.querySelectorAll('[placeholder]').forEach(e => { e.dataset.ph ??= e.placeholder; e.placeholder = L(e.dataset.ph); });
 }
 function setLang(l){
-  S.lang = l; saveS(); state.tab = { tr: 'mtr', en: 'men', ar: 'tar' }[l];
+  S.lang = l; const lc = document.getElementById('langChip'); if (lc) lc.textContent = '🌐 ' + l.toUpperCase(); saveS(); state.tab = { tr: 'mtr', en: 'men', ar: 'tar' }[l];
   applyLang(); layoutCity(true); crumb(); renderGuide(); renderChips();
   if (state.view === 'room') buildRoom();
   else if (state.view === 'building'){ for (const [, h] of detail){ disposeGroup(h.group); detailG.remove(h.group); } detail.clear(); updateDetail(); }
@@ -683,7 +692,7 @@ function setLayout(g){
   layoutCity(false); frameCity(); renderLayoutChips(); renderSurahs();
 }
 function showCity(){
-  state.view = 'city'; stopTour(); stopAudio(); closeWord();
+  state.view = 'city'; stopTour(); stopPlay(); stopAudio(); closeWord();
   cityG.visible = true; bldG.visible = false; roomG.visible = false;
   scene.background = new THREE.Color(0x74c4f5); scene.fog = new THREE.Fog(0x74c4f5, 260, 700);
   controls.enabled = !S.free; controls.minDistance = 8; controls.maxDistance = 400;
@@ -781,7 +790,7 @@ function updateDetail(){
   for (const [a, h] of detail) if (!want.has(a)){ disposeGroup(h.group); detailG.remove(h.group); detail.delete(a); }
   for (const a of want) if (!detail.has(a)){
     const h = makeHall(s, a, 256, 'building'); h.group.position.y = floorY(a) + SLAB + .05;
-    detailG.add(h.group); detail.set(a, h); h.plaques.forEach(drawPlaque);
+    detailG.add(h.group); detail.set(a, h); h.plaques.forEach(drawPlaque); attachSubs(h.plaques);
   }
   plaques = detail.get(state.ayah)?.plaques || [];
   layoutInstances();
@@ -799,7 +808,7 @@ function paintTower(){
   glassMesh.instanceColor.needsUpdate = true; coreMesh.instanceColor.needsUpdate = true; slabMesh.instanceColor.needsUpdate = true;
 }
 function showBuilding(){
-  state.view = 'building'; stopTour(); stopAudio(); closeWord();
+  state.view = 'building'; stopTour(); stopPlay(); stopAudio(); closeWord();
   cityG.visible = false; bldG.visible = true; roomG.visible = false;
   scene.background = new THREE.Color(0x74c4f5); scene.fog = new THREE.Fog(0x74c4f5, 120, 600);
   controls.enabled = !S.free; controls.minDistance = 4; controls.maxDistance = 260; fly = null;
@@ -1047,13 +1056,25 @@ function drawPlaque(p){
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   if (hidden){ ctx.fillStyle = '#e2b857'; ctx.font = 'bold 110px system-ui'; ctx.fillText('؟', w / 2, h / 2 + 6); }
   else {
-    ctx.direction = 'rtl'; ctx.fillStyle = '#1b2a22';
-    let fs = 150; do { ctx.font = `${fs}px QuranFont, serif`; fs -= 6; } while (ctx.measureText(word).width > w - 60 && fs > 40);
-    ctx.fillText(word, w / 2, h / 2 + 18); ctx.direction = 'ltr';
+    const playing = state.playing && p.kind === 'room' && p.a === state.ayah, cur = playing && i === state.playIdx, done = playing && i < state.playIdx;
+    if (cur){ ctx.fillStyle = 'rgba(255,214,10,.35)'; roundRect(ctx, 14, 14, w - 28, h - 28, 20); ctx.fill(); }
+    const sub = p.sub && S.subs.length ? [[S.subs.includes('ok') && p.sub.ok, S.subs.includes('lat') && p.sub.lat].filter(Boolean).join(' · '), [S.subs.includes('tr') && p.sub.tr, S.subs.includes('en') && p.sub.en].filter(Boolean).join(' · ')].filter(Boolean) : [];
+    const maxF = sub.length ? 112 : 150, cy = sub.length ? (sub.length > 1 ? 104 : 118) : h / 2 + 18;
+    ctx.direction = 'rtl'; ctx.fillStyle = cur ? '#d9480f' : done ? '#138a3e' : '#1b2a22';     // okunan kelimenin hat rengi değişir
+    let fs = maxF; do { ctx.font = `${fs}px QuranFont, serif`; fs -= 6; } while (ctx.measureText(word).width > w - 60 && fs > 40);
+    ctx.fillText(word, w / 2, cy); ctx.direction = 'ltr';
+    sub.forEach((t, k) => { ctx.fillStyle = k ? '#3d4a52' : '#7a4b00'; ctx.font = `${k ? '' : 'bold '}30px system-ui`; ctx.fillText(t, w / 2, 196 + k * 34 - (sub.length - 1) * 14, w - 40); });
   }
   p.tex.needsUpdate = true;
 }
 const redrawAll = () => plaques.forEach(drawPlaque);
+async function attachSubs(list){
+  if (!list.length || !S.subs.length || list[0].sub) return;
+  try {
+    const wm = await wordMeanings(list[0].s, list[0].a); if (wm.length !== list.length) return;
+    list.forEach((p, i) => { const w = wm[i]; p.sub = { ok: okunus(w.lat), lat: w.lat, tr: w.tr, en: w.en }; drawPlaque(p); });
+  } catch {}
+}
 function makeHall(s, a, res, kind){
   const group = new THREE.Group(), list = [];
   const v = s.verses[a - 1], ws = words(v.text), h = hueOf(s.id, a), W = R.W, H = R.H, half = W / 2;
@@ -1113,7 +1134,7 @@ function buildRoom(){
     b.userData.nav = dis ? null : act; navBtns.push(b); roomG.add(b);
   }));
   state.focus = 0; if (state.mode === 'test') startTest(); else state.test = null;
-  redrawAll(); lookAtPlaque(0, true); renderMarks(); if (state.sheet === 'shDetail') renderDetail(); renderGuide();
+  redrawAll(); attachSubs(plaques); lookAtPlaque(0, true); renderMarks(); if (state.sheet === 'shDetail') renderDetail(); renderGuide();
   crumb(); store.set('last', { s: s.id, a });
 }
 function showRoom(){
@@ -1227,6 +1248,8 @@ function renderTest(){
   if (t.k >= t.order.length){ finishTest(); return; }
   const idx = t.order[t.k]; setFocus(idx);
   $('testInfo').textContent = L('{i}. kelime hangisi? ({k}/{n} · hata: {m})', { i: idx + 1, k: t.k + 1, n: t.order.length, m: t.miss });
+  $('testListen').onclick = () => playWord(idx).catch(audioFail);
+  if (S.autoAudio) playWord(idx).catch(audioFail);
   const pool = [...new Set(state.surah.verses.flatMap(v => words(v.text)))].filter(w => w !== ws[idx]);
   const opts = [ws[idx]];
   while (opts.length < 4 && pool.length){ const w = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]; if (!opts.includes(w)) opts.push(w); }
@@ -1604,12 +1627,14 @@ function renderGuide(){
     const s = state.surah, a = state.ayah;
     const th = themeOf(s, a);
     setGuide(L('{s} · Kat {a}/{n}', { s: sName(s), a, n: s.total_verses }), L('Camdan salonu görüyorsun. ▲▼ ile kat değiştir. ▶ İleri: salona gir.') + ` · 🧩 ${thLabel(th)}`,
-      [[L(state.cut ? '✂️ Kesit açık' : '🏢 Tam bina'), () => { toggleCut(); }, state.cut ? 'on' : ''], [L('📜 Tam ayet'), openAyah], [L('ℹ️ Özellikler'), openDetail], [L('📌 Sonraki pin'), nextPinned]]);
+      [[L(state.cut ? '✂️ Kesit açık' : '🏢 Tam bina'), () => { toggleCut(); }, state.cut ? 'on' : ''], [L('🏢 Binayı dinle'), () => playHall('building')], [L('📜 Tam ayet'), openAyah], [L('ℹ️ Özellikler'), openDetail], [L('📌 Sonraki pin'), nextPinned]]);
   } else if (v === 'room' && state.surah){
     const n = plaques.length, k = state.focus, a = state.ayah, md = state.mode;
     const acts = [[L('Çalış'), () => setMode('study'), md === 'study' ? 'on' : ''], [L('Gizle'), () => setMode('hide'), md === 'hide' ? 'on' : ''], [L('Test'), () => setMode('test'), md === 'test' ? 'on' : ''],
       ['🔊', () => playWord(state.focus).catch(audioFail)], ['📜', openAyah], ['ℹ️', openDetail]];
-    let title = L('Kat {a} · {k}/{n}. kelime', { a, k: k + 1, n }), text;
+    if (state.playing) acts.unshift([L('⏹ Durdur'), stopPlay, 'on'], [`⏩ ${S.rate}×`, cycleRate]);
+    else acts.unshift([L('🎧 Salonu dinle'), () => playHall('hall')], [L('🏢 Binayı dinle'), () => playHall('building')], [`⏩ ${S.rate}×`, cycleRate]);
+    let title = (state.playing ? '🎧 ' : '') + L('Kat {a} · {k}/{n}. kelime', { a, k: k + 1, n }), text;
     if (md === 'study') text = L(k < n - 1 ? '1. adım: Oku. ▶ İleri ile sıradaki kelime. Kelimeye dokun: anlamı ve sesi.' : 'Hepsini okudun! ▶ İleri: kendini dene.');
     else if (md === 'hide') text = L(plaques[k]?.revealed ? (k < n - 1 ? 'Doğru hatırladın mı? ▶ İleri: sıradaki.' : 'Bitti! ▶ İleri: teste geç.') : 'Kelimeyi hatırlamaya çalış, sonra ▶ İleri ile aç.');
     else { title = L('Test · Kat {a}', { a }); text = L(state.test?.done ? 'Test bitti. ▶ İleri: üst kata çık.' : 'Sıradaki kelimeyi aşağıdan seç.'); }
@@ -1639,6 +1664,7 @@ function focusWord(i){
 }
 function reveal(i){ const p = plaques[i]; if (!p) return; p.revealed = !p.revealed; drawPlaque(p); if (p.revealed && S.autoAudio) playWord(i).catch(audioFail); renderGuide(); }
 function next(){
+  if (state.playing){ stopPlay(); return; }
   if (state.sheet) closeSheets();
   if (state.view === 'city'){ if (!state.sel){ const l = store.get('last'); selectSurah(l?.s || 1); } else enterBuilding(state.sel, resumeAyah(state.sel)); return; }
   if (state.view === 'building'){ showRoom(); return; }
@@ -1654,6 +1680,7 @@ function next(){
 }
 function back(){
   if (state.sheet){ closeSheets(); return; }
+  if (state.playing){ stopPlay(); return; }
   if (state.view === 'room') showBuilding();
   else if (state.view === 'building') showCity();
   else if (state.sel || selSet.size) clearSel();
@@ -1669,6 +1696,7 @@ function okPress(){
 }
 function remote(d){
   if (state.sheet) return;
+  if (state.playing) stopPlay();
   if (d === 'ok') return okPress();
   const v = state.view;
   if (v === 'city'){
@@ -1683,6 +1711,48 @@ function remote(d){
   }
 }
 
+/* ================= DİNLE: salonu / binayı otomatik oynat, okuma takibi ================= */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let playTok = 0;
+async function mealText(s, a){
+  const v = s.verses[a - 1];
+  if (S.lang === 'en'){ await ensureEN(s); return [v.en, 'en']; }
+  if (S.lang === 'ar') return [await tafsir(TAFSIR.tar, s.id, a), 'ar'];
+  return [v.translation, 'tr'];
+}
+async function tafsirText(s, a){ const l = S.lang; return [await tafsir(TAFSIR[l === 'en' ? 'ten' : l === 'ar' ? 'tar' : 'ttr'], s.id, a), l]; }
+async function sayQuiet(p, tok){ try { const [t, l] = await p; if (tok === playTok && t) await speak(t, l); } catch {} }
+async function playHall(scope){
+  stopPlay(); closeSheets();
+  if (state.view !== 'room') showRoom();
+  if (state.mode !== 'study') setMode('study', true);
+  const tok = ++playTok; state.playing = scope; renderGuide();
+  toast(L(scope === 'building' ? '🎧 Bina okunuyor' : '🎧 Salon okunuyor') + ` · ${S.rate}×`);
+  while (tok === playTok){
+    const s = state.surah, a = state.ayah;
+    for (let i = 0; i < plaques.length && tok === playTok; i++){
+      state.playIdx = i; setFocus(i); renderGuide();
+      const minWait = sleep(650 / (S.rate || 1));
+      try { await Promise.all([playUrl(WORD_AUDIO(s.id, a, i + 1)), minWait]); }
+      catch { if (tok !== playTok) return; audioFail(); await sleep(900 / (S.rate || 1)); }
+    }
+    if (tok !== playTok) return;
+    state.playIdx = plaques.length; redrawAll();
+    if (S.playMeal) await sayQuiet(mealText(s, a), tok);
+    if (S.playTafsir) await sayQuiet(tafsirText(s, a), tok);
+    if (tok !== playTok) return;
+    if (scope !== 'building' || a >= s.total_verses) break;
+    gotoFloor(a + 1); await sleep(450);
+  }
+  if (tok === playTok){ state.playing = null; state.playIdx = -1; redrawAll(); renderGuide(); toast(L('🎧 Okuma bitti')); }
+}
+function stopPlay(){
+  playTok++;
+  if (state.playing){ state.playing = null; state.playIdx = -1; stopAudio(); redrawAll(); renderGuide(); }
+}
+function setRate(r){ S.rate = r; saveS(); try { player.playbackRate = r; } catch {} toast(`⏩ ${r}×`); renderGuide(); if (state.sheet === 'shSettings') renderSettings(); }
+function cycleRate(){ const R = [0.5, 0.75, 1, 1.25, 1.5, 2], i = R.indexOf(S.rate); setRate(R[(i + 1) % R.length]); }
+
 /* ================= tam ayet: tek seferde gör, oku, dinle ================= */
 async function openAyah(){
   const s = state.surah, a = state.ayah, v = s.verses[a - 1];
@@ -1692,6 +1762,7 @@ async function openAyah(){
   $('ayLat').textContent = v.transliteration || ''; $('ayOk').textContent = okunus(v.transliteration || '', true);
   $('ayTr').textContent = v.translation || ''; $('ayEn').textContent = v.en || '…';
   openSheet('shAyah');
+  $('ayTaf').textContent = '…'; tafsirText(s, a).then(([t]) => { if (state.sheet === 'shAyah') $('ayTaf').textContent = t; }).catch(() => { $('ayTaf').textContent = L(SELF ? 'Yüklenemedi, bağlantını kontrol et.' : 'Bu içerik çevrimiçi kaynaktan gelir. Claude önizlemesi dış bağlantıları engelliyor; kendi sunucunda (hafiz.ortakofis.org) tam çalışır.'); });
   ensureEN(s).then(() => { if (state.sheet === 'shAyah') $('ayEn').textContent = v.en || ''; }).catch(() => { $('ayEn').textContent = '—'; });
   const wl = $('ayWords'); wl.innerHTML = '';
   try {
@@ -1791,6 +1862,16 @@ function renderSettings(){
   tog('🪧 Mahalle tabelaları', () => S.signs, v => S.signs = v);
   tog('📌 Pin bayrakları', () => S.flags, v => S.flags = v);
   tog('✂️ Binada kesit görünümü', () => state.cut, () => toggleCut());
+  head(L('Okuma hızı'));
+  const rr = document.createElement('div'); rr.className = 'seg';
+  for (const r of [0.5, 0.75, 1, 1.25, 1.5, 2]){ const b = document.createElement('button'); b.className = 'grow' + (S.rate === r ? ' on' : ''); b.textContent = r + '×'; b.onclick = () => setRate(r); rr.appendChild(b); }
+  body.appendChild(rr);
+  head(L('Duvar altyazıları (bir veya birkaç dil)'));
+  [['ok', '🗣 Türkçe okunuş'], ['lat', '🔤 Latin harfleri'], ['tr', '🇹🇷 Türkçe anlam'], ['en', '🇬🇧 English meaning']].forEach(([k, l]) =>
+    tog(l, () => S.subs.includes(k), v => { S.subs = v ? [...S.subs, k] : S.subs.filter(x => x !== k); refreshSubs(); }));
+  head(L('Dinlerken'));
+  tog('📖 Ayetten sonra meali oku', () => S.playMeal, v => S.playMeal = v);
+  tog('📚 Ayetten sonra tefsiri oku', () => S.playTafsir, v => S.playTafsir = v);
   head(L('Veri'));
   const r = document.createElement('button'); r.textContent = L(resetArm ? '⚠️ Emin misin? Tüm renkler ve XP silinecek. Tekrar bas.' : '🗑 İlerlemeyi sıfırla');
   if (resetArm) r.style.background = 'var(--bad)';
@@ -1800,6 +1881,10 @@ function renderSettings(){
     renderChips(); paintCity(); if (state.surah && glassMesh) paintTower(); toast(L('İlerleme sıfırlandı')); renderSettings();
   };
   body.appendChild(r);
+}
+function refreshSubs(){
+  const all = [...plaques, ...[...detail.values()].flatMap(h => h.plaques)];
+  all.forEach(drawPlaque); if (state.view === 'room') attachSubs(plaques); detail.forEach(h => attachSubs(h.plaques));
 }
 function applyLayers(){
   cityMeshes.forEach(m => { if (m.userData.lbl) m.userData.lbl.visible = S.labels; });
@@ -1900,7 +1985,7 @@ $('mIntro').onclick = () => { closeSheets(); showIntro(); };
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { state.tab = b.dataset.t; renderTab(); });
 $('speakBtn').onclick = () => { stopAudio(); speak(tabText, TAB_INFO[state.tab].lang).catch(() => toast(L('Bu cihazda bu dil için ses motoru yok'))); };
 $('reciteBtn').onclick = recite; $('arTrBtn').onclick = arThenTr;
-$('tourBtn').onclick = () => { closeSheets(); if (state.view !== 'room') showRoom(); toggleTour(); };
+$('tourBtn').onclick = () => playHall('hall');
 $('dGo').onclick = () => { closeSheets(); if (state.view === 'city') next(); else if (state.view === 'building') showRoom(); };
 document.querySelectorAll('[data-mark]').forEach(b => b.onclick = () => {
   const k = b.dataset.mark;
@@ -1914,8 +1999,10 @@ document.querySelectorAll('#wcSt button').forEach(b => b.onclick = () => setWord
 $('pinOnly').onchange = () => state.mode === 'test' && startTest();
 $('inNext').onclick = () => { if (introI < curIntro().length - 1){ introI++; renderIntro(); } else endIntro(); };
 $('inSkip').onclick = endIntro;
+$('ayTafBtn').onclick = () => { stopAudio(); sayQuiet(tafsirText(state.surah, state.ayah), playTok); }; $('ayPlay').onclick = () => playHall('hall');
 $('ayRecite').onclick = recite; $('ayArTr').onclick = arThenTr; $('ayMeal').onclick = speakMeal;
 $('verChip').onclick = () => openInfo('about');
+$('langChip').onclick = () => { const k = Object.keys(LANGS); setLang(k[(k.indexOf(S.lang) + 1) % k.length]); };
 $('mTime').onclick = openTimeline; $('mData').onclick = openData;
 $('copyData').onclick = copyBackup; $('dlData').onclick = downloadBackup; $('doImport').onclick = doImport;
 $('pickFile').onclick = () => $('dataFile').click();
@@ -2004,7 +2091,7 @@ function tick(){
       ({ id, name, transliteration, translation, type: t === 'd' ? 'medinan' : 'meccan', total_verses, rev, juz, juzEnd }));
     LOCAL = st.surahs;
   } catch { $('loadMsg').textContent = L('Veri yüklenemedi. Sayfayı yenile.'); return; }
-  saveMarks(); renderChips();
+  saveMarks(); renderChips(); $('langChip').textContent = '🌐 ' + S.lang.toUpperCase();
   buildCity(); applySettings(); showCity();
   $('loading').classList.add('hidden');
   if (!store.get('intro')) showIntro();
