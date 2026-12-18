@@ -4,6 +4,11 @@
 
 İlk herkese açık sürüm.
 
+- Anonim kullanıcı adı (anonimNNNN), çerez onayı ve /cerez-politikasi/ sayfası (TR/EN/AR). Onay verilirse yalnızca anonim kullanım (süre, ekranlar, tıklama, çalışılan ayetler) kaydedilir; 12 aydan eski kayıtlar her gece silinir. Ayarlar → Gizlilik ile değiştirilebilir.
+- Yardım botu ve ayet hata bildirimleri anonim adla gelir.
+- Yönetim: 📈 Raporlar (günlük / haftalık / aylık: tekil anonim, yeni ziyaretçi, oturum, dakika, tıklama, sureler, ekranlar, cihaz, dil, CSV) ve anonim ziyaretçi geçmişi; 👣 Anonim etkinlik listesi; SMTP durumu.
+- Erken erişim: ✅ Onayla → tester hesabı açılır, kişiye şifre belirleme e-postası gider (SMTP gerekir). /tester/ girişi: deneme listesi, geri bildirim gönderme ve durumunu izleme.
+- Panel: giriş ve panel ekranı üst üste görünme hatası düzeltildi; http istekleri https'e yönlenir.
 - Veritabanı: PocketBase (`tools/pocketbase`): başvurular, öneri/istek/hata, ayet hata bildirimleri, danışman incelemeleri, gönüllü pozisyonlar, duyurular, iş birlikçiler/sponsorlar (logo), kullanıcı rolleri (admin, danisman, editor).
 - /yonetim/: yönetim paneli; tüm koleksiyonlarda arama, filtre, sayfalama, ekle/düzenle/sil, CSV, logo yükleme, danışman ekleme (şifre e-postası).
 - /danisman/: danışman paneli; açık bildirimler, üstlen, görüş (karar + kaynak), çözüldü; ayeti uygulamada açma.

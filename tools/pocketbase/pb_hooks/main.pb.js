@@ -31,7 +31,11 @@ onRecordAfterCreateSuccess((e) => {
 }, "reports");
 
 onRecordCreateRequest((e) => {
-  if (!e.hasSuperuserAuth()) e.record.set("status", "yeni");
+  if (!e.hasSuperuserAuth()) {
+    e.record.set("status", "yeni");
+    // geri bildirim yalnızca giriş yapan kişinin kendi hesabına bağlanabilir
+    if (!e.auth || e.auth.id !== e.record.getString("user")) e.record.set("user", "");
+  }
   e.next();
 }, "feedback");
 

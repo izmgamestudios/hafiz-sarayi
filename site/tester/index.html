@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<!-- site/tester/index.html — erken erişim test ekibi girişi (users.role = tester | admin) -->
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Tester girişi · Hafız Sarayı</title>
+<link rel="stylesheet" href="/panel/panel.css">
+<script src="/vendor/pocketbase.umd.js"></script>
+<script src="/panel/common.js"></script>
+<style>main.wrap{max-width:860px;margin:0 auto;padding:24px 18px}.check li{margin:4px 0}</style>
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <h2 style="margin:0">🧪 Tester girişi</h2>
+  <p class="mut" style="margin:0">Erken erişim başvurun onaylandıysa sana bir e-posta geldi; oradaki bağlantıyla şifreni belirle, sonra burada gir.</p>
+  <div><label for="le">E-posta</label><input id="le" type="email" autocomplete="username"></div>
+  <div><label for="lp">Şifre</label><input id="lp" type="password" autocomplete="current-password"></div>
+  <button class="pri" id="lb">Giriş</button>
+  <button id="forgot">Şifremi unuttum / şifre belirle</button>
+  <div class="msg" id="lm"></div>
+  <p class="mut" style="margin:0;font-size:.88em">Henüz başvurmadın mı? <a href="/#erken-erisim">Test ekibine katıl</a></p>
+</div>
+
+<main id="app" class="wrap" hidden>
+  <div class="bar"><h1 id="hi">🧪 Test ekibi</h1><a class="btn" href="/simulasyon/?tester=1">▶ Uygulamayı aç</a><a class="btn" href="/">🏠 Site</a><button id="logout">↩ Çıkış</button></div>
+  <div class="cards" id="cards"></div>
+  <div class="card">
+    <b>Bu hafta neyi deneyelim?</b>
+    <ul class="check">
+      <li>▶ İleri → “Nereden devam?” → bir oynatma listesi seç ve dinle.</li>
+      <li>🎧 Katı dinle: tilavetle kelimelerin renklenmesi doğru zamanda mı?</li>
+      <li>📜 Tam ayet → kelimelere ✅ 📖 🔴 📌 işaretleri koy.</li>
+      <li>📱 Telefonda kumanda (◀ ▶ ▲ ▼ OK) rahat mı? Çocuğun ya da büyüğün kullanabildi mi?</li>
+      <li>🐞 Yanlış gördüğün meal, okunuş ya da sembolü Tam ayet → Hata bildir ile gönder.</li>
+    </ul>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <b>Geri bildirim gönder</b>
+    <div class="grid2" style="margin-top:8px">
+      <div><label>Tür</label><select id="fk"><option value="hata">🐞 Hata</option><option value="oneri">💡 Öneri</option><option value="istek">🙋 İstek</option><option value="soru">❓ Soru</option></select></div>
+      <div><label>Cihaz / tarayıcı (isteğe bağlı)</label><input id="fd" maxlength="80" placeholder="ör. Android, Chrome"></div>
+    </div>
+    <div style="margin-top:8px"><label>Ne oldu, ne bekliyordun?</label><textarea id="fb" maxlength="3000"></textarea></div>
+    <div class="bar" style="margin-top:8px"><button class="pri" id="fs">📨 Gönder</button><span class="msg" id="fm"></span></div>
+  </div>
+  <h3>Gönderdiklerim</h3>
+  <div id="mine" class="thread"></div>
+</main>
+<script>
+let me = null;
+const KIND = { hata: '🐞 Hata', oneri: '💡 Öneri', istek: '🙋 İstek', soru: '❓ Soru' };
+const STAT = { yeni: 'Yeni', incelendi: 'İncelendi', planlandi: 'Planlandı', yapildi: '✅ Yapıldı', red: 'Kapatıldı' };
+const anon = (() => { try { const a = JSON.parse(localStorage.getItem('hafiz:anon') || '""'); return /^anonim\d{4,6}$/.test(a) ? a : ''; } catch { return ''; } })();
+function showLogin(m){ $('#app').hidden = true; $('#login').hidden = false; $('#lm').textContent = m || ''; }
+async function boot(){
+  if (!pb.authStore.isValid || pb.authStore.isSuperuser) return showLogin();
+  try { await pb.collection('users').authRefresh(); } catch { pb.authStore.clear(); return showLogin('Oturum süresi doldu.'); }
+  me = pb.authStore.record;
+  if (!['tester', 'admin', 'danisman'].includes(me.role)){ pb.authStore.clear(); return showLogin('Bu hesap test ekibinde tanımlı değil. Erken erişim başvurusu yapabilirsin.'); }
+  $('#login').hidden = true; $('#app').hidden = false; $('#hi').textContent = `🧪 Hoş geldin, ${me.name || me.email}`;
+  load();
+}
+async function load(){
+  const box = $('#mine'); box.innerHTML = '<p class="mut">Yükleniyor…</p>';
+  try {
+    const items = await pb.collection('feedback').getFullList({ filter: `user = ${pbStr(me.id)}`, sort: '-created' });
+    const c = $('#cards'); c.innerHTML = '';
+    [['Gönderdiğim', items.length], ['Yapıldı', items.filter(x => x.status === 'yapildi').length], ['Planlandı', items.filter(x => x.status === 'planlandi').length], ['Anonim adın', anon || '—']]
+      .forEach(([l, v]) => c.append(el('div', { class: 'card' }, el('b', {}, String(v)), el('span', {}, l))));
+    box.innerHTML = '';
+    if (!items.length) box.append(el('p', { class: 'mut' }, 'Henüz geri bildirim göndermedin.'));
+    items.forEach(x => box.append(el('div', { class: 'card' }, el('div', { class: 'bar', style: 'margin:0' }, el('b', {}, KIND[x.kind] || x.kind), pill(x.status), el('span', { class: 'mut', style: 'margin-inline-start:auto;font-size:.85em' }, fmtDate(x.created))), el('p', {}, x.body), x.admin_note ? el('p', { class: 'mut' }, '💬 ' + x.admin_note) : '')));
+  } catch (e) { box.innerHTML = ''; box.append(el('p', { class: 'msg' }, errText(e))); }
+}
+$('#lb').onclick = async () => { $('#lm').textContent = '…'; try { await pb.collection('users').authWithPassword($('#le').value.trim(), $('#lp').value); $('#lp').value = ''; boot(); } catch (e) { $('#lm').textContent = 'Giriş olmadı: ' + errText(e); } };
+$('#lp').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lb').click(); });
+$('#forgot').onclick = async () => { const em = $('#le').value.trim(); if (!em) return $('#lm').textContent = 'Önce e-postanı yaz.'; try { await pb.collection('users').requestPasswordReset(em); $('#lm').textContent = '📧 Hesabın varsa şifre belirleme e-postası gönderildi.'; } catch (e) { $('#lm').textContent = 'Gönderilemedi: ' + errText(e); } };
+$('#logout').onclick = () => { pb.authStore.clear(); showLogin('Çıkış yapıldı.'); };
+$('#fs').onclick = async () => {
+  const body = $('#fb').value.trim(); if (!body) return $('#fm').textContent = 'Önce kısaca yaz.';
+  try {
+    await pb.collection('feedback').create({ kind: $('#fk').value, body: body + ($('#fd').value.trim() ? `\n\nCihaz: ${$('#fd').value.trim()}` : ''), contact: me.email, page: '/tester/', lang: 'tr', anon, user: me.id });
+    $('#fb').value = ''; $('#fm').textContent = '✅ Gönderildi, teşekkürler!'; load();
+  } catch (e) { $('#fm').textContent = 'Gönderilemedi: ' + errText(e); }
+};
+boot();
+</script>
+</body>
+</html>

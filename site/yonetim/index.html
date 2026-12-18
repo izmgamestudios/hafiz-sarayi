@@ -45,9 +45,9 @@ const C = {
     cols: [['created', 'Tarih', fmtDate], ['kind', 'Tür'], ['name', 'Ad'], ['email', 'E-posta'], ['status', 'Durum', pill], ['message', 'Mesaj', v => String(v || '').slice(0, 80)]],
     fields: [['kind', 'select', 'Tür', ['erken_erisim', 'danisman', 'gonullu']], ['name', 'text', 'Ad Soyad'], ['email', 'email', 'E-posta'], ['position', 'rel:positions', 'Pozisyon'],
       ['status', 'select', 'Durum', ['yeni', 'incelendi', 'kabul', 'red']], ['message', 'textarea', 'Mesaj'], ['details', 'json', 'Ayrıntılar (JSON)'], ['admin_note', 'textarea', 'Yönetici notu'], ['lang', 'text', 'Dil']] },
-  feedback: { title: '💬 Öneri, istek, hata', icon: '💬', sort: '-created', search: ['body', 'contact', 'page'],
+  feedback: { title: '💬 Öneri, istek, hata', icon: '💬', sort: '-created', search: ['body', 'contact', 'page', 'anon'],
     filters: { status: ['yeni', 'incelendi', 'planlandi', 'yapildi', 'red'], kind: ['oneri', 'istek', 'hata', 'soru'] },
-    cols: [['created', 'Tarih', fmtDate], ['kind', 'Tür'], ['status', 'Durum', pill], ['body', 'Metin', v => String(v || '').slice(0, 100)], ['contact', 'İletişim'], ['page', 'Sayfa']],
+    cols: [['created', 'Tarih', fmtDate], ['anon', 'Anonim', v => v ? el('a', { href: '#', onclick: e => { e.preventDefault(); e.stopPropagation(); visitor(v); } }, v) : ''], ['kind', 'Tür'], ['status', 'Durum', pill], ['body', 'Metin', v => String(v || '').slice(0, 100)], ['contact', 'İletişim'], ['page', 'Sayfa']],
     fields: [['kind', 'select', 'Tür', ['oneri', 'istek', 'hata', 'soru']], ['status', 'select', 'Durum', ['yeni', 'incelendi', 'planlandi', 'yapildi', 'red']], ['body', 'textarea', 'Metin'], ['contact', 'text', 'İletişim'], ['page', 'text', 'Sayfa'], ['lang', 'text', 'Dil'], ['admin_note', 'textarea', 'Yönetici notu']] },
   reports: { title: '🐞 Ayet hata bildirimleri', icon: '🐞', sort: '-created', search: ['body', 'contact'],
     filters: { status: ['acik', 'inceleniyor', 'cozuldu', 'reddedildi'], kind: ['meal', 'okunus', 'sembol', 'tefsir', 'uyari', 'ses', 'diger'] },
@@ -74,12 +74,20 @@ const C = {
     cols: [['created', 'Tarih', fmtDate], ['title_tr', 'Başlık'], ['published', 'Yayında', v => v ? '✅' : '—']],
     fields: [['published', 'bool', 'Yayında'], ['title_tr', 'text', 'Başlık TR'], ['title_en', 'text', 'Başlık EN'], ['title_ar', 'text', 'Başlık AR'], ['body_tr', 'textarea', 'Metin TR'], ['body_en', 'textarea', 'Metin EN'], ['body_ar', 'textarea', 'Metin AR']] },
   users: { title: '👥 Kullanıcılar ve roller', icon: '👥', sort: '-created', search: ['email', 'name', 'uzmanlik'],
-    filters: { role: ['admin', 'danisman', 'editor'] },
+    filters: { role: ['admin', 'danisman', 'editor', 'tester'] },
     cols: [['created', 'Tarih', fmtDate], ['name', 'Ad'], ['email', 'E-posta'], ['role', 'Rol', pill], ['uzmanlik', 'Uzmanlık'], ['verified', 'Doğrulandı', v => v ? '✅' : '—']],
-    fields: [['name', 'text', 'Ad Soyad'], ['email', 'email', 'E-posta'], ['role', 'select', 'Rol', ['danisman', 'editor', 'admin']], ['uzmanlik', 'text', 'Uzmanlık']] },
+    fields: [['name', 'text', 'Ad Soyad'], ['email', 'email', 'E-posta'], ['role', 'select', 'Rol', ['danisman', 'tester', 'editor', 'admin']], ['uzmanlik', 'text', 'Uzmanlık']] },
+  activity: { title: '👣 Anonim etkinlik', icon: '👣', sort: '-created', search: ['anon', 'path'],
+    filters: { device: ['mobile', 'tablet', 'desktop'], lang: ['tr', 'en', 'ar'] },
+    cols: [['created', 'Tarih', fmtDate], ['anon', 'Anonim', v => el('a', { href: '#', onclick: e => { e.preventDefault(); e.stopPropagation(); visitor(v); } }, v)], ['sec', 'Süre (sn)'], ['clicks', 'Tıklama'], ['device', 'Cihaz'], ['lang', 'Dil'], ['surahs', 'Ayetler', v => Object.keys(v || {}).slice(0, 6).join(', ')]],
+    fields: [['anon', 'text', 'Anonim'], ['sid', 'text', 'Oturum'], ['sec', 'number', 'Süre (sn)'], ['clicks', 'number', 'Tıklama'], ['views', 'json', 'Ekranlar (sn)'], ['surahs', 'json', 'Ayetler (sn)'], ['path', 'text', 'Sayfa'], ['lang', 'text', 'Dil'], ['device', 'select', 'Cihaz', ['mobile', 'tablet', 'desktop']]] },
 };
 const S = { col: 'dash', page: 1, q: '', f: {} };
 const relCache = {};
+// PocketBase e-postayı SMTP kapalıyken de "gönderildi" der; bu yüzden önce ayarı kontrol ediyoruz
+async function smtpOn(){ try { const st = await pb.settings.getAll(); return !!(st.smtp && st.smtp.enabled); } catch { return false; } }
+const NO_SMTP = 'E-posta ayarlı değil: ⚙️ Gelişmiş → Settings → Mail settings (SMTP) bölümünü doldur (Gmail için uygulama şifresi), sonra tekrar dene.';
+async function sendReset(email){ if (!await smtpOn()) throw new Error(NO_SMTP); await pb.collection('users').requestPasswordReset(email); }
 
 function showLogin(msg){ $('#app').hidden = true; $('#login').hidden = false; $('#lm').textContent = msg || ''; }
 async function boot(){
@@ -99,9 +107,10 @@ $('#logout').onclick = () => { pb.authStore.clear(); showLogin('Çıkış yapıl
 function renderNav(){
   const nav = $('#nav'); nav.innerHTML = '';
   nav.append(el('button', { class: S.col === 'dash' ? 'on' : '', onclick: () => go('dash') }, '📊 Özet'));
+  nav.append(el('button', { class: S.col === 'rep' ? 'on' : '', onclick: () => go('rep') }, '📈 Raporlar ve ziyaretçiler'));
   for (const [k, c] of Object.entries(C)) nav.append(el('button', { class: S.col === k ? 'on' : '', onclick: () => go(k) }, c.title));
 }
-function go(k){ S.col = k; S.page = 1; S.q = ''; S.f = {}; renderNav(); k === 'dash' ? dash() : list(); }
+function go(k){ S.col = k; S.page = 1; S.q = ''; S.f = {}; renderNav(); k === 'dash' ? dash() : k === 'rep' ? reports() : list(); }
 
 async function count(col, filter){ try { return (await pb.collection(col).getList(1, 1, { filter: filter || '', skipTotal: false })).totalItems; } catch { return '—'; } }
 async function dash(){
@@ -122,7 +131,65 @@ async function dash(){
     const c = el('div', { class: 'card', style: 'cursor:pointer', onclick: () => { S.col = go2; S.page = 1; S.q = ''; S.f = flt; renderNav(); list(); } }, el('b', {}, '…'), el('span', {}, t));
     cards.append(c); count(col, f).then(n => { c.querySelector('b').textContent = n; });
   }
-  m.append(el('p', { class: 'mut' }, 'E-posta bildirimleri için: ⚙️ Gelişmiş → Settings → Mail settings (SMTP). Gmail için uygulama şifresi gerekir.'));
+  const sm = el('p', { class: 'mut' }, 'E-posta durumu kontrol ediliyor…'); m.append(sm);
+  smtpOn().then(on => { sm.textContent = on ? '📧 E-posta (SMTP) açık: bildirimler ve şifre e-postaları gider.' : '⚠️ ' + NO_SMTP; sm.className = on ? 'mut' : 'msg'; });
+}
+
+/* ---------- Raporlar: günlük / haftalık / aylık ---------- */
+let META = null, REP_RANGE = 'day';
+async function meta(){ if (META) return META; try { const j = await fetch('/data/starter.json').then(r => r.json()); META = {}; j.meta.forEach(m => META[m[0]] = m[2]); } catch { META = {}; } return META; }
+const mins = s => Math.round((s || 0) / 60);
+function barChart(rows, key, label, color){
+  const mx = Math.max(1, ...rows.map(r => r[key] || 0));
+  const box = el('div', { class: 'card' }, el('b', { style: 'font-size:1em' }, label));
+  const g = el('div', { style: 'display:flex;align-items:flex-end;gap:4px;height:150px;margin-top:8px;overflow-x:auto' });
+  if (!rows.length) g.append(el('span', { class: 'mut' }, 'Henüz veri yok.'));
+  rows.forEach(r => g.append(el('div', { title: `${r.b}: ${r[key]}`, style: 'flex:1 0 18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px' },
+    el('span', { style: 'font-size:10px;color:var(--mut)' }, String(r[key] || '')),
+    el('div', { style: `width:100%;min-height:2px;border-radius:4px 4px 0 0;background:${color};height:${(r[key] || 0) / mx * 110}px` }),
+    el('span', { style: 'font-size:9px;color:var(--mut);white-space:nowrap' }, String(r.b).slice(-5)))));
+  box.append(g); return box;
+}
+function miniTable(title, head, rows){
+  const t = el('table', {}, el('thead', {}, el('tr', {}, ...head.map(h => el('th', {}, h)))), el('tbody', {}, ...(rows.length ? rows : [el('tr', {}, el('td', { colspan: head.length, class: 'mut' }, 'Veri yok'))])));
+  return el('div', { class: 'card' }, el('b', { style: 'font-size:1em' }, title), el('div', { class: 'wrapt', style: 'margin-top:8px' }, t));
+}
+async function reports(){
+  const m = $('#main'); m.innerHTML = '';
+  const bar = el('div', { class: 'bar' }, el('h1', {}, '📈 Raporlar'));
+  [['day', 'Günlük (30 gün)'], ['week', 'Haftalık (12 hafta)'], ['month', 'Aylık (12 ay)']].forEach(([k, l]) => bar.append(el('button', { class: REP_RANGE === k ? 'pri' : '', onclick: () => { REP_RANGE = k; reports(); } }, l)));
+  m.append(bar, el('p', { class: 'mut', style: 'margin-top:0' }, 'Yalnızca çerez onayı veren ziyaretçilerin anonim kullanım verisi. Kişisel veri yok.'));
+  const box = el('div', {}, el('p', { class: 'mut' }, 'Yükleniyor…')); m.append(box);
+  try {
+    const [d, names] = await Promise.all([pb.send('/api/hafiz/stats', { query: { range: REP_RANGE } }), meta()]);
+    box.innerHTML = '';
+    const t = d.totals || {};
+    box.append(el('div', { class: 'cards' },
+      ...[['Tekil anonim', t.users], ['Yeni ziyaretçi', d.newUsers], ['Oturum', t.sessions], ['Toplam dakika', mins(t.sec)], ['Ort. oturum (dk)', t.sessions ? (t.sec / 60 / t.sessions).toFixed(1) : 0], ['Tıklama', t.clicks]]
+        .map(([l, v]) => el('div', { class: 'card' }, el('b', {}, String(v ?? 0)), el('span', {}, l)))));
+    const ser = d.series || [];
+    box.append(el('div', { class: 'grid2' }, barChart(ser, 'users', 'Tekil anonim', '#12c6e6'), barChart(ser.map(r => ({ ...r, min: mins(r.sec) })), 'min', 'Kullanım (dakika)', '#e2b857')));
+    box.append(el('div', { class: 'grid2', style: 'margin-top:10px' },
+      miniTable('En çok çalışılan sureler', ['Sure', 'Dakika'], (d.surahs || []).map(r => el('tr', {}, el('td', {}, `${r.s}. ${names[r.s] || ''}`), el('td', {}, String(mins(r.sec)))))),
+      miniTable('Ekranlar', ['Ekran', 'Dakika'], (d.views || []).map(r => el('tr', {}, el('td', {}, r.v), el('td', {}, String(mins(r.sec))))))));
+    box.append(el('div', { class: 'grid2', style: 'margin-top:10px' },
+      miniTable('Cihaz', ['Cihaz', 'Anonim'], (d.devices || []).map(r => el('tr', {}, el('td', {}, r.k || '—'), el('td', {}, String(r.users))))),
+      miniTable('Dil', ['Dil', 'Anonim'], (d.langs || []).map(r => el('tr', {}, el('td', {}, r.k || '—'), el('td', {}, String(r.users)))))));
+    box.append(el('div', { style: 'margin-top:10px' }, miniTable('Anonim ziyaretçiler (geçmişi görmek için tıkla)', ['Anonim', 'İlk', 'Son', 'Oturum', 'Dakika', 'Tıklama'],
+      (d.visitors || []).map(r => el('tr', { class: 'row', onclick: () => visitor(r.anon) }, el('td', {}, r.anon), el('td', {}, fmtDate(r.first)), el('td', {}, fmtDate(r.last)), el('td', {}, String(r.sessions)), el('td', {}, String(mins(r.sec))), el('td', {}, String(r.clicks)))))));
+    box.append(el('div', { class: 'bar', style: 'margin-top:10px' }, el('button', { onclick: () => download(`hafiz-rapor-${REP_RANGE}-${new Date().toISOString().slice(0, 10)}.csv`, toCSV(ser.map(r => ({ ...r, dakika: mins(r.sec) })), ['b', 'users', 'sessions', 'dakika', 'clicks'])) }, '⬇ Raporu CSV indir')));
+  } catch (e) { box.innerHTML = ''; box.append(el('p', { class: 'msg' }, 'Rapor alınamadı: ' + errText(e))); }
+}
+async function visitor(anon){
+  const f = $('#dform'); f.innerHTML = ''; f.append(el('h2', {}, '👤 ' + anon), el('p', { class: 'mut' }, 'Yükleniyor…')); $('#dlg').showModal();
+  try {
+    const [d, names] = await Promise.all([pb.send(`/api/hafiz/visitor/${encodeURIComponent(anon)}`, {}), meta()]);
+    f.innerHTML = ''; f.append(el('h2', {}, '👤 ' + anon));
+    f.append(miniTable('Günlük geçmiş', ['Gün', 'Oturum', 'Dakika', 'Tıklama', 'Cihaz', 'Dil'], (d.days || []).map(r => el('tr', {}, el('td', {}, r.day), el('td', {}, String(r.sessions)), el('td', {}, String(mins(r.sec))), el('td', {}, String(r.clicks)), el('td', {}, r.device), el('td', {}, r.lang)))));
+    f.append(miniTable('Çalıştığı ayetler', ['Ayet', 'Dakika'], (d.ayahs || []).map(r => { const [s, a] = r.k.split(':'); return el('tr', {}, el('td', {}, el('a', { href: SURAH_LINK(s, a), target: '_blank' }, `${names[s] || s} ${a}`)), el('td', {}, String(Math.max(1, mins(r.sec))))); })));
+    f.append(miniTable('Bildirimleri', ['Tarih', 'Tür', 'Durum', 'Metin'], (d.feedback || []).map(r => el('tr', {}, el('td', {}, fmtDate(r.created)), el('td', {}, r.kind), el('td', {}, pill(r.status)), el('td', {}, String(r.body).slice(0, 120))))));
+    f.append(el('button', { type: 'button', onclick: () => $('#dlg').close() }, 'Kapat'));
+  } catch (e) { f.append(el('p', { class: 'msg' }, errText(e))); }
 }
 
 function buildFilter(c){
@@ -172,6 +239,24 @@ async function relOptions(col){
   const items = await pb.collection(col).getFullList({ sort: '-created', batch: 500, filter: col === 'users' ? 'role != ""' : '' }).catch(() => []);
   return relCache[col] = items.map(r => [r.id, label(r)]);
 }
+// Erken erişim onayı: tester hesabı açılır, kişiye şifre belirleme e-postası gider (şifreyi kimse görmez)
+async function approveTester(rec, msg){
+  msg.textContent = '…';
+  const email = String(rec.email || '').trim().toLowerCase();
+  try {
+    let user = null;
+    try { user = await pb.collection('users').getFirstListItem(`email = ${pbStr(email)}`); } catch {}
+    if (user) await pb.collection('users').update(user.id, { role: 'tester' });
+    else {
+      const tmp = Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
+      user = await pb.collection('users').create({ email, name: rec.name, role: 'tester', password: tmp, passwordConfirm: tmp, emailVisibility: false });
+    }
+    await pb.collection('applications').update(rec.id, { status: 'kabul', admin_note: [rec.admin_note, `Tester hesabı açıldı ${new Date().toLocaleString('tr-TR')}`].filter(Boolean).join('\n') });
+    try { await sendReset(email); msg.textContent = `✅ Onaylandı. ${email} adresine şifre belirleme e-postası gitti; giriş adresi: hafiz.ortakofis.org/tester/`; }
+    catch (e) { msg.textContent = `✅ Tester hesabı açıldı ama şifre e-postası gitmedi. ${errText(e)} Sonra: Kullanıcılar → kişi → 📧 Şifre e-postası.`; }
+    delete relCache.users;
+  } catch (e) { msg.textContent = 'Olmadı: ' + errText(e); }
+}
 async function edit(rec){
   const c = C[S.col], f = $('#dform'); f.innerHTML = '';
   f.append(el('h2', {}, (rec ? '✏️ Düzenle' : '➕ Yeni') + ' · ' + c.title));
@@ -219,8 +304,8 @@ async function edit(rec){
       else if (S.col === 'users'){
         const tmp = Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');   // kimse görmez
         await pb.collection('users').create({ ...data, password: tmp, passwordConfirm: tmp, emailVisibility: true });
-        try { await pb.collection('users').requestPasswordReset(data.email); msg.textContent = '✅ Eklendi, şifre belirleme e-postası gönderildi.'; }
-        catch { msg.textContent = '✅ Eklendi. E-posta gönderilemedi: önce ⚙️ Gelişmiş → Mail settings (SMTP) ayarla, sonra kayıttan “📧 Şifre e-postası” düğmesine bas.'; delete relCache.users; list(); return; }
+        try { await sendReset(data.email); msg.textContent = '✅ Eklendi, şifre belirleme e-postası gönderildi.'; }
+        catch (e) { msg.textContent = '✅ Eklendi ama e-posta gitmedi. ' + errText(e) + ' Sonra kayıttan “📧 Şifre e-postası”na bas.'; delete relCache.users; list(); return; }
       }
       else await pb.collection(S.col).create(data);
       delete relCache[S.col]; $('#dlg').close(); list();
@@ -228,8 +313,9 @@ async function edit(rec){
   };
   const row = el('div', { class: 'bar', style: 'margin:0' }, save, el('button', { type: 'button', onclick: () => $('#dlg').close() }, 'Vazgeç'));
   if (rec) row.append(del);
-  if (rec && S.col === 'users') row.append(el('button', { type: 'button', onclick: async () => { try { await pb.collection('users').requestPasswordReset(rec.email); msg.textContent = '📧 Gönderildi.'; } catch (e) { msg.textContent = 'Gönderilemedi (SMTP ayarlı mı?): ' + errText(e); } } }, '📧 Şifre e-postası'));
+  if (rec && S.col === 'users') row.append(el('button', { type: 'button', onclick: async () => { try { await sendReset(rec.email); msg.textContent = '📧 Gönderildi.'; } catch (e) { msg.textContent = 'Gönderilemedi: ' + errText(e); } } }, '📧 Şifre e-postası'));
   if (rec && S.col === 'reports') row.append(el('a', { class: 'btn', href: SURAH_LINK(rec.surah, rec.ayah), target: '_blank' }, '🕌 Uygulamada aç'));
+  if (rec && S.col === 'applications' && rec.kind === 'erken_erisim') row.append(el('button', { type: 'button', class: 'pri', onclick: () => approveTester(rec, msg) }, '✅ Onayla, tester hesabı aç'));
   f.append(row, msg);
   $('#dlg').showModal();
 }
