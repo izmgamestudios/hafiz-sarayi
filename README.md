@@ -2,7 +2,7 @@
 
 **Kur'an ezberi için 3D hafıza sarayı.** Her sure bir bina, her ayet bir kat, ayetin kelimeleri o kattaki salonun duvarlarında.
 
-Canlı: **https://hafiz.ortakofis.org**
+Canlı: **https://hafiz.ortakofis.org** · Sürüm: **v0.1.0 · Beta (erken erişim)** · [Değişiklik günlüğü](CHANGELOG.md)
 
 Çocuklar, hafız adayları ve yaşlılar için; Kur'an'ı, Allah'ı ve İslâm'ı son teknolojiyle anlatmayı amaçlayan, hayır amaçlı, açık kaynak bir çalışmadır. Şirk koşmaktan, bilerek ya da bilmeyerek hata yapmaktan Allah'a sığınırız. Bu uygulama bir öğrenme ve tekrar aracıdır; bir hocanın, bir hafızın yerini tutmaz.
 
@@ -13,6 +13,7 @@ Canlı: **https://hafiz.ortakofis.org**
 - **Salon nesneleri:** ayet somut bir şeyden bahsediyorsa lowpoly modeli (fil, gemi, dağ…), soyut anlamlar için semboller (ışık, yol, kum saati, tesbih…). Allah, peygamberler ve insanlar tasvir edilmez.
 - **Rehberli ilerleme:** tek ▶ İleri düğmesiyle oku → hatırla → test → üst kat
 - **Kumanda ve joystick:** ◀ ▶ ▲ ▼ OK her yerde; serbest uçuş/yürüyüş; klavye desteği
+- **Kelime kartı ve tam ayet:** Türkçe/İngilizce anlam, yaklaşık Türkçe okunuş, Latin harf çevirisi; ayetin tamamını tek seferde görme ve dinleme
 - **Durum renkleri:** ✅ öğrendim · 📖 çalışıyorum · 🔴 zorlanıyorum · 📌 pin (sure, ayet ve kelime düzeyinde)
 - **Meal, tefsir, ses:** TR/EN meal, El-Muhtasar tefsiri (TR/EN/AR), kelime kelime anlam, Mishary Alafasy tilaveti, meal/tefsir için cihazın erkek sesi
 - **Üç dil:** Türkçe, English, العربية (sağdan sola)

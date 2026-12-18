@@ -39,6 +39,7 @@
   .bar{display:flex;gap:8px;align-items:center}
   #crumb{padding:8px 12px;font-weight:700;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   #crumb a{color:var(--acc);cursor:pointer}
+  .chip.ver{background:#5b2bd6;color:#fff;border-color:transparent;font-size:.75em;cursor:pointer}
   .chip{padding:8px 10px;border-radius:999px;font-weight:700;white-space:nowrap;background:var(--panel);border:1px solid var(--line)}
   #guide{padding:10px 12px;max-width:560px}
   #gHead{display:flex;gap:8px;align-items:flex-start}
@@ -56,7 +57,7 @@
   #toast.show{opacity:1}
 </style>
 <div id="top">
-  <div class="bar"><div class="panel" id="crumb"></div><span class="grow"></span><span class="chip" id="xpChip">⭐ 0</span><span class="chip" id="streakChip">🔥 0</span></div>
+  <div class="bar"><div class="panel" id="crumb"></div><span class="chip ver" id="verChip" title="Beta · Erken erişim">β v0.1.0</span><span class="grow"></span><span class="chip" id="xpChip">⭐ 0</span><span class="chip" id="streakChip">🔥 0</span></div>
   <div class="panel" id="guide">
     <div id="gHead"><div class="grow"><div id="gTitle"></div><div id="gText"></div></div><button id="gFold" aria-label="Rehberi daralt" style="min-height:38px;padding:.2em .6em">▴</button></div>
     <div id="gBody">
@@ -135,6 +136,11 @@
   .call{background:#1f2a22;border:1px solid #3d5a45;border-radius:12px;padding:10px 12px}
   .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:.85em;color:var(--mut)}.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
   #wcAr{font-size:3em;text-align:center;line-height:1.5}
+  .wgrid{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:baseline}
+  .ayah-ar{font-size:2em;line-height:2;text-align:center}
+  .ayah-ar span{cursor:pointer;border-radius:8px;padding:0 3px}
+  .ayah-ar span.on{background:var(--gold);color:#1a1405}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 10px}.kv>span:nth-child(odd){color:var(--mut);font-size:.85em}
   .intro{position:fixed;inset:0;z-index:40;background:rgba(8,12,16,.92);display:flex;align-items:center;justify-content:center;padding:20px}
   .intro .card{max-width:440px;width:100%;padding:22px;text-align:center}
   .intro .big{font-size:3.2em;margin-bottom:6px}
@@ -179,9 +185,26 @@
   <header><h2 id="wcTitle"></h2><button class="x" data-close>✕</button></header>
   <div class="body">
     <div class="ar" id="wcAr"></div>
-    <div id="wcTr"></div><div class="mut" id="wcEn"></div>
+    <div class="wgrid"><span class="mut">🇹🇷</span><b id="wcTr"></b><span class="mut">EN</span><span id="wcEn"></span><span class="mut" data-k="Okunuş">Okunuş</span><span id="wcOk"></span><span class="mut">Latin</span><i id="wcLat"></i></div>
     <div class="row" id="wcSt"><button data-s="e" class="st-e grow">✅ Öğrendim</button><button data-s="c" class="st-c grow">📖 Çalışıyorum</button><button data-s="z" class="st-z grow">🔴 Zorlanıyorum</button></div>
     <div class="row"><button id="wcPlay" class="grow">🔊 Kelimeyi dinle</button><button id="wcPin" class="pin grow">📌 Pinle</button></div>
+  </div>
+</section>
+
+<section class="sheet hidden" id="shAyah" aria-label="Tam ayet">
+  <header><h2 id="ayTitle"></h2><button class="x" data-close>✕</button></header>
+  <div class="body">
+    <div class="ar ayah-ar" id="ayAr"></div>
+    <div class="row"><button id="ayRecite" class="grow">🔊 Tilavet</button><button id="ayArTr" class="grow">▶ Arapça + meal</button><button id="ayMeal" class="grow">🔊 Meali oku</button></div>
+    <div class="kv">
+      <span>Okunuş</span><b id="ayOk"></b>
+      <span>Latin</span><i id="ayLat"></i>
+      <span>Meal TR</span><span id="ayTr"></span>
+      <span>Meal EN</span><span id="ayEn"></span>
+    </div>
+    <div class="mut">Okunuş, Latin harf çevirisinden otomatik üretilir ve yaklaşıktır; doğru telaffuz için tilaveti dinleyin.</div>
+    <b>Kelimeler</b>
+    <div class="wlist" id="ayWords"></div>
   </div>
 </section>
 
@@ -246,6 +269,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 /* ================= config ================= */
+const APP_VERSION = '0.1.0', APP_STAGE = 'beta';
 const CDN = 'https://cdn.jsdelivr.net/npm/';
 const STARTER = 'data/starter.json';                                    // Fatiha + 105–114 gömülü
 const QJSON = CDN + 'quran-json@3.1.2/dist/chapters/';                  // diğer sureler
@@ -325,8 +349,18 @@ async function wordMeanings(s, a){
   const q = l => QCOM.map(b => `${b}/verses/by_key/${s}:${a}?words=true&language=${l}&word_fields=text_uthmani`);
   const [tr, en] = await Promise.all([fetchJSON(q('tr')), fetchJSON(q('en'))]);
   const ws = (j) => j.verse.words.filter(w => w.char_type_name === 'word');
-  const res = ws(tr).map((w, i) => ({ ar: w.text_uthmani, tr: w.translation?.text || '', en: ws(en)[i]?.translation?.text || '' }));
+  const res = ws(tr).map((w, i) => ({ ar: w.text_uthmani, tr: w.translation?.text || '', en: ws(en)[i]?.translation?.text || '', lat: w.transliteration?.text || ws(en)[i]?.transliteration?.text || '' }));
   wbwCache.set(k, res); return res;
+}
+/* Latin harf çevirisinden yaklaşık Türkçe okunuş (otomatik, yalnızca yardımcı) */
+function okunus(lat, tanzil){
+  if (!lat) return '';
+  let t = ' ' + lat + ' ';
+  const R = [[/AA|ʿ|‘|’|`/g, "'"], [/sh/gi, 'ş'], [/kh/gi, 'h'], [/th/gi, tanzil ? 'z' : 's'], [/dh/gi, 'z'], [/gh/gi, 'ğ'], [/ch/gi, 'ç'],
+    [/ā|aa/g, 'â'], [/ī|ee|ii/g, 'î'], [/ū|oo|uu/g, 'û'], [/[ḥḤ]/g, 'h'], [/[ṣṢ]/g, 's'], [/[ḍḌ]/g, 'd'], [/[ṭṬ]/g, 't'], [/[ẓẒ]/g, 'z'],
+    [/q/gi, 'k'], [/j/gi, 'c'], [/w/gi, 'v'], [/x/gi, 'h'], [/ll(?=[aiu])/g, 'll'], [/([bcdfghjklmnprstvyzşç])\1\1/gi, '$1$1']];
+  R.forEach(([a, b]) => t = t.replace(a, b));
+  return t.trim().replace(/\s+/g, ' ');
 }
 const tafsirCache = new Map();
 async function tafsir(key, s, a){
@@ -487,7 +521,9 @@ const D = {
   'Geçersiz yedek dosyası': ['Invalid backup file', 'ملف نسخ احتياطي غير صالح'], 'İçe aktarıldı: {n} kayıt': ['Imported: {n} records', 'تم الاستيراد: {n} سجلاً'],
   'Bu cihazdaki ilerleme dosyadakiyle değiştirilecek. Emin misin? Tekrar bas.': ['Progress on this device will be replaced by the file. Sure? Press again.', 'سيُستبدل التقدم على هذا الجهاز بما في الملف. هل أنت متأكد؟ اضغط مرة أخرى.'],
   'İlerleme, renkler, pinler, salon nesneleri ve ayarlar tek dosyada: .hfztdz (Hafız Sarayı · Teknodoz). Başka cihaza taşımak ya da yedeklemek için.': ['Progress, colors, pins, hall objects and settings in one file: .hfztdz (Hafiz Palace · Teknodoz). To back up or move to another device.', 'التقدم والألوان والمثبّتات ومجسّمات القاعات والإعدادات في ملف واحد: ‎.hfztdz (قصر الحافظ · تكنودوز). للنسخ الاحتياطي أو النقل إلى جهاز آخر.'],
-  'Zaman çizelgesi': ['Timeline', 'الخط الزمني'], 'Yedekle / Aktar': ['Backup / Transfer', 'نسخ احتياطي / نقل'],
+  'Zaman çizelgesi': ['Timeline', 'الخط الزمني'], '📜 Tam ayet': ['📜 Full ayah', '📜 الآية كاملة'], 'Okunuş': ['Pronunciation', 'النطق'], 'Latin': ['Latin', 'لاتيني'],
+  '🔊 Meali oku': ['🔊 Read meaning', '🔊 اقرأ المعنى'], 'Kelimeler': ['Words', 'الكلمات'],
+  'Okunuş, Latin harf çevirisinden otomatik üretilir ve yaklaşıktır; doğru telaffuz için tilaveti dinleyin.': ['Pronunciation is generated from the Latin transliteration and is approximate; listen to the recitation for correct pronunciation.', 'النطق مولَّد آلياً من الحروف اللاتينية وهو تقريبي؛ استمع إلى التلاوة للنطق الصحيح.'], 'Yedekle / Aktar': ['Backup / Transfer', 'نسخ احتياطي / نقل'],
   '✉️ E-posta gönder': ['✉️ Send an e-mail', '✉️ أرسل بريداً'], '🕹 Serbest gezinme': ['🕹 Free roam', '🕹 التجوال الحر']
 };
 const LANGS = { tr: 'Türkçe', en: 'English', ar: 'العربية' };
@@ -1104,12 +1140,13 @@ async function openWord(i){
   if (!plaques[i]) return;
   wcIndex = i; const p = plaques[i];
   $('wcTitle').textContent = L('{s} {a}. ayet · {w}. kelime', { s: sName(state.surah), a: state.ayah, w: i + 1 }); $('wcAr').textContent = p.word;
-  $('wcTr').textContent = L('Anlam yükleniyor…'); $('wcEn').textContent = ''; renderWordCardPin(i); renderWordSt(i);
+  $('wcTr').textContent = L('Anlam yükleniyor…'); $('wcEn').textContent = ''; $('wcOk').textContent = ''; $('wcLat').textContent = ''; renderWordCardPin(i); renderWordSt(i);
   openSheet('shWord');
   try {
     const wm = await wordMeanings(state.surah.id, state.ayah), w = wm.length === plaques.length ? wm[i] : null;
     if (wcIndex !== i) return;
-    $('wcTr').textContent = w ? (S.lang === 'en' ? `EN: ${w.en}` : `🇹🇷 ${w.tr}`) : L('Kelime bölümlemesi eşleşmedi'); $('wcEn').textContent = w ? (S.lang === 'en' ? `TR: ${w.tr}` : `EN: ${w.en}`) : '';
+    if (!w){ $('wcTr').textContent = L('Kelime bölümlemesi eşleşmedi'); return; }
+    $('wcTr').textContent = w.tr; $('wcEn').textContent = w.en; $('wcLat').textContent = w.lat; $('wcOk').textContent = okunus(w.lat);
   } catch { if (wcIndex === i) $('wcTr').textContent = L(SELF ? 'Kelime anlamı yüklenemedi' : 'Kelime anlamları kendi sunucunda çalışır (önizleme dış bağlantıları engelliyor)'); }
 }
 function renderWordCardPin(i){ const on = (mk(state.surah.id, state.ayah).wp || []).includes(i); $('wcPin').classList.toggle('on', on); $('wcPin').textContent = L(on ? '📌 Pinli' : '📌 Pinle'); }
@@ -1252,7 +1289,9 @@ const INFO = {
     ['p', 'Hafız Sarayı; çocuklara, hafız adaylarına ve yaşlılarımıza Kur’an-ı Kerîm’i, Allah’ı ve İslâm’ı daha kolay anlatabilmek için yola çıkmış, hayır amaçlı bir çalışmadır. Bir kitap yazar gibi, bu sefer son teknolojiyle: her sure bir bina, her ayet bir kat, her kelime o kattaki salonun duvarında.'],
     ['p', 'Şirk koşmaktan, bilerek ya da bilmeyerek hata yapmaktan Allah’a sığınırız. Bu uygulama bir öğrenme ve tekrar aracıdır; bir hocanın, bir hafızın yerini tutmaz. Ezberinizi mutlaka bir hocaya dinletin.'],
     ['p', 'Bir hata görürseniz lütfen bize bildirin; düzeltmek bizim için bir borçtur.'],
-    ['p', 'İletişim: izmgamestudios@gmail.com · IZM Game Studios / Ortak Ofis']
+    ['p', 'İletişim: izmgamestudios@gmail.com · IZM Game Studios / Ortak Ofis'],
+    ['h', 'Sürüm: v0.1.0 · Beta (erken erişim)'],
+    ['p', 'Bu, erken erişim sürümüdür: eksikler ve hatalar olabilir. Geri bildiriminiz bir sonraki sürümü şekillendirir. Kaynak kodu: github.com/izmgamestudios/hafiz-sarayi']
   ],
   use: [
     ['h', 'En kolay yol: hep ▶ İleri'],
@@ -1446,7 +1485,8 @@ const INFO_EN = {
     ['p', 'Hafiz Palace is a charitable project that sets out to make the Holy Qur’an, Allah and Islam easier to explain to children, aspiring hafiz students and the elderly. Like writing a book, but with today’s technology: every surah is a building, every ayah a floor, every word written on the walls of that floor’s hall.'],
     ['p', 'We seek refuge in Allah from associating partners with Him and from any mistake, knowingly or unknowingly. This app is a tool for learning and review; it does not replace a teacher or a hafiz. Always recite your memorization to a teacher.'],
     ['p', 'If you notice a mistake, please tell us; correcting it is a duty for us.'],
-    ['p', 'Contact: izmgamestudios@gmail.com · IZM Game Studios / Ortak Ofis']],
+    ['p', 'Contact: izmgamestudios@gmail.com · IZM Game Studios / Ortak Ofis'],
+    ['h', 'Version: v0.1.0 · Beta (early access)'], ['p', 'This is an early-access release: there may be gaps and bugs. Your feedback shapes the next version. Source code: github.com/izmgamestudios/hafiz-sarayi']],
   use: [['h', 'The easiest way: always ▶ Next'],
     ['p', 'The big ▶ Next button takes you step by step: choose a surah → enter the building → enter the hall → read the words one by one → test yourself → go up a floor.'],
     ['h', 'Remote'], ['p', '◀ ▶ ▲ ▼ and OK work everywhere. In the city ◀▶ picks a building, ▲▼ a district. In a building ▲▼ changes floor, ◀▶ turns around it. In a hall ◀ is the next word (Arabic reads right to left), ▲▼ the floor. ⬅ Back returns one step. On a computer the arrow keys, Enter and Esc do the same.'],
@@ -1468,7 +1508,8 @@ const INFO_AR = {
     ['p', 'قصر الحافظ عمل خيري يهدف إلى تيسير تعليم القرآن الكريم والتعريف بالله تعالى وبالإسلام للأطفال وطلاب الحفظ وكبار السن. كأنه كتاب يُكتب، ولكن بأحدث التقنيات: كل سورة مبنى، وكل آية طابق، وكل كلمة مكتوبة على جدران قاعة ذلك الطابق.'],
     ['p', 'نعوذ بالله من الشرك ومن الخطأ عن علم أو عن غير علم. هذا التطبيق أداة للتعلم والمراجعة، ولا يغني عن المعلّم أو الحافظ. اعرض حفظك دائماً على معلّم.'],
     ['p', 'إن وجدت خطأً فأخبرنا به، فتصحيحه دَين علينا.'],
-    ['p', 'للتواصل: izmgamestudios@gmail.com · IZM Game Studios / Ortak Ofis']],
+    ['p', 'للتواصل: izmgamestudios@gmail.com · IZM Game Studios / Ortak Ofis'],
+    ['h', 'الإصدار: v0.1.0 · تجريبي (وصول مبكر)'], ['p', 'هذا إصدار للوصول المبكر: قد توجد فيه نواقص وأخطاء. ملاحظاتك تشكّل الإصدار القادم. الشيفرة المصدرية: github.com/izmgamestudios/hafiz-sarayi']],
   use: [['h', 'أسهل طريقة: اضغط دائماً ▶ التالي'],
     ['p', 'زر ▶ التالي الكبير يأخذك خطوة بخطوة: اختر سورة ← ادخل المبنى ← ادخل القاعة ← اقرأ الكلمات واحدة واحدة ← اختبر نفسك ← اصعد طابقاً.'],
     ['h', 'جهاز التحكم'], ['p', 'أزرار ◀ ▶ ▲ ▼ و OK تعمل في كل مكان. في المدينة ◀▶ لاختيار مبنى و▲▼ لاختيار حيّ. في المبنى ▲▼ لتغيير الطابق و◀▶ للدوران حوله. في القاعة ◀ للكلمة التالية (فالعربية تُقرأ من اليمين إلى اليسار) و▲▼ للطابق. ⬅ رجوع يعيدك خطوة. وعلى الحاسوب تؤدي مفاتيح الأسهم وEnter وEsc العمل نفسه.'],
@@ -1531,11 +1572,11 @@ function renderGuide(){
     const s = state.surah, a = state.ayah;
     const th = themeOf(s, a);
     setGuide(L('{s} · Kat {a}/{n}', { s: sName(s), a, n: s.total_verses }), L('Camdan salonu görüyorsun. ▲▼ ile kat değiştir. ▶ İleri: salona gir.') + ` · 🧩 ${thLabel(th)}`,
-      [[L(state.cut ? '✂️ Kesit açık' : '🏢 Tam bina'), () => { toggleCut(); }, state.cut ? 'on' : ''], [L('ℹ️ Özellikler'), openDetail], [L('📌 Sonraki pin'), nextPinned]]);
+      [[L(state.cut ? '✂️ Kesit açık' : '🏢 Tam bina'), () => { toggleCut(); }, state.cut ? 'on' : ''], [L('📜 Tam ayet'), openAyah], [L('ℹ️ Özellikler'), openDetail], [L('📌 Sonraki pin'), nextPinned]]);
   } else if (v === 'room' && state.surah){
     const n = plaques.length, k = state.focus, a = state.ayah, md = state.mode;
     const acts = [[L('Çalış'), () => setMode('study'), md === 'study' ? 'on' : ''], [L('Gizle'), () => setMode('hide'), md === 'hide' ? 'on' : ''], [L('Test'), () => setMode('test'), md === 'test' ? 'on' : ''],
-      ['🔊', () => playWord(state.focus).catch(audioFail)], ['ℹ️', openDetail]];
+      ['🔊', () => playWord(state.focus).catch(audioFail)], ['📜', openAyah], ['ℹ️', openDetail]];
     let title = L('Kat {a} · {k}/{n}. kelime', { a, k: k + 1, n }), text;
     if (md === 'study') text = L(k < n - 1 ? '1. adım: Oku. ▶ İleri ile sıradaki kelime. Kelimeye dokun: anlamı ve sesi.' : 'Hepsini okudun! ▶ İleri: kendini dene.');
     else if (md === 'hide') text = L(plaques[k]?.revealed ? (k < n - 1 ? 'Doğru hatırladın mı? ▶ İleri: sıradaki.' : 'Bitti! ▶ İleri: teste geç.') : 'Kelimeyi hatırlamaya çalış, sonra ▶ İleri ile aç.');
@@ -1608,6 +1649,34 @@ function remote(d){
     if (d === 'up') gotoFloor(state.ayah + 1); else if (d === 'down') gotoFloor(state.ayah - 1);
     else if (state.mode !== 'test') focusWord(state.focus + (d === 'left' ? 1 : -1));        // ◀ sıradaki: Arapça sağdan sola
   }
+}
+
+/* ================= tam ayet: tek seferde gör, oku, dinle ================= */
+async function openAyah(){
+  const s = state.surah, a = state.ayah, v = s.verses[a - 1];
+  $('ayTitle').textContent = L('{s} · {a}. ayet', { s: sName(s), a });
+  const box = $('ayAr'); box.innerHTML = '';
+  words(v.text).forEach((w, i) => { const sp = document.createElement('span'); sp.textContent = w; sp.onclick = () => { box.querySelectorAll('span').forEach(x => x.classList.remove('on')); sp.classList.add('on'); playWordAt(a, i).catch(audioFail); }; box.append(sp, ' '); });
+  $('ayLat').textContent = v.transliteration || ''; $('ayOk').textContent = okunus(v.transliteration || '', true);
+  $('ayTr').textContent = v.translation || ''; $('ayEn').textContent = v.en || '…';
+  openSheet('shAyah');
+  ensureEN(s).then(() => { if (state.sheet === 'shAyah') $('ayEn').textContent = v.en || ''; }).catch(() => { $('ayEn').textContent = '—'; });
+  const wl = $('ayWords'); wl.innerHTML = '';
+  try {
+    const wm = await wordMeanings(s.id, a);
+    wm.forEach((w, i) => { const b = document.createElement('button'); const ar = document.createElement('span'); ar.className = 'ar'; ar.textContent = w.ar;
+      const sm = document.createElement('small'); sm.textContent = `${i + 1}. ${okunus(w.lat)} · ${w.tr} · ${w.en}`; b.append(ar, sm);
+      b.onclick = () => playWordAt(a, i).catch(audioFail); wl.appendChild(b); });
+  } catch { const d = document.createElement('div'); d.className = 'mut'; d.textContent = L(SELF ? 'Kelime anlamı yüklenemedi' : 'Kelime anlamları kendi sunucunda çalışır (önizleme dış bağlantıları engelliyor)'); wl.appendChild(d); }
+}
+function playWordAt(a, i){ stopAudio(); return playUrl(WORD_AUDIO(state.surah.id, a, i + 1)); }
+async function speakMeal(){
+  const s = state.surah, v = s.verses[state.ayah - 1]; stopAudio();
+  try {
+    if (S.lang === 'en'){ await ensureEN(s); await speak(v.en, 'en'); }
+    else if (S.lang === 'ar') await speak(await tafsir(TAFSIR.tar, s.id, state.ayah), 'ar');
+    else await speak(v.translation, 'tr');
+  } catch { toast(L('Bu cihazda bu dil için ses motoru yok')); }
 }
 
 /* ================= özellikler penceresi ================= */
@@ -1812,6 +1881,8 @@ document.querySelectorAll('#wcSt button').forEach(b => b.onclick = () => setWord
 $('pinOnly').onchange = () => state.mode === 'test' && startTest();
 $('inNext').onclick = () => { if (introI < curIntro().length - 1){ introI++; renderIntro(); } else endIntro(); };
 $('inSkip').onclick = endIntro;
+$('ayRecite').onclick = recite; $('ayArTr').onclick = arThenTr; $('ayMeal').onclick = speakMeal;
+$('verChip').onclick = () => openInfo('about');
 $('mTime').onclick = openTimeline; $('mData').onclick = openData;
 $('copyData').onclick = copyBackup; $('dlData').onclick = downloadBackup; $('doImport').onclick = doImport;
 $('pickFile').onclick = () => $('dataFile').click();
