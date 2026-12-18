@@ -215,7 +215,7 @@
 <section class="sheet hidden" id="shLists" aria-label="Listem">
   <header><h2>📌 Listem</h2><button class="x" data-close>✕</button></header>
   <div class="body">
-    <div class="scroll" id="listSeg"><button data-l="z">🔴 Zorlanıyorum</button><button data-l="c">📖 Çalışıyorum</button><button data-l="e">✅ Öğrendim</button><button data-l="pin">📌 Pinler</button></div>
+    <div class="scroll" id="listSeg"><button data-l="z">🔴 Zorlanıyorum</button><button data-l="c">📖 Çalışıyorum</button><button data-l="e">✅ Öğrendim</button><button data-l="pin">📌 Pinler</button><button data-l="hist">📊 Geçmişim</button></div>
     <div id="listBody" style="display:flex;flex-direction:column;gap:6px"></div>
   </div>
 </section>
@@ -314,7 +314,23 @@ function setMark(s, a, patch){
 const surahCount = (s, n, f) => { let d = 0; for (let a = 1; a <= n; a++) if (f(mk(s, a))) d++; return d; };
 const surahDone = (s, n) => surahCount(s, n, m => m.st === 'e');
 const todayStr = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1, 2)}-${pad(d.getDate(), 2)}`;
+/* ---------- Geçmişim: günlük çalışma kaydı ---------- */
+const hlog = store.get('log', { days: {} });
+const dayOf = t => hlog.days[t] || (hlog.days[t] = { sec: 0, ay: {}, xp: 0, first: Date.now(), last: Date.now() });
+let lastAct = Date.now();
+['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(e => addEventListener(e, () => { lastAct = Date.now(); }, { passive: true }));
+function logTick(sec){
+  if (document.hidden) return;
+  if (!state.playing && Date.now() - lastAct > 90e3) return;          // 90 sn hareketsizse sayma
+  const d = dayOf(todayStr()); d.sec += sec; d.last = Date.now();
+  const key = state.surah && state.view !== 'city' ? `${state.surah.id}:${state.ayah}` : 'city';
+  d.ay[key] = (d.ay[key] || 0) + sec;
+  const ks = Object.keys(hlog.days).sort(); while (ks.length > 400) delete hlog.days[ks.shift()];   // ~13 ay
+  store.set('log', hlog);
+}
+setInterval(() => logTick(5), 5000);
 function addXP(n){
+  dayOf(todayStr()).xp += n; store.set('log', hlog);
   const t = todayStr(), y = todayStr(new Date(Date.now() - 864e5));
   if (stats.lastDay !== t){ stats.streak = stats.lastDay === y ? stats.streak + 1 : 1; stats.lastDay = t; }
   stats.xp += n; store.set('stats', stats); renderChips();
@@ -532,7 +548,12 @@ const D = {
   'Okuma hızı': ['Reading speed', 'سرعة القراءة'], 'Duvar altyazıları (bir veya birkaç dil)': ['Wall captions (one or more languages)', 'ترجمات الجدران (لغة أو أكثر)'],
   '🗣 Türkçe okunuş': ['🗣 Turkish pronunciation', '🗣 النطق بالتركية'], '🔤 Latin harfleri': ['🔤 Latin letters', '🔤 الحروف اللاتينية'], '🇹🇷 Türkçe anlam': ['🇹🇷 Turkish meaning', '🇹🇷 المعنى بالتركية'], '🇬🇧 English meaning': ['🇬🇧 English meaning', '🇬🇧 المعنى بالإنجليزية'],
   'Dinlerken': ['While listening', 'أثناء الاستماع'], '📖 Ayetten sonra meali oku': ['📖 Read the meaning after each ayah', '📖 اقرأ المعنى بعد كل آية'], '📚 Ayetten sonra tefsiri oku': ['📚 Read the tafsir after each ayah', '📚 اقرأ التفسير بعد كل آية'],
-  'Tefsir': ['Tafsir', 'التفسير'], '🔊 Tefsiri oku': ['🔊 Read tafsir', '🔊 اقرأ التفسير'], '☑ Çoklu seçim': ['☑ Multi-select', '☑ تحديد متعدد'], '✖ Temizle': ['✖ Clear', '✖ مسح'],
+  'Tefsir': ['Tafsir', 'التفسير'], '📊 Geçmişim': ['📊 My history', '📊 سجلي'], 'Toplam süre': ['Total time', 'إجمالي الوقت'], 'Son 7 gün': ['Last 7 days', 'آخر 7 أيام'],
+  'Çalışılan gün': ['Days studied', 'أيام الدراسة'], 'Çalışılan ayet': ['Ayahs studied', 'الآيات المدروسة'], 'Son 14 gün (dakika)': ['Last 14 days (minutes)', 'آخر 14 يومًا (دقائق)'], 'Son 12 hafta': ['Last 12 weeks', 'آخر 12 أسبوعًا'],
+  'az': ['less', 'أقل'], 'çok': ['more', 'أكثر'], 'En çok çalıştığın sureler': ['Most studied surahs', 'أكثر السور دراسة'], 'Günlük kayıt': ['Daily log', 'السجل اليومي'], '{n} ayet': ['{n} ayahs', '{n} آيات'],
+  'Şehirde': ['In the city', 'في المدينة'], 'sa': ['h', 'س'], 'dk': ['min', 'د'], 'sn': ['s', 'ث'],
+  'Henüz kayıt yok. Bir salona gir ve çalışmaya başla; süren burada günlük olarak görünecek.': ['No records yet. Enter a hall and start studying; your time will appear here day by day.', 'لا توجد سجلات بعد. ادخل قاعة وابدأ الدراسة؛ سيظهر وقتك هنا يوميًا.'],
+  'Kaldığın yer: {s} {a}. ayet': ['Where you left off: {s}, ayah {a}', 'توقفت عند: {s} الآية {a}'], '▶ Devam et': ['▶ Continue', '▶ تابع'], 'Kapat': ['Close', 'إغلاق'], '🔊 Tefsiri oku': ['🔊 Read tafsir', '🔊 اقرأ التفسير'], '☑ Çoklu seçim': ['☑ Multi-select', '☑ تحديد متعدد'], '✖ Temizle': ['✖ Clear', '✖ مسح'],
   '☑ {n} sure seçili': ['☑ {n} surahs selected', '☑ {n} سور محددة'], 'Binalara dokunarak seç. ▶ İleri: son seçtiğin binaya gir.': ['Tap buildings to select. ▶ Next: enter the last one you picked.', 'المس المباني لتحديدها. ▶ التالي: ادخل آخر مبنى اخترته.'],
   '☑ Çoklu seçim: binalara dokunarak ekle / çıkar': ['☑ Multi-select: tap buildings to add / remove', '☑ تحديد متعدد: المس المباني للإضافة أو الإزالة'], 'Çoklu seçim kapandı': ['Multi-select off', 'أُوقف التحديد المتعدد'], '📜 Tam ayet': ['📜 Full ayah', '📜 الآية كاملة'], 'Okunuş': ['Pronunciation', 'النطق'], 'Latin': ['Latin', 'لاتيني'],
   '🔊 Meali oku': ['🔊 Read meaning', '🔊 اقرأ المعنى'], 'Kelimeler': ['Words', 'الكلمات'],
@@ -820,7 +841,7 @@ function focusFloor(jump){
     controls.target.set(0, y, 0);
     if (jump){ const f = innerWidth < innerHeight ? 1.55 : 1; camera.position.set(10.5 * f, y + (state.cut ? 10 : 3) * f, 14.5 * f); if (S.free) aimFree(); }
   }
-  paintTower(); renderMarks(); crumb(); renderGuide(); store.set('last', { s: state.surah.id, a: state.ayah });
+  paintTower(); renderMarks(); crumb(); renderGuide(); store.set('last', { s: state.surah.id, a: state.ayah, v: 'building', t: Date.now() });
   if (state.sheet === 'shDetail') renderDetail();
 }
 function gotoFloor(a){
@@ -1135,7 +1156,7 @@ function buildRoom(){
   }));
   state.focus = 0; if (state.mode === 'test') startTest(); else state.test = null;
   redrawAll(); attachSubs(plaques); lookAtPlaque(0, true); renderMarks(); if (state.sheet === 'shDetail') renderDetail(); renderGuide();
-  crumb(); store.set('last', { s: s.id, a });
+  crumb(); store.set('last', { s: s.id, a, v: 'room', t: Date.now() });
 }
 function showRoom(){
   state.view = 'room'; closeWord();
@@ -1312,6 +1333,7 @@ function openLists(){ renderLists(); openSheet('shLists'); }
 function renderLists(){
   document.querySelectorAll('#listSeg button').forEach(b => b.classList.toggle('on', b.dataset.l === state.list));
   const body = $('listBody'); body.innerHTML = ''; const LS = state.list;
+  if (LS === 'hist'){ renderHistory(body); return; }
   const keys = Object.keys(marks).map(k => k.split(':').map(Number)).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
   const rows = [];
   keys.forEach(([s, a]) => {
@@ -1330,6 +1352,103 @@ function renderLists(){
     b.onclick = async () => { closeSheets(); if (await enterBuilding(x.s, x.a)){ showRoom(); if (x.w !== undefined) setFocus(x.w); } };
     body.appendChild(b);
   });
+}
+
+/* ---------- Geçmişim infografiği ---------- */
+const fmtDur = sec => { sec = Math.round(sec); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60); return h ? `${h} ${L('sa')} ${m} ${L('dk')}` : m ? `${m} ${L('dk')}` : `${sec} ${L('sn')}`; };
+const LOC = () => ({ tr: 'tr-TR', en: 'en-GB', ar: 'ar' })[S.lang] || 'tr-TR';
+const dayLabel = (k, o) => new Date(k + 'T12:00:00').toLocaleDateString(LOC(), o);
+function renderHistory(body){
+  const days = hlog.days, keys = Object.keys(days).sort().reverse();
+  const el = (tag, css, txt) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (txt !== undefined) e.textContent = txt; return e; };
+  const card = () => el('div', 'background:#1b2530;border:1px solid #2c3a46;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px');
+  if (!keys.length){ body.appendChild(el('div', '', L('Henüz kayıt yok. Bir salona gir ve çalışmaya başla; süren burada günlük olarak görünecek.'))).className = 'mut'; return; }
+  // özet kutuları
+  const total = keys.reduce((t, k) => t + days[k].sec, 0);
+  const wk = [...Array(7)].map((_, i) => todayStr(new Date(Date.now() - i * 864e5))).reduce((t, k) => t + (days[k]?.sec || 0), 0);
+  const ayahs = new Set(keys.flatMap(k => Object.keys(days[k].ay).filter(a => a !== 'city')));
+  const grid = el('div', 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px');
+  [[L('Toplam süre'), fmtDur(total), '#e2b857'], [L('Son 7 gün'), fmtDur(wk), '#12c6e6'], [L('Çalışılan gün'), String(keys.length), '#22d36b'], [L('Çalışılan ayet'), String(ayahs.size), '#b24dff']].forEach(([t, v, c]) => {
+    const b = card(); b.style.gap = '2px'; b.append(el('span', 'font-size:12px;color:#9aa7b0', t), el('b', `font-size:20px;color:${c}`, v)); grid.appendChild(b);
+  });
+  body.appendChild(grid);
+  // son 14 gün çubuk grafik
+  const c14 = card(); c14.appendChild(el('b', '', L('Son 14 gün (dakika)')));
+  const d14 = [...Array(14)].map((_, i) => todayStr(new Date(Date.now() - (13 - i) * 864e5)));
+  const mx = Math.max(60, ...d14.map(k => days[k]?.sec || 0));
+  const bars = el('div', 'display:flex;align-items:flex-end;gap:3px;height:110px');
+  d14.forEach(k => {
+    const v = days[k]?.sec || 0, col = el('div', 'flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px;min-width:0');
+    col.title = `${dayLabel(k, { day: 'numeric', month: 'short' })} · ${fmtDur(v)}`;
+    col.append(el('span', 'font-size:9px;color:#9aa7b0', v >= 60 ? String(Math.round(v / 60)) : ''),
+      el('div', `width:100%;border-radius:4px 4px 0 0;background:${k === todayStr() ? '#e2b857' : '#12c6e6'};height:${Math.max(v ? 4 : 1, v / mx * 80)}px;opacity:${v ? 1 : .25}`),
+      el('span', 'font-size:9px;color:#9aa7b0', dayLabel(k, { day: 'numeric' })));
+    col.onclick = () => { if (days[k]) { const t = body.querySelector(`[data-day="${k}"]`); t?.scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
+    bars.appendChild(col);
+  });
+  c14.appendChild(bars); body.appendChild(c14);
+  // 12 haftalık ısı haritası
+  const ch = card(); ch.appendChild(el('b', '', L('Son 12 hafta')));
+  const hm = el('div', 'display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:3px;max-width:300px;width:100%');
+  const start = new Date(); start.setDate(start.getDate() - 83 - ((start.getDay() + 6) % 7));
+  for (let i = 0; i < 84 + ((new Date().getDay() + 6) % 7) + 1; i++){
+    const d = new Date(start.getTime() + i * 864e5), k = todayStr(d), v = days[k]?.sec || 0;
+    const lv = v === 0 ? 0 : v < 300 ? 1 : v < 900 ? 2 : v < 1800 ? 3 : 4;
+    const sq = el('div', `aspect-ratio:1;border-radius:3px;background:${['#26323c', '#0e5a3a', '#14904f', '#1fbf66', '#39ff7a'][lv]}`);
+    sq.title = `${dayLabel(k, { day: 'numeric', month: 'short' })} · ${fmtDur(v)}`; hm.appendChild(sq);
+  }
+  const leg = el('div', 'display:flex;gap:4px;align-items:center;font-size:11px;color:#9aa7b0'); leg.append(el('span', '', L('az')));
+  ['#26323c', '#0e5a3a', '#14904f', '#1fbf66', '#39ff7a'].forEach(c => leg.appendChild(el('span', `width:12px;height:12px;border-radius:3px;background:${c}`)));
+  leg.append(el('span', '', L('çok'))); ch.append(hm, leg); body.appendChild(ch);
+  // en çok çalışılan sureler
+  const bys = {}; keys.forEach(k => Object.entries(days[k].ay).forEach(([a, v]) => { if (a !== 'city'){ const id = +a.split(':')[0]; bys[id] = (bys[id] || 0) + v; } }));
+  const top = Object.entries(bys).sort((x, y) => y[1] - x[1]).slice(0, 6);
+  if (top.length){
+    const ct = card(); ct.appendChild(el('b', '', L('En çok çalıştığın sureler')));
+    const tmax = top[0][1];
+    top.forEach(([id, v]) => {
+      const row = el('button', 'display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:start');
+      const ln = el('div', 'display:flex;justify-content:space-between;gap:8px'); ln.append(el('span', '', sName(META[id - 1])), el('span', 'color:#9aa7b0', fmtDur(v)));
+      row.append(ln, el('div', `height:6px;border-radius:3px;background:#b24dff;width:${Math.max(4, v / tmax * 100)}%`));
+      row.onclick = async () => { closeSheets(); const l = store.get('last'); await enterBuilding(+id, l?.s === +id ? l.a : 1); };
+      ct.appendChild(row);
+    });
+    body.appendChild(ct);
+  }
+  // günlük log
+  body.appendChild(el('b', 'margin-top:4px', L('Günlük kayıt')));
+  keys.slice(0, 60).forEach(k => {
+    const d = days[k], c = card(); c.dataset.day = k;
+    const hd = el('div', 'display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap');
+    const tm = d.first ? ` · ${new Date(d.first).toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit' })}–${new Date(d.last).toLocaleTimeString(LOC(), { hour: '2-digit', minute: '2-digit' })}` : '';
+    hd.append(el('b', '', dayLabel(k, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })), el('span', 'color:#e2b857', `⏱ ${fmtDur(d.sec)} · ⭐ ${d.xp}`));
+    c.append(hd, el('span', 'font-size:12px;color:#9aa7b0', L('{n} ayet', { n: Object.keys(d.ay).filter(a => a !== 'city').length }) + tm));
+    const chips = el('div', 'display:flex;flex-wrap:wrap;gap:5px');
+    Object.entries(d.ay).filter(([a]) => a !== 'city').sort((x, y) => y[1] - x[1]).slice(0, 24).forEach(([a, v]) => {
+      const [sid, ay] = a.split(':').map(Number), st = mk(sid, ay).st;
+      const b = el('button', `min-height:32px;padding:.2em .6em;font-size:12px;border-inline-start:4px solid ${st ? ST[st].css : '#5b6b78'}`, `${sName(META[sid - 1])} ${ay} · ${fmtDur(v)}`);
+      b.onclick = async () => { closeSheets(); if (await enterBuilding(sid, ay)) showRoom(); };
+      chips.appendChild(b);
+    });
+    if (d.ay.city) chips.appendChild(el('span', 'font-size:12px;color:#9aa7b0;align-self:center', `🏙 ${L('Şehirde')} ${fmtDur(d.ay.city)}`));
+    c.appendChild(chips); body.appendChild(c);
+  });
+}
+
+/* ---------- kaldığın yerden devam ---------- */
+function showResume(){
+  const l = store.get('last'); if (!l || !META[l.s - 1]) return;
+  const bar = document.createElement('div'); bar.id = 'resumeBar';
+  bar.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navh,72px) + 14px + env(safe-area-inset-bottom));z-index:60;background:#1b2530;border:2px solid #e2b857;border-radius:16px;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:min(94vw,520px);box-shadow:0 8px 30px #000a';
+  const tx = document.createElement('span'); tx.style.cssText = 'flex:1 1 180px';
+  const ago = l.t ? ` · ${new Date(l.t).toLocaleString(LOC(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : '';
+  tx.textContent = L('Kaldığın yer: {s} {a}. ayet', { s: sName(META[l.s - 1]), a: l.a }) + ago;
+  const go = document.createElement('button'); go.className = 'on'; go.textContent = L('▶ Devam et');
+  const no = document.createElement('button'); no.textContent = '✖'; no.setAttribute('aria-label', L('Kapat'));
+  const close = () => bar.remove();
+  go.onclick = async () => { close(); if (await enterBuilding(l.s, l.a) && l.v === 'room') showRoom(); };
+  no.onclick = close; setTimeout(close, 20000);
+  bar.append(tx, go, no); document.body.appendChild(bar);
 }
 
 /* ---------- bilgi menüsü ---------- */
@@ -1471,7 +1590,7 @@ function renderLayoutChips(){
 /* ================= YEDEK: .hfztdz dışa / içe aktar ================= */
 function backupObj(){
   return { format: 'hfztdz', app: 'Hafız Sarayı', maker: 'IZM Game Studios · Teknodoz', version: 1, exported: new Date().toISOString(),
-    marks, stats, objs: objOv, settings: S, last: store.get('last', null), layout: state.layout, cut: state.cut };
+    marks, stats, objs: objOv, settings: S, last: store.get('last', null), log: hlog, layout: state.layout, cut: state.cut };
 }
 let importArm = false;
 function openData(){ $('dataOut').value = JSON.stringify(backupObj(), null, 1); importArm = false; $('dataIn').value = ''; $('doImport').textContent = L('✔ İçe aktar'); openSheet('shData'); }
@@ -1504,6 +1623,14 @@ function doImport(){
   if (j.objs && typeof j.objs === 'object'){ for (const k in objOv) delete objOv[k]; for (const [k, v] of Object.entries(j.objs)) if (THEME[v]) objOv[k] = v; store.set('objs', objOv); themeCache.clear(); }
   if (j.settings && typeof j.settings === 'object') for (const k of ['free', 'big', 'autoAudio', 'pad', 'labels', 'signs', 'flags', 'lang']) if (k in j.settings) S[k] = k === 'lang' ? (LANGS[j.settings.lang] ? j.settings.lang : S.lang) : !!j.settings[k];
   saveS(); if (j.last) store.set('last', j.last);
+  if (j.log && typeof j.log === 'object' && j.log.days && typeof j.log.days === 'object'){
+    for (const [k, v] of Object.entries(j.log.days)){
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !v || typeof v !== 'object') continue;
+      const ay = {}; for (const [a, n] of Object.entries(v.ay || {})) if (/^(\d+:\d+|city)$/.test(a)) ay[a] = Math.max(0, +n || 0);
+      hlog.days[k] = { sec: Math.max(0, +v.sec || 0), ay, xp: Math.max(0, +v.xp || 0), first: +v.first || 0, last: +v.last || 0 };
+    }
+    store.set('log', hlog);
+  }
   renderChips(); applySettings(); setLang(S.lang); paintCity(); if (glassMesh && state.surah) paintTower();
   toast(L('İçe aktarıldı: {n} kayıt', { n: Object.keys(marks).length })); closeSheets();
 }
@@ -1877,7 +2004,7 @@ function renderSettings(){
   if (resetArm) r.style.background = 'var(--bad)';
   r.onclick = () => {
     if (!resetArm){ resetArm = true; renderSettings(); return; }
-    resetArm = false; for (const k in marks) delete marks[k]; saveMarks(); stats.xp = 0; stats.streak = 0; stats.lastDay = null; store.set('stats', stats);
+    resetArm = false; for (const k in marks) delete marks[k]; saveMarks(); stats.xp = 0; stats.streak = 0; stats.lastDay = null; store.set('stats', stats); hlog.days = {}; store.set('log', hlog);
     renderChips(); paintCity(); if (state.surah && glassMesh) paintTower(); toast(L('İlerleme sıfırlandı')); renderSettings();
   };
   body.appendChild(r);
@@ -1959,7 +2086,7 @@ function renderIntro(){
   $('inDots').innerHTML = curIntro().map((_, i) => `<i class="${i === introI ? 'on' : ''}"></i>`).join('');
   $('inNext').textContent = L(introI === curIntro().length - 1 ? 'Başla ▶' : 'İleri ▶');
 }
-function endIntro(){ $('intro').classList.add('hidden'); store.set('intro', 1); }
+function endIntro(){ $('intro').classList.add('hidden'); store.set('intro', 1); showResume(); }
 
 /* ================= yol göstergesi ================= */
 function crumb(){
@@ -2094,7 +2221,7 @@ function tick(){
   saveMarks(); renderChips(); $('langChip').textContent = '🌐 ' + S.lang.toUpperCase();
   buildCity(); applySettings(); showCity();
   $('loading').classList.add('hidden');
-  if (!store.get('intro')) showIntro();
+  if (!store.get('intro')) showIntro(); else showResume();
   tick();
 })();
 </script>

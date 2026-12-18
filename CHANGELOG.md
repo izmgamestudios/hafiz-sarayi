@@ -4,6 +4,8 @@
 
 İlk herkese açık sürüm.
 
+- Kaldığın yerden devam: açılışta son sure/ayet ve salonu hatırlatan "▶ Devam et" kartı (tarayıcıda saklanır).
+- 📊 Geçmişim (Listem içinde): toplam süre, son 7 gün, son 14 gün çubuk grafiği, 12 haftalık ısı haritası, en çok çalışılan sureler ve gün gün hangi ayette ne kadar çalışıldığı. 90 sn hareketsizlikte süre sayılmaz; yedeğe (.hfztdz) dahildir.
 - 🎧 Salonu / binayı dinle: kelimeler sırayla okunur, kamera takip eder, okunan kelimenin hat rengi değişir (okunan turuncu, bitenler yeşil); bina modunda kat kat ilerler.
 - Okuma hızı 0.5×–2× (Ayarlar + rehber kartındaki ⏩ butonu).
 - Duvar altyazıları: Türkçe okunuş, Latin harfleri, Türkçe ve İngilizce anlam; tek veya çok dil seçilebilir.
