@@ -253,6 +253,14 @@
       <span>Tefsir</span><span id="ayTaf" class="tabbody"></span>
     </div>
     <div class="row"><button id="ayTafBtn" class="grow">🔊 Tefsiri oku</button><button id="ayPlay" class="grow">🎧 Katı dinle</button></div>
+    <button id="ayRepBtn">🐞 Hata / öneri bildir</button>
+    <div id="ayRep" class="hidden" style="display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px">
+      <select id="ayRepKind" aria-label="Tür"><option value="meal">Meal</option><option value="okunus">Okunuş</option><option value="sembol">Sembol / nesne</option><option value="tefsir">Tefsir</option><option value="uyari">Uyarı</option><option value="ses">Ses</option><option value="diger">Diğer</option></select>
+      <textarea id="ayRepBody" rows="3" maxlength="2000" placeholder="Ne yanlış ya da nasıl daha iyi olur?" aria-label="Bildirim"></textarea>
+      <input id="ayRepContact" maxlength="120" placeholder="E-posta / telefon (isteğe bağlı)" aria-label="İletişim">
+      <button id="ayRepSend" class="on">📨 Danışmanlara gönder</button>
+      <div id="ayRepMsg" class="mut"></div>
+    </div>
     <div class="mut">Okunuş, Latin harf çevirisinden otomatik üretilir ve yaklaşıktır; doğru telaffuz için tilaveti dinleyin.</div>
     <b>Kelimeler</b>
     <div class="wlist" id="ayWords"></div>
@@ -294,6 +302,8 @@
       <button data-info="call"><b>🤝</b>Danışman çağrısı</button>
       <button id="mTime"><b>🕰</b>Zaman çizelgesi</button>
       <button id="mData"><b>💾</b>Yedekle / Aktar</button>
+      <button id="mHelp"><b>💬</b>Yardım ve SSS</button>
+      <button id="mSite"><b>🏠</b>Proje sitesi</button>
     </div>
     <div class="legend"><span><i style="background:#22d36b"></i>Öğrendim</span><span><i style="background:#12c6e6"></i>Çalışıyorum</span><span><i style="background:#ff3b55"></i>Zorlanıyorum</span><span><i style="background:#b24dff"></i>Pinli</span><span><i style="background:#e2b857"></i>Buradasın</span></div>
   </div>
@@ -674,7 +684,10 @@ const D = {
   'Okuma hızı': ['Reading speed', 'سرعة القراءة'], 'Duvar altyazıları (bir veya birkaç dil)': ['Wall captions (one or more languages)', 'ترجمات الجدران (لغة أو أكثر)'],
   '🗣 Türkçe okunuş': ['🗣 Turkish pronunciation', '🗣 النطق بالتركية'], '🔤 Latin harfleri': ['🔤 Latin letters', '🔤 الحروف اللاتينية'], '🇹🇷 Türkçe anlam': ['🇹🇷 Turkish meaning', '🇹🇷 المعنى بالتركية'], '🇬🇧 English meaning': ['🇬🇧 English meaning', '🇬🇧 المعنى بالإنجليزية'],
   'Dinlerken': ['While listening', 'أثناء الاستماع'], '📖 Ayetten sonra meali oku': ['📖 Read the meaning after each ayah', '📖 اقرأ المعنى بعد كل آية'], '📚 Ayetten sonra tefsiri oku': ['📚 Read the tafsir after each ayah', '📚 اقرأ التفسير بعد كل آية'],
-  'Tefsir': ['Tafsir', 'التفسير'], 'Oynatma listem': ['My playlist', 'قائمتي'], 'Kat {a}': ['Floor {a}', 'الطابق {a}'], '🎵 Oynatma listem': ['🎵 My playlists', '🎵 قوائم التشغيل'], '▶ Nereden devam edelim?': ['▶ Where shall we continue?', '▶ من أين نتابع؟'], '▶ Nereden devam?': ['▶ Continue from…', '▶ تابع من…'],
+  'Tefsir': ['Tafsir', 'التفسير'], 'Önce kısaca yaz.': ['Please write a short note first.', 'اكتب ملاحظة قصيرة أولًا.'],
+  '✅ Gönderildi, Allah razı olsun. Danışmanlarımız inceleyecek.': ['✅ Sent, thank you. Our advisors will review it.', '✅ أُرسل، جزاك الله خيرًا. سيراجعه مستشارونا.'],
+  'Gönderilemedi. E-posta: izmgamestudios@gmail.com': ['Could not send. Email: izmgamestudios@gmail.com', 'تعذر الإرسال. البريد: izmgamestudios@gmail.com'],
+  'Bildirim kendi sunucunda (hafiz.ortakofis.org) çalışır; önizlemede gönderilemez.': ['Reports work on hafiz.ortakofis.org, not in this preview.', 'البلاغات تعمل على hafiz.ortakofis.org وليس في المعاينة.'], 'Oynatma listem': ['My playlist', 'قائمتي'], 'Kat {a}': ['Floor {a}', 'الطابق {a}'], '🎵 Oynatma listem': ['🎵 My playlists', '🎵 قوائم التشغيل'], '▶ Nereden devam edelim?': ['▶ Where shall we continue?', '▶ من أين نتابع؟'], '▶ Nereden devam?': ['▶ Continue from…', '▶ تابع من…'],
   'Hatime başla': ['Start a full reading (khatm)', 'ابدأ الختمة'], 'Namaz sureleri': ['Prayer surahs', 'سور الصلاة'], '30. cüz (Amme)': ['Juz 30 (Amma)', 'جزء عمّ'], 'Cuma: Kehf': ['Friday: al-Kahf', 'الجمعة: الكهف'], 'Yâsîn, Mülk, Rahmân': ['Yasin, al-Mulk, ar-Rahman', 'يس، الملك، الرحمن'],
   '📍 Kaldığım yer': ['📍 Where I left off', '📍 حيث توقفت'], '🚶 Git': ['🚶 Go', '🚶 اذهب'], '🎧 Dinle': ['🎧 Listen', '🎧 استمع'], '🗺 Sure seç': ['🗺 Pick a surah', '🗺 اختر سورة'], 'Haritadan istediğin binayı seç': ['Pick any building on the map', 'اختر أي مبنى من الخريطة'], 'Aç': ['Open', 'افتح'],
   'Henüz oynatma listen yok. Birini seç, hemen başla:': ['No playlists yet. Pick one and start:', 'لا توجد قوائم بعد. اختر واحدة وابدأ:'], 'Öneri · dokununca listene eklenir': ['Suggestion · tap to add to your lists', 'اقتراح · اضغط لإضافته'], '➕ Başla': ['➕ Start', '➕ ابدأ'],
@@ -2723,6 +2736,26 @@ document.querySelectorAll('#wcSt button').forEach(b => b.onclick = () => setWord
 $('pinOnly').onchange = () => state.mode === 'test' && startTest();
 $('inNext').onclick = () => { if (introI < curIntro().length - 1){ introI++; renderIntro(); } else endIntro(); };
 $('inSkip').onclick = endIntro;
+$('ayRepBtn').onclick = () => { const b = $('ayRep'); b.classList.toggle('hidden'); if (!b.classList.contains('hidden')) $('ayRepBody').focus(); };
+$('ayRepSend').onclick = async () => {
+  const body = $('ayRepBody').value.trim(), m = $('ayRepMsg');
+  if (!body){ m.textContent = L('Önce kısaca yaz.'); return; }
+  if (!SELF){ m.textContent = L('Bildirim kendi sunucunda (hafiz.ortakofis.org) çalışır; önizlemede gönderilemez.'); return; }
+  m.textContent = '…';
+  try {
+    const r = await fetch('/pb/api/collections/reports/records', { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ surah: state.surah.id, ayah: state.ayah, word: wcIndex >= 0 ? wcIndex + 1 : 0, kind: $('ayRepKind').value, body: body.slice(0, 2000), contact: $('ayRepContact').value.trim().slice(0, 120) }) });
+    if (!r.ok) throw new Error(r.status);
+    m.textContent = L('✅ Gönderildi, Allah razı olsun. Danışmanlarımız inceleyecek.'); $('ayRepBody').value = ''; addXP(2);
+  } catch { m.textContent = L('Gönderilemedi. E-posta: izmgamestudios@gmail.com'); }
+};
+$('mHelp').onclick = () => {
+  closeSheets();
+  if (window.HafizBot) return HafizBot.open();
+  if (!SELF){ openInfo('about'); return; }
+  const sc = document.createElement('script'); sc.src = '/assets/chatbot.js'; sc.dataset.launcher = 'off'; sc.onload = () => setTimeout(() => window.HafizBot && HafizBot.open(), 50); document.head.appendChild(sc);
+};
+$('mSite').onclick = () => { location.href = SELF ? '/' : 'https://hafiz.ortakofis.org/'; };
 $('ayTafBtn').onclick = () => { stopAudio(); sayQuiet(tafsirText(state.surah, state.ayah), playTok); }; $('ayPlay').onclick = () => playHall('hall');
 document.querySelectorAll('#ayFollow button').forEach(b => b.onclick = () => { S.follow = b.dataset.f; saveS(); renderAyFollow(); });
 $('ayFollowPlay').onclick = playSheet; $('ayRate').onclick = () => { cycleRate(); renderAyFollow(); };
@@ -2865,7 +2898,9 @@ function tick(){
   saveMarks(); renderChips(); $('langChip').textContent = '🌐 ' + S.lang.toUpperCase();
   loadVersion(); loadAudioManifest(); buildCity(); applySettings(); showCity();
   $('loading').classList.add('hidden');
-  if (!store.get('intro')) showIntro(); else showResume();
+  const qs = new URLSearchParams(location.search), qS = +qs.get('s'), qA = +qs.get('a');
+  if (qS >= 1 && qS <= 114){ goSurah(qS, qA || 1).then(() => { if (state.view === 'building') showRoom(); }); }
+  else if (!store.get('intro')) showIntro(); else showResume();
   tick();
 })();
 </script>

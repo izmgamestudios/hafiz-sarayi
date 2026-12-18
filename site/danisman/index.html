@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<!-- site/danisman/index.html — Hafız Sarayı danışman paneli (users.role = danisman | admin) -->
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Danışman paneli · Hafız Sarayı</title>
+<link rel="stylesheet" href="/panel/panel.css">
+<script src="/vendor/pocketbase.umd.js"></script>
+<script src="/panel/common.js"></script>
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <h2 style="margin:0">📚 Danışman paneli</h2>
+  <p class="mut" style="margin:0">Hafız Sarayı’na gönüllü danışmanlık yapan hocalarımız için. Hesabınızı yönetici açar; şifrenizi size gelen e-postadaki bağlantıyla kendiniz belirlersiniz.</p>
+  <div><label for="le">E-posta</label><input id="le" type="email" autocomplete="username"></div>
+  <div><label for="lp">Şifre</label><input id="lp" type="password" autocomplete="current-password"></div>
+  <button class="pri" id="lb">Giriş</button>
+  <button id="forgot">Şifremi unuttum / şifre belirle</button>
+  <div class="msg" id="lm"></div>
+</div>
+
+<div id="app" class="app" hidden>
+  <aside>
+    <div class="brand">📚 Danışman paneli</div>
+    <button data-v="open" class="on">🟠 Açık bildirimler</button>
+    <button data-v="mine">🙋 Üstlendiklerim</button>
+    <button data-v="review">🔵 İncelemede</button>
+    <button data-v="done">✅ Çözülenler</button>
+    <button data-v="all">📋 Hepsi</button>
+    <div style="margin-top:auto;display:grid;gap:6px">
+      <a class="btn" href="/simulasyon/" target="_blank">🕌 Uygulama</a>
+      <a class="btn" href="/yonetim/" id="toAdmin" hidden>⚙️ Yönetim</a>
+      <button id="logout">↩ Çıkış</button>
+      <span class="mut" id="who" style="font-size:.82em"></span>
+    </div>
+  </aside>
+  <main>
+    <div class="cards" id="cards"></div>
+    <div class="split">
+      <div>
+        <div class="bar"><input id="q" type="search" placeholder="🔍 Sure numarası veya metin"><select id="kind"><option value="">tür: hepsi</option><option>meal</option><option>okunus</option><option>sembol</option><option>tefsir</option><option>uyari</option><option>ses</option><option>diger</option></select></div>
+        <div id="list" class="thread"></div>
+      </div>
+      <div id="detail" class="card"><p class="mut">Soldan bir bildirim seçin. Her bildirimde ayeti uygulamada açabilir, görüşünüzü ve kaynağınızı yazabilirsiniz.</p></div>
+    </div>
+  </main>
+</div>
+<script>
+let view = 'open', me = null, cur = null;
+const KINDS = { meal: 'Meal', okunus: 'Okunuş', sembol: 'Sembol / nesne', tefsir: 'Tefsir', uyari: 'Uyarı', ses: 'Ses', diger: 'Diğer' };
+const DEC = { onay: '✅ Onay', duzeltme: '✏️ Düzeltme önerisi', red: '⛔ Ret', not: '📝 Not' };
+function showLogin(m){ $('#app').hidden = true; $('#login').hidden = false; $('#lm').textContent = m || ''; }
+async function boot(){
+  if (!pb.authStore.isValid || pb.authStore.isSuperuser){ showLogin(); return; }
+  try { await pb.collection('users').authRefresh(); } catch { pb.authStore.clear(); return showLogin('Oturum süresi doldu.'); }
+  me = pb.authStore.record;
+  if (!['danisman', 'admin'].includes(me.role)){ pb.authStore.clear(); return showLogin('Bu hesap danışman olarak tanımlı değil. Yöneticiyle iletişime geçin: izmgamestudios@gmail.com'); }
+  $('#login').hidden = true; $('#app').hidden = false; $('#who').textContent = `${me.name || ''} ${me.email}`; $('#toAdmin').hidden = me.role !== 'admin';
+  stats(); load();
+}
+$('#lb').onclick = async () => { $('#lm').textContent = '…'; try { await pb.collection('users').authWithPassword($('#le').value.trim(), $('#lp').value); $('#lp').value = ''; boot(); } catch (e) { $('#lm').textContent = 'Giriş olmadı: ' + errText(e); } };
+$('#lp').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lb').click(); });
+$('#forgot').onclick = async () => { const em = $('#le').value.trim(); if (!em) return $('#lm').textContent = 'Önce e-postanı yaz.'; try { await pb.collection('users').requestPasswordReset(em); $('#lm').textContent = '📧 Hesap varsa şifre belirleme e-postası gönderildi.'; } catch (e) { $('#lm').textContent = 'Gönderilemedi: ' + errText(e); } };
+$('#logout').onclick = () => { pb.authStore.clear(); showLogin('Çıkış yapıldı.'); };
+document.querySelectorAll('aside button[data-v]').forEach(b => b.onclick = () => { view = b.dataset.v; document.querySelectorAll('aside button[data-v]').forEach(x => x.classList.toggle('on', x === b)); load(); });
+$('#q').addEventListener('change', load); $('#kind').addEventListener('change', load);
+
+async function stats(){
+  const c = $('#cards'); c.innerHTML = '';
+  const n = async f => { try { return (await pb.collection('reports').getList(1, 1, { filter: f })).totalItems; } catch { return '—'; } };
+  for (const [t, f] of [['Açık', 'status="acik"'], ['İncelemede', 'status="inceleniyor"'], ['Üstlendiğim', `assignee=${pbStr(me.id)} && status!="cozuldu"`], ['Çözülen', 'status="cozuldu"']]){
+    const card = el('div', { class: 'card' }, el('b', {}, '…'), el('span', {}, t)); c.append(card); n(f).then(v => card.querySelector('b').textContent = v);
+  }
+  try { const r = await pb.collection('reviews').getList(1, 1, { filter: `author=${pbStr(me.id)}` }); c.append(el('div', { class: 'card' }, el('b', {}, r.totalItems), el('span', {}, 'Yazdığım görüş'))); } catch {}
+}
+function filterFor(){
+  const p = [];
+  if (view === 'open') p.push('status="acik"');
+  if (view === 'review') p.push('status="inceleniyor"');
+  if (view === 'done') p.push('status="cozuldu"');
+  if (view === 'mine') p.push(`assignee=${pbStr(me.id)}`);
+  const q = $('#q').value.trim();
+  if (/^\d{1,3}(:\d{1,3})?$/.test(q)){ const [s, a] = q.split(':'); p.push(`surah=${+s}`); if (a) p.push(`ayah=${+a}`); }
+  else if (q) p.push(`body ~ ${pbStr(q)}`);
+  if ($('#kind').value) p.push(`kind=${pbStr($('#kind').value)}`);
+  return p.join(' && ');
+}
+async function load(){
+  const box = $('#list'); box.innerHTML = '<p class="mut">Yükleniyor…</p>';
+  try {
+    const r = await pb.collection('reports').getList(1, 50, { sort: '-created', filter: filterFor(), expand: 'assignee' });
+    box.innerHTML = '';
+    if (!r.items.length) box.append(el('p', { class: 'mut' }, 'Bu listede bildirim yok. 🤲'));
+    r.items.forEach(x => box.append(el('div', { class: 'card', style: 'cursor:pointer' + (cur === x.id ? ';outline:2px solid var(--gold)' : ''), onclick: () => open(x.id) },
+      el('div', { class: 'bar', style: 'margin:0' }, el('b', {}, `${x.surah}:${x.ayah}${x.word ? ' · ' + x.word + '. kelime' : ''}`), el('span', { class: 'pill' }, KINDS[x.kind] || x.kind), pill(x.status), el('span', { class: 'mut', style: 'margin-inline-start:auto;font-size:.82em' }, fmtDate(x.created))),
+      el('p', {}, String(x.body).slice(0, 160)),
+      x.expand?.assignee ? el('span', { class: 'mut', style: 'font-size:.85em' }, '🙋 ' + (x.expand.assignee.name || x.expand.assignee.email)) : '')));
+  } catch (e) { box.innerHTML = ''; box.append(el('p', { class: 'msg' }, 'Yüklenemedi: ' + errText(e))); }
+}
+async function open(id){
+  cur = id; const d = $('#detail'); d.innerHTML = '<p class="mut">…</p>';
+  try {
+    const x = await pb.collection('reports').getOne(id, { expand: 'assignee' });
+    const revs = await pb.collection('reviews').getFullList({ filter: `report=${pbStr(id)}`, sort: 'created', expand: 'author' });
+    d.innerHTML = '';
+    d.append(el('div', { class: 'bar' }, el('h1', {}, `${x.surah}:${x.ayah}`), pill(x.status), el('a', { class: 'btn', href: SURAH_LINK(x.surah, x.ayah), target: '_blank' }, '🕌 Ayeti aç')));
+    d.append(el('p', {}, el('b', {}, (KINDS[x.kind] || x.kind) + ': '), x.body));
+    if (x.contact) d.append(el('p', { class: 'mut' }, 'Bildiren: ' + x.contact));
+    const acts = el('div', { class: 'bar' });
+    if (x.assignee !== me.id) acts.append(el('button', { onclick: () => upd(id, { assignee: me.id, status: 'inceleniyor' }) }, '🙋 Üstlen'));
+    if (x.status !== 'cozuldu') acts.append(el('button', { onclick: () => upd(id, { status: 'cozuldu' }) }, '✅ Çözüldü'));
+    if (x.status !== 'reddedildi') acts.append(el('button', { class: 'dan', onclick: () => upd(id, { status: 'reddedildi' }) }, '⛔ Geçersiz'));
+    if (x.status !== 'acik') acts.append(el('button', { onclick: () => upd(id, { status: 'acik' }) }, '↺ Yeniden aç'));
+    d.append(acts);
+    d.append(el('h3', {}, `Görüşler (${revs.length})`));
+    const th = el('div', { class: 'thread' });
+    revs.forEach(r => th.append(el('div', { class: 'card' }, el('div', { class: 'bar', style: 'margin:0' }, el('b', {}, r.expand?.author?.name || r.expand?.author?.email || ''), el('span', {}, DEC[r.decision] || r.decision), el('span', { class: 'mut', style: 'margin-inline-start:auto;font-size:.82em' }, fmtDate(r.created))), el('p', {}, r.body), r.source ? el('p', { class: 'mut' }, '📖 ' + r.source) : '')));
+    d.append(th);
+    const dec = el('select', {}, ...Object.entries(DEC).map(([k, v]) => el('option', { value: k }, v)));
+    const body = el('textarea', { placeholder: 'Görüşünüz (ör. önerilen meal ifadesi, sembolün uygunluğu…)' });
+    const src = el('input', { placeholder: 'Kaynak (ör. Diyanet Meali, Elmalılı, İbn Kesîr…)' });
+    const msg = el('div', { class: 'msg' });
+    d.append(el('h3', {}, 'Görüş ekle'), el('div', { class: 'grid2' }, el('div', {}, el('label', {}, 'Karar'), dec), el('div', {}, el('label', {}, 'Kaynak'), src)), el('div', {}, el('label', {}, 'Görüş'), body),
+      el('button', { class: 'pri', onclick: async () => {
+        if (!body.value.trim()) return msg.textContent = 'Görüş boş olamaz.';
+        try { await pb.collection('reviews').create({ report: id, author: me.id, decision: dec.value, body: body.value.trim(), source: src.value.trim() });
+          if (x.status === 'acik') await pb.collection('reports').update(id, { status: 'inceleniyor', assignee: x.assignee || me.id });
+          open(id); stats(); load(); } catch (e) { msg.textContent = 'Kaydedilemedi: ' + errText(e); }
+      } }, '💾 Görüşü kaydet'), msg);
+  } catch (e) { d.innerHTML = ''; d.append(el('p', { class: 'msg' }, 'Açılamadı: ' + errText(e))); }
+}
+async function upd(id, data){ try { await pb.collection('reports').update(id, data); open(id); stats(); load(); } catch (e) { alert(errText(e)); } }
+boot();
+</script>
+</body>
+</html>

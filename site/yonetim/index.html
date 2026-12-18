@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<!-- site/yonetim/index.html — Hafız Sarayı yönetim paneli (PocketBase superuser) -->
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Yönetim · Hafız Sarayı</title>
+<link rel="stylesheet" href="/panel/panel.css">
+<script src="/vendor/pocketbase.umd.js"></script>
+<script src="/panel/common.js"></script>
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <h2 style="margin:0">🕌 Yönetim paneli</h2>
+  <p class="mut" style="margin:0">PocketBase yönetici (superuser) hesabınla gir.</p>
+  <div><label for="le">E-posta</label><input id="le" type="email" autocomplete="username"></div>
+  <div><label for="lp">Şifre</label><input id="lp" type="password" autocomplete="current-password"></div>
+  <button class="pri" id="lb">Giriş</button>
+  <div class="msg" id="lm"></div>
+  <p class="mut" style="margin:0;font-size:.85em">İlk kez mi? Sunucudaki tek kullanımlık kurulum bağlantısıyla şifreni oluştur. Şifreyi değiştirmek için: sol menü → ⚙️ Gelişmiş.</p>
+</div>
+
+<div id="app" class="app" hidden>
+  <aside>
+    <div class="brand">🕌 Hafız Sarayı · Yönetim</div>
+    <div id="nav"></div>
+    <div style="margin-top:auto;display:grid;gap:6px">
+      <a class="btn" href="/pb/_/" target="_blank" rel="noopener">⚙️ Gelişmiş (PocketBase)</a>
+      <a class="btn" href="/danisman/">📚 Danışman paneli</a>
+      <a class="btn" href="/">🏠 Site</a>
+      <button id="logout">↩ Çıkış</button>
+      <span class="mut" id="who" style="font-size:.82em"></span>
+    </div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="dform"></form></dialog>
+
+<script>
+// Koleksiyon tanımları: tablo sütunları ve form alanları
+const C = {
+  applications: { title: '📥 Başvurular', icon: '📥', sort: '-created', search: ['name', 'email', 'message'],
+    filters: { status: ['yeni', 'incelendi', 'kabul', 'red'], kind: ['erken_erisim', 'danisman', 'gonullu'] },
+    cols: [['created', 'Tarih', fmtDate], ['kind', 'Tür'], ['name', 'Ad'], ['email', 'E-posta'], ['status', 'Durum', pill], ['message', 'Mesaj', v => String(v || '').slice(0, 80)]],
+    fields: [['kind', 'select', 'Tür', ['erken_erisim', 'danisman', 'gonullu']], ['name', 'text', 'Ad Soyad'], ['email', 'email', 'E-posta'], ['position', 'rel:positions', 'Pozisyon'],
+      ['status', 'select', 'Durum', ['yeni', 'incelendi', 'kabul', 'red']], ['message', 'textarea', 'Mesaj'], ['details', 'json', 'Ayrıntılar (JSON)'], ['admin_note', 'textarea', 'Yönetici notu'], ['lang', 'text', 'Dil']] },
+  feedback: { title: '💬 Öneri, istek, hata', icon: '💬', sort: '-created', search: ['body', 'contact', 'page'],
+    filters: { status: ['yeni', 'incelendi', 'planlandi', 'yapildi', 'red'], kind: ['oneri', 'istek', 'hata', 'soru'] },
+    cols: [['created', 'Tarih', fmtDate], ['kind', 'Tür'], ['status', 'Durum', pill], ['body', 'Metin', v => String(v || '').slice(0, 100)], ['contact', 'İletişim'], ['page', 'Sayfa']],
+    fields: [['kind', 'select', 'Tür', ['oneri', 'istek', 'hata', 'soru']], ['status', 'select', 'Durum', ['yeni', 'incelendi', 'planlandi', 'yapildi', 'red']], ['body', 'textarea', 'Metin'], ['contact', 'text', 'İletişim'], ['page', 'text', 'Sayfa'], ['lang', 'text', 'Dil'], ['admin_note', 'textarea', 'Yönetici notu']] },
+  reports: { title: '🐞 Ayet hata bildirimleri', icon: '🐞', sort: '-created', search: ['body', 'contact'],
+    filters: { status: ['acik', 'inceleniyor', 'cozuldu', 'reddedildi'], kind: ['meal', 'okunus', 'sembol', 'tefsir', 'uyari', 'ses', 'diger'] },
+    cols: [['created', 'Tarih', fmtDate], ['surah', 'Sure:Ayet', (v, r) => el('a', { href: SURAH_LINK(r.surah, r.ayah), target: '_blank', onclick: e => e.stopPropagation() }, `${r.surah}:${r.ayah}`)], ['kind', 'Tür'], ['status', 'Durum', pill], ['assignee', 'Danışman', (v, r) => r.expand?.assignee?.name || r.expand?.assignee?.email || ''], ['body', 'Bildirim', v => String(v || '').slice(0, 90)]],
+    expand: 'assignee',
+    fields: [['surah', 'number', 'Sure (1–114)'], ['ayah', 'number', 'Ayet'], ['word', 'number', 'Kelime (isteğe bağlı)'], ['kind', 'select', 'Tür', ['meal', 'okunus', 'sembol', 'tefsir', 'uyari', 'ses', 'diger']],
+      ['status', 'select', 'Durum', ['acik', 'inceleniyor', 'cozuldu', 'reddedildi']], ['assignee', 'rel:users', 'Danışman'], ['body', 'textarea', 'Bildirim'], ['contact', 'text', 'İletişim']] },
+  reviews: { title: '📚 Danışman incelemeleri', icon: '📚', sort: '-created', search: ['body', 'source'],
+    filters: { decision: ['onay', 'duzeltme', 'red', 'not'] }, expand: 'author,report',
+    cols: [['created', 'Tarih', fmtDate], ['report', 'Bildirim', (v, r) => r.expand?.report ? `${r.expand.report.surah}:${r.expand.report.ayah}` : v], ['author', 'Danışman', (v, r) => r.expand?.author?.name || r.expand?.author?.email || ''], ['decision', 'Karar', pill], ['body', 'Görüş', v => String(v || '').slice(0, 90)]],
+    fields: [['report', 'rel:reports', 'Bildirim'], ['author', 'rel:users', 'Danışman'], ['decision', 'select', 'Karar', ['onay', 'duzeltme', 'red', 'not']], ['body', 'textarea', 'Görüş'], ['source', 'text', 'Kaynak']] },
+  partners: { title: '🏛 İş birlikçiler ve sponsorlar', icon: '🏛', sort: 'category,order', search: ['name', 'desc_tr', 'url'],
+    filters: { category: ['is_birligi', 'yatirimci', 'referans', 'sponsor', 'destekci'], active: ['true', 'false'] },
+    cols: [['logo', 'Logo', (v, r) => v ? el('img', { src: pb.files.getURL(r, v, { thumb: '240x120f' }), style: 'height:34px;max-width:90px;object-fit:contain;background:#fff;border-radius:6px;padding:2px' }) : '—'], ['name', 'Ad'], ['category', 'Kategori', pill], ['url', 'Web', v => v ? el('a', { href: v, target: '_blank', rel: 'noopener', onclick: e => e.stopPropagation() }, v.replace(/^https?:\/\//, '').slice(0, 40)) : ''], ['active', 'Yayında', v => v ? '✅' : '—'], ['order', 'Sıra']],
+    fields: [['name', 'text', 'Kurum / kişi adı'], ['category', 'select', 'Kategori', ['is_birligi', 'yatirimci', 'referans', 'sponsor', 'destekci']], ['logo', 'file', 'Logo (PNG, JPG, SVG, WebP · en fazla 2 MB)'], ['url', 'text', 'Web adresi (https://…)'],
+      ['active', 'bool', 'Yayında'], ['order', 'number', 'Sıra'], ['desc_tr', 'textarea', 'Açıklama TR'], ['desc_en', 'textarea', 'Açıklama EN'], ['desc_ar', 'textarea', 'Açıklama AR']] },
+  positions: { title: '🤝 Gönüllü pozisyonlar', icon: '🤝', sort: 'order', search: ['title_tr', 'title_en', 'desc_tr'],
+    filters: { active: ['true', 'false'] },
+    cols: [['order', '#'], ['icon', ''], ['title_tr', 'Başlık'], ['active', 'Yayında', v => v ? '✅' : '—'], ['tags', 'Etiketler', v => (v || []).join(', ')]],
+    fields: [['icon', 'text', 'Simge (emoji)'], ['order', 'number', 'Sıra'], ['active', 'bool', 'Yayında'], ['title_tr', 'text', 'Başlık TR'], ['title_en', 'text', 'Başlık EN'], ['title_ar', 'text', 'Başlık AR'],
+      ['desc_tr', 'textarea', 'Açıklama TR'], ['desc_en', 'textarea', 'Açıklama EN'], ['desc_ar', 'textarea', 'Açıklama AR'], ['tags', 'tags', 'Etiketler (virgülle)']] },
+  announcements: { title: '📢 Duyurular', icon: '📢', sort: '-created', search: ['title_tr', 'body_tr'],
+    filters: { published: ['true', 'false'] },
+    cols: [['created', 'Tarih', fmtDate], ['title_tr', 'Başlık'], ['published', 'Yayında', v => v ? '✅' : '—']],
+    fields: [['published', 'bool', 'Yayında'], ['title_tr', 'text', 'Başlık TR'], ['title_en', 'text', 'Başlık EN'], ['title_ar', 'text', 'Başlık AR'], ['body_tr', 'textarea', 'Metin TR'], ['body_en', 'textarea', 'Metin EN'], ['body_ar', 'textarea', 'Metin AR']] },
+  users: { title: '👥 Kullanıcılar ve roller', icon: '👥', sort: '-created', search: ['email', 'name', 'uzmanlik'],
+    filters: { role: ['admin', 'danisman', 'editor'] },
+    cols: [['created', 'Tarih', fmtDate], ['name', 'Ad'], ['email', 'E-posta'], ['role', 'Rol', pill], ['uzmanlik', 'Uzmanlık'], ['verified', 'Doğrulandı', v => v ? '✅' : '—']],
+    fields: [['name', 'text', 'Ad Soyad'], ['email', 'email', 'E-posta'], ['role', 'select', 'Rol', ['danisman', 'editor', 'admin']], ['uzmanlik', 'text', 'Uzmanlık']] },
+};
+const S = { col: 'dash', page: 1, q: '', f: {} };
+const relCache = {};
+
+function showLogin(msg){ $('#app').hidden = true; $('#login').hidden = false; $('#lm').textContent = msg || ''; }
+async function boot(){
+  if (!pb.authStore.isValid || !pb.authStore.isSuperuser){ showLogin(); return; }
+  try { await pb.collection('_superusers').authRefresh(); } catch { pb.authStore.clear(); showLogin('Oturum süresi doldu, tekrar gir.'); return; }
+  $('#login').hidden = true; $('#app').hidden = false; $('#who').textContent = pb.authStore.record?.email || '';
+  renderNav(); go(S.col);
+}
+$('#lb').onclick = async () => {
+  $('#lm').textContent = '…';
+  try { await pb.collection('_superusers').authWithPassword($('#le').value.trim(), $('#lp').value); $('#lp').value = ''; boot(); }
+  catch (e) { $('#lm').textContent = 'Giriş olmadı: ' + errText(e); }
+};
+$('#lp').addEventListener('keydown', e => { if (e.key === 'Enter') $('#lb').click(); });
+$('#logout').onclick = () => { pb.authStore.clear(); showLogin('Çıkış yapıldı.'); };
+
+function renderNav(){
+  const nav = $('#nav'); nav.innerHTML = '';
+  nav.append(el('button', { class: S.col === 'dash' ? 'on' : '', onclick: () => go('dash') }, '📊 Özet'));
+  for (const [k, c] of Object.entries(C)) nav.append(el('button', { class: S.col === k ? 'on' : '', onclick: () => go(k) }, c.title));
+}
+function go(k){ S.col = k; S.page = 1; S.q = ''; S.f = {}; renderNav(); k === 'dash' ? dash() : list(); }
+
+async function count(col, filter){ try { return (await pb.collection(col).getList(1, 1, { filter: filter || '', skipTotal: false })).totalItems; } catch { return '—'; } }
+async function dash(){
+  const m = $('#main'); m.innerHTML = '';
+  m.append(el('div', { class: 'bar' }, el('h1', {}, '📊 Özet')));
+  const cards = el('div', { class: 'cards' }); m.append(cards);
+  const items = [
+    ['Yeni başvuru', 'applications', 'status="yeni"', 'applications', { status: 'yeni' }],
+    ['Toplam başvuru', 'applications', '', 'applications', {}],
+    ['Yeni öneri / istek / hata', 'feedback', 'status="yeni"', 'feedback', { status: 'yeni' }],
+    ['Açık hata bildirimi', 'reports', 'status="acik"', 'reports', { status: 'acik' }],
+    ['İncelemede', 'reports', 'status="inceleniyor"', 'reports', { status: 'inceleniyor' }],
+    ['Danışman', 'users', 'role="danisman"', 'users', { role: 'danisman' }],
+    ['Yayındaki pozisyon', 'positions', 'active=true', 'positions', { active: 'true' }],
+    ['İş birlikçi / sponsor', 'partners', 'active=true', 'partners', { active: 'true' }],
+  ];
+  for (const [t, col, f, go2, flt] of items){
+    const c = el('div', { class: 'card', style: 'cursor:pointer', onclick: () => { S.col = go2; S.page = 1; S.q = ''; S.f = flt; renderNav(); list(); } }, el('b', {}, '…'), el('span', {}, t));
+    cards.append(c); count(col, f).then(n => { c.querySelector('b').textContent = n; });
+  }
+  m.append(el('p', { class: 'mut' }, 'E-posta bildirimleri için: ⚙️ Gelişmiş → Settings → Mail settings (SMTP). Gmail için uygulama şifresi gerekir.'));
+}
+
+function buildFilter(c){
+  const parts = [];
+  if (S.q) parts.push('(' + c.search.map(f => `${f} ~ ${pbStr(S.q)}`).join(' || ') + ')');
+  for (const [k, v] of Object.entries(S.f)) if (v !== '' && v != null) parts.push(v === 'true' || v === 'false' ? `${k} = ${v}` : `${k} = ${pbStr(v)}`);
+  return parts.join(' && ');
+}
+async function list(){
+  const c = C[S.col], m = $('#main'); m.innerHTML = '';
+  const bar = el('div', { class: 'bar' }, el('h1', {}, c.title));
+  const qi = el('input', { type: 'search', placeholder: '🔍 Ara…', value: S.q, style: 'min-width:180px' });
+  qi.addEventListener('change', () => { S.q = qi.value.trim(); S.page = 1; list(); });
+  bar.append(qi);
+  for (const [k, vals] of Object.entries(c.filters || {})){
+    const s = el('select', { onchange: e => { S.f[k] = e.target.value; S.page = 1; list(); } }, el('option', { value: '' }, `${k}: hepsi`), ...vals.map(v => el('option', { value: v, selected: S.f[k] === v }, v)));
+    bar.append(s);
+  }
+  bar.append(el('button', { class: 'pri', onclick: () => edit(null) }, S.col === 'users' ? '➕ Danışman / kullanıcı ekle' : '➕ Yeni'));
+  bar.append(el('button', { onclick: exportCSV }, '⬇ CSV'));
+  m.append(bar);
+  const box = el('div', { class: 'wrapt' }, el('p', { class: 'mut' }, 'Yükleniyor…')); m.append(box);
+  try {
+    const res = await pb.collection(S.col).getList(S.page, 25, { sort: c.sort, filter: buildFilter(c), expand: c.expand || '' });
+    const t = el('table', {}, el('thead', {}, el('tr', {}, ...c.cols.map(([, h]) => el('th', {}, h)))));
+    const tb = el('tbody');
+    if (!res.items.length) tb.append(el('tr', {}, el('td', { colspan: c.cols.length, class: 'mut' }, 'Kayıt yok.')));
+    res.items.forEach(r => tb.append(el('tr', { class: 'row', onclick: () => edit(r) }, ...c.cols.map(([k, , f]) => { const v = f ? f(r[k], r) : r[k]; return el('td', {}, v instanceof Node ? v : String(v ?? '')); }))));
+    t.append(tb); box.innerHTML = ''; box.append(t);
+    box.append(el('div', { class: 'pager' },
+      el('button', { disabled: S.page <= 1, onclick: () => { S.page--; list(); } }, '◀'),
+      `${res.page} / ${res.totalPages || 1} · ${res.totalItems} kayıt`,
+      el('button', { disabled: S.page >= res.totalPages, onclick: () => { S.page++; list(); } }, '▶')));
+  } catch (e) { box.innerHTML = ''; box.append(el('p', { class: 'msg' }, 'Yüklenemedi: ' + errText(e))); }
+}
+async function exportCSV(){
+  const c = C[S.col];
+  try {
+    const all = await pb.collection(S.col).getFullList({ sort: c.sort, filter: buildFilter(c), batch: 500 });
+    const cols = ['id', ...c.fields.map(f => f[0]), 'created'];
+    download(`hafiz-${S.col}-${new Date().toISOString().slice(0, 10)}.csv`, toCSV(all, cols));
+  } catch (e) { alert('Dışa aktarılamadı: ' + errText(e)); }
+}
+async function relOptions(col){
+  if (relCache[col]) return relCache[col];
+  const label = { users: r => `${r.name || ''} ${r.email}`.trim(), positions: r => `${r.icon || ''} ${r.title_tr}`, reports: r => `${r.surah}:${r.ayah} · ${String(r.body).slice(0, 40)}` }[col];
+  const items = await pb.collection(col).getFullList({ sort: '-created', batch: 500, filter: col === 'users' ? 'role != ""' : '' }).catch(() => []);
+  return relCache[col] = items.map(r => [r.id, label(r)]);
+}
+async function edit(rec){
+  const c = C[S.col], f = $('#dform'); f.innerHTML = '';
+  f.append(el('h2', {}, (rec ? '✏️ Düzenle' : '➕ Yeni') + ' · ' + c.title));
+  const inputs = {};
+  for (const [k, type, lab, opts] of c.fields){
+    const v = rec ? rec[k] : (type === 'bool' ? false : '');
+    let inp;
+    if (type === 'select') inp = el('select', {}, el('option', { value: '' }, '—'), ...opts.map(o => el('option', { value: o, selected: v === o }, o)));
+    else if (type === 'textarea') { inp = el('textarea', {}); inp.value = v || ''; }
+    else if (type === 'json') { inp = el('textarea', {}); inp.value = v ? JSON.stringify(v, null, 1) : ''; }
+    else if (type === 'tags') inp = el('input', { value: (v || []).join(', ') });
+    else if (type === 'bool') inp = el('input', { type: 'checkbox', checked: !!v, style: 'width:auto' });
+    else if (type === 'file'){
+      inp = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/svg+xml,image/webp' });
+      if (rec && v){ f.append(el('div', {}, el('label', {}, 'Mevcut logo'), el('img', { src: pb.files.getURL(rec, v, { thumb: '240x120f' }), style: 'height:60px;background:#fff;border-radius:8px;padding:4px' }))); }
+    }
+    else if (type.startsWith('rel:')){ inp = el('select', {}, el('option', { value: '' }, '—')); relOptions(type.slice(4)).then(o => o.forEach(([id, l]) => inp.append(el('option', { value: id, selected: v === id }, l)))); }
+    else inp = el('input', { type: type === 'number' ? 'number' : type === 'email' ? 'email' : 'text', value: v ?? '' });
+    if (rec && S.col === 'users' && k === 'email') inp.disabled = true;
+    inputs[k] = [inp, type];
+    f.append(el('div', {}, el('label', {}, lab), inp));
+  }
+  if (rec) f.append(el('p', { class: 'mut', style: 'margin:0;font-size:.85em' }, `id: ${rec.id} · oluşturma: ${fmtDate(rec.created)} · güncelleme: ${fmtDate(rec.updated)}`));
+  if (S.col === 'users') f.append(el('p', { class: 'mut', style: 'margin:0;font-size:.85em' }, rec ? 'Şifre buradan görülmez ve değiştirilmez. Kullanıcı “Şifre belirleme e-postası” ile kendi şifresini koyar (SMTP gerekir).' : 'Kullanıcıya rastgele, kimsenin görmediği geçici bir şifre atanır; ardından şifre belirleme e-postası gönderilir (SMTP gerekir).'));
+  const msg = el('div', { class: 'msg' });
+  const del = el('button', { type: 'button', class: 'dan' }, '🗑 Sil');
+  del.onclick = async () => {
+    if (!del.dataset.arm){ del.dataset.arm = 1; del.textContent = '⚠️ Silmek için tekrar bas'; return; }
+    try { await pb.collection(S.col).delete(rec.id); $('#dlg').close(); list(); } catch (e) { msg.textContent = errText(e); }
+  };
+  const save = el('button', { type: 'button', class: 'pri' }, '💾 Kaydet');
+  save.onclick = async () => {
+    const data = {};
+    for (const [k, [inp, type]] of Object.entries(inputs)){
+      if (inp.disabled) continue;
+      if (type === 'file'){ if (inp.files && inp.files[0]){ if (inp.files[0].size > 2097152){ msg.textContent = 'Logo en fazla 2 MB olabilir.'; return; } data[k] = inp.files[0]; } continue; }
+      if (type === 'bool') data[k] = inp.checked;
+      else if (type === 'number') data[k] = inp.value === '' ? null : Number(inp.value);
+      else if (type === 'json'){ if (inp.value.trim()){ try { data[k] = JSON.parse(inp.value); } catch { msg.textContent = 'JSON geçersiz: ' + k; return; } } else data[k] = null; }
+      else if (type === 'tags') data[k] = inp.value.split(',').map(x => x.trim()).filter(Boolean);
+      else data[k] = inp.value;
+    }
+    try {
+      if (rec) await pb.collection(S.col).update(rec.id, data);
+      else if (S.col === 'users'){
+        const tmp = Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');   // kimse görmez
+        await pb.collection('users').create({ ...data, password: tmp, passwordConfirm: tmp, emailVisibility: true });
+        try { await pb.collection('users').requestPasswordReset(data.email); msg.textContent = '✅ Eklendi, şifre belirleme e-postası gönderildi.'; }
+        catch { msg.textContent = '✅ Eklendi. E-posta gönderilemedi: önce ⚙️ Gelişmiş → Mail settings (SMTP) ayarla, sonra kayıttan “📧 Şifre e-postası” düğmesine bas.'; delete relCache.users; list(); return; }
+      }
+      else await pb.collection(S.col).create(data);
+      delete relCache[S.col]; $('#dlg').close(); list();
+    } catch (e) { msg.textContent = 'Kaydedilemedi: ' + errText(e) + (e?.response?.data ? ' ' + JSON.stringify(e.response.data) : ''); }
+  };
+  const row = el('div', { class: 'bar', style: 'margin:0' }, save, el('button', { type: 'button', onclick: () => $('#dlg').close() }, 'Vazgeç'));
+  if (rec) row.append(del);
+  if (rec && S.col === 'users') row.append(el('button', { type: 'button', onclick: async () => { try { await pb.collection('users').requestPasswordReset(rec.email); msg.textContent = '📧 Gönderildi.'; } catch (e) { msg.textContent = 'Gönderilemedi (SMTP ayarlı mı?): ' + errText(e); } } }, '📧 Şifre e-postası'));
+  if (rec && S.col === 'reports') row.append(el('a', { class: 'btn', href: SURAH_LINK(rec.surah, rec.ayah), target: '_blank' }, '🕌 Uygulamada aç'));
+  f.append(row, msg);
+  $('#dlg').showModal();
+}
+boot();
+</script>
+</body>
+</html>

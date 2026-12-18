@@ -4,6 +4,11 @@
 
 İlk herkese açık sürüm.
 
+- Veritabanı: PocketBase (`tools/pocketbase`): başvurular, öneri/istek/hata, ayet hata bildirimleri, danışman incelemeleri, gönüllü pozisyonlar, duyurular, iş birlikçiler/sponsorlar (logo), kullanıcı rolleri (admin, danisman, editor).
+- /yonetim/: yönetim paneli; tüm koleksiyonlarda arama, filtre, sayfalama, ekle/düzenle/sil, CSV, logo yükleme, danışman ekleme (şifre e-postası).
+- /danisman/: danışman paneli; açık bildirimler, üstlen, görüş (karar + kaynak), çözüldü; ayeti uygulamada açma.
+- Site: monitör + telefon mockup, açık/koyu/sistem teması, WhatsApp / telefon / LinkedIn, başvurular panele kaydolur (e-posta yedeği), kariyer ve iş birlikçiler panelden gelir, yardım botu (SSS + öneri/hata bildirimi).
+- Uygulama: Tam ayet → 🐞 Hata / öneri bildir (danışmanlara gider), Menü → 💬 Yardım ve SSS, 🏠 Proje sitesi; ?s=&a= bağlantısıyla doğrudan kata açılır.
 - Tanıtım sitesi: hafiz.ortakofis.org artık tek sayfalık proje sitesi (TR/EN/AR, megamenü, footer, ekran görüntüleri, tanıtım videosu, açık kaynak / kâr amacı gütmeyen, danışman çağrısı, gönüllü pozisyonlar, erken erişim başvurusu). Uygulama /simulasyon/ adresinde.
 - Pencereler (Özellikler, Listem, Oynatıcı…) bilgisayarda başlığından sürüklenir, yeri hatırlanır; çift tık varsayılan yere döndürür. Telefonda sabit.
 - Sure listesinden seçince doğrudan binaya girilir. Serbest gezinti "Oynatma listem N" olarak sırayla kaydedilir; Kaldığım yer / Sure seç yeni oturum açar.

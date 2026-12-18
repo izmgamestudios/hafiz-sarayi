@@ -13,19 +13,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Scheherazade+New:wght@400;700&family=Noto+Kufi+Arabic:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#0b1713;--bg2:#0f211b;--card:#13281f;--line:rgba(255,255,255,.12);--txt:#eef4f1;--mut:#a9bbb3;--gold:#e2b857;--gold2:#ffe9a8;--grn:#22d36b;--tq:#12c6e6;--r:18px}
+  :root{--bg:#0b1713;--bg2:#0f211b;--card:#13281f;--line:rgba(255,255,255,.12);--txt:#eef4f1;--mut:#a9bbb3;--gold:#e2b857;--gold2:#ffe9a8;--grn:#22d36b;--tq:#12c6e6;--r:18px;--hdr:rgba(11,23,19,.92);--btn:#1b3329;--glow:#1f5a40;--foot:#08120f;--inp:#0f211b;--link:#ffe9a8}
+  @media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f5f8f6;--bg2:#ffffff;--card:#ffffff;--line:rgba(10,40,25,.12);--txt:#12231b;--mut:#55685f;--gold2:#8a5d00;--hdr:rgba(245,248,246,.92);--btn:#e8f0ec;--glow:#cfe9da;--foot:#eaf1ed;--inp:#ffffff;--link:#8a5d00}}
+  :root[data-theme=light]{--bg:#f5f8f6;--bg2:#ffffff;--card:#ffffff;--line:rgba(10,40,25,.12);--txt:#12231b;--mut:#55685f;--gold2:#8a5d00;--hdr:rgba(245,248,246,.92);--btn:#e8f0ec;--glow:#cfe9da;--foot:#eaf1ed;--inp:#ffffff;--link:#8a5d00}
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
   [dir=rtl] body{font-family:'Noto Kufi Arabic',Inter,system-ui,sans-serif}
-  a{color:var(--gold2)}
+  a{color:var(--link)}
   .wrap{max-width:1160px;margin:0 auto;padding:0 20px}
   .ar{font-family:'Scheherazade New',serif}
-  .btn{display:inline-flex;align-items:center;gap:8px;padding:.75em 1.2em;border-radius:14px;border:1px solid var(--line);background:#1b3329;color:var(--txt);font-weight:700;text-decoration:none;cursor:pointer;font:inherit;font-weight:700}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:.75em 1.2em;border-radius:14px;border:1px solid var(--line);background:var(--btn);color:var(--txt);font-weight:700;text-decoration:none;cursor:pointer;font:inherit;font-weight:700}
   .btn.gold{background:var(--gold);color:#1a1405;border-color:transparent}
   .btn:hover{filter:brightness(1.08)}
   /* header + megamenü */
-  header.top{position:sticky;top:0;z-index:50;background:rgba(11,23,19,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  header.top{position:sticky;top:0;z-index:50;background:var(--hdr);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
   .nav{display:flex;align-items:center;gap:14px;height:66px}
   .logo{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--txt);text-decoration:none;font-size:1.08em}
   .logo i{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#1f6b48,#0e3a2a);display:grid;place-items:center;font-style:normal;border:1px solid var(--gold)}
@@ -33,20 +35,20 @@
   .menu{display:flex;gap:4px;margin-inline-start:auto;align-items:center}
   .mi{position:relative}
   .mi>button{background:none;border:0;color:var(--txt);font:inherit;font-weight:600;padding:.6em .8em;border-radius:10px;cursor:pointer}
-  .mi>button:hover,.mi.open>button{background:#1b3329}
-  .mega{position:absolute;top:calc(100% + 8px);inset-inline-start:-40px;width:min(640px,92vw);background:#10231c;border:1px solid var(--line);border-radius:var(--r);padding:16px;display:none;grid-template-columns:repeat(2,1fr);gap:6px;box-shadow:0 20px 60px #000a}
+  .mi>button:hover,.mi.open>button{background:var(--btn)}
+  .mega{position:absolute;top:calc(100% + 8px);inset-inline-start:-40px;width:min(640px,92vw);background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:none;grid-template-columns:repeat(2,1fr);gap:6px;box-shadow:0 20px 60px #000a}
   .mi.open .mega{display:grid}
   .mega a{display:flex;gap:10px;padding:10px;border-radius:12px;text-decoration:none;color:var(--txt)}
-  .mega a:hover{background:#1b3329}
+  .mega a:hover{background:var(--btn)}
   .mega a b{display:block}.mega a span{color:var(--mut);font-size:.88em}
   .mega a em{font-style:normal;font-size:1.4em}
-  .lang{display:flex;gap:2px;background:#13281f;border-radius:10px;padding:3px}
+  .lang{display:flex;gap:2px;background:var(--btn);border-radius:10px;padding:3px}
   .lang button{background:none;border:0;color:var(--mut);font:inherit;font-weight:700;padding:.3em .55em;border-radius:8px;cursor:pointer}
   .lang button.on{background:var(--gold);color:#1a1405}
-  .burger{display:none;margin-inline-start:auto;background:#1b3329;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:.45em .7em;font-size:1.2em}
+  .burger{display:none;margin-inline-start:auto;background:var(--btn);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:.45em .7em;font-size:1.2em}
   @media (max-width:920px){
     .burger{display:block}
-    .menu{display:none;position:absolute;top:66px;inset-inline:0;background:#0f211b;flex-direction:column;align-items:stretch;padding:12px;border-bottom:1px solid var(--line);max-height:calc(100vh - 66px);overflow:auto}
+    .menu{display:none;position:absolute;top:66px;inset-inline:0;background:var(--bg2);flex-direction:column;align-items:stretch;padding:12px;border-bottom:1px solid var(--line);max-height:calc(100vh - 66px);overflow:auto}
     .menu.show{display:flex}
     .mega{position:static;width:auto;grid-template-columns:1fr;box-shadow:none;margin:4px 0}
     .menu .btn{justify-content:center}
@@ -57,10 +59,28 @@
   h2{font-size:clamp(1.6em,3.4vw,2.4em);margin:0 0 .4em}
   .lead{font-size:1.15em;color:var(--mut);max-width:62ch}
   .kicker{color:var(--gold);font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:.82em}
-  .hero{padding:56px 0 70px;background:radial-gradient(1200px 500px at 70% -10%,#1f5a40 0,transparent 60%)}
+  .hero{padding:56px 0 70px;background:radial-gradient(1200px 500px at 70% -10%,var(--glow) 0,transparent 60%)}
   .hero-g{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}
   .basm{font-size:2em;color:var(--gold2);margin:0 0 8px}
-  .hero img{width:100%;border-radius:var(--r);border:1px solid var(--line);box-shadow:0 30px 80px #000b}
+  .devices{position:relative;padding-bottom:48px}
+  .monitor{position:relative;background:#1b1f23;border-radius:18px;padding:12px 12px 16px;box-shadow:0 30px 80px #0008;border:1px solid #2b3238}
+  .monitor .scr{border-radius:8px;overflow:hidden;aspect-ratio:16/9;background:#000}
+  .monitor .scr img,.phone .scr img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+  .monitor::after{content:'';position:absolute;left:50%;bottom:-46px;transform:translateX(-50%);width:26%;height:46px;background:linear-gradient(#2b3238,#1b1f23);clip-path:polygon(22% 0,78% 0,100% 100%,0 100%);border-radius:0 0 6px 6px}
+  .stand{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:38%;height:8px;border-radius:8px;background:#2b3238;box-shadow:0 8px 24px #0006}
+  .phone{position:absolute;inset-inline-end:-14px;bottom:-6px;width:24%;min-width:118px;background:#111;border-radius:26px;padding:8px;border:2px solid #333;box-shadow:0 24px 60px #000a}
+  .phone .scr{border-radius:19px;overflow:hidden;aspect-ratio:9/19.5;background:#000;position:relative}
+  .phone .scr::before{content:'';position:absolute;top:6px;left:50%;transform:translateX(-50%);width:34%;height:12px;border-radius:12px;background:#000;z-index:2}
+  .theme{background:var(--btn);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:.35em .6em;font:inherit;cursor:pointer}
+  .contacts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  dialog.jd{border:1px solid var(--line);border-radius:18px;background:var(--bg2);color:var(--txt);width:min(520px,94vw)}
+  dialog.jd::backdrop{background:#0009}
+  .ok{color:var(--grn);font-weight:700}
+  .plogos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+  .plogo{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:var(--txt)}
+  .plogo img{height:56px;max-width:100%;object-fit:contain;background:#fff;border-radius:8px;padding:6px}
+  .plogo .ph{height:56px;width:56px;display:grid;place-items:center;border-radius:12px;background:var(--btn);font-size:1.6em}
+  .plogo span{font-size:.85em;color:var(--mut)}
   .pills{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 24px}
   .pill{border:1px solid var(--line);border-radius:999px;padding:.3em .8em;font-size:.9em;color:var(--mut)}
   .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -76,15 +96,15 @@
   .gal figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:zoom-in}
   .gal img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;object-position:top}
   .gal figcaption{padding:8px 12px;font-size:.9em;color:var(--mut)}
-  .note{border-inline-start:4px solid var(--gold);background:#14261f;padding:14px 18px;border-radius:12px;color:#dfe9e4}
+  .note{border-inline-start:4px solid var(--gold);background:var(--card);padding:14px 18px;border-radius:12px;color:var(--txt)}
   .jobs .card{display:flex;flex-direction:column;gap:8px}
-  .tag{display:inline-block;font-size:.78em;border-radius:999px;padding:.1em .6em;background:#1f3d31;color:#bfe8d3;margin-inline-end:4px}
+  .tag{display:inline-block;font-size:.78em;border-radius:999px;padding:.1em .6em;background:var(--btn);color:var(--mut);margin-inline-end:4px}
   form{display:grid;gap:10px}
-  input,select,textarea{width:100%;font:inherit;color:var(--txt);background:#0f211b;border:1px solid var(--line);border-radius:12px;padding:.7em .9em}
+  input,select,textarea{width:100%;font:inherit;color:var(--txt);background:var(--inp);border:1px solid var(--line);border-radius:12px;padding:.7em .9em}
   label{font-size:.9em;color:var(--mut)}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  footer{padding:50px 0 30px;background:#08120f}
-  .fgrid{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:24px}
+  footer{padding:50px 0 30px;background:var(--foot)}
+  .fgrid{display:grid;grid-template-columns:1.3fr repeat(4,1fr);gap:22px}
   footer a{color:var(--mut);text-decoration:none;display:block;padding:3px 0}
   footer a:hover{color:var(--gold2)}
   .copy{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);color:var(--mut);font-size:.88em;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -113,15 +133,17 @@
           <a href="#danisman"><em>📚</em><div><b data-t="m_adv">Danışman çağrısı</b><span data-t="m_adv_d">İlahiyat mezunlarına davet</span></div></a>
           <a href="#kariyer"><em>🤝</em><div><b data-t="m_jobs">Kariyer (gönüllü)</b><span data-t="m_jobs_d">Açık gönüllü pozisyonlar</span></div></a>
           <a href="#erken-erisim"><em>🚀</em><div><b data-t="m_early">Erken erişim başvurusu</b><span data-t="m_early_d">Test ekibine katıl</span></div></a>
+          <a href="#destekciler"><em>🏛</em><div><b data-t="m_part">İş birlikçiler ve sponsorlar</b><span data-t="m_part_d">Yatırımcılar, referans kurumlar</span></div></a>
         </div></div>
       <div class="mi"><button data-t="m_res">Kaynaklar ▾</button>
         <div class="mega">
           <a href="https://github.com/izmgamestudios/hafiz-sarayi" target="_blank" rel="noopener"><em>🐙</em><div><b>GitHub</b><span data-t="m_gh_d">Kaynak kodu ve katkı</span></div></a>
           <a href="https://github.com/izmgamestudios/hafiz-sarayi/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><em>📝</em><div><b data-t="m_log">Değişiklik günlüğü</b><span data-t="m_log_d">Her sürümde ne değişti</span></div></a>
           <a href="#kaynakca"><em>📖</em><div><b data-t="m_src">Veri kaynakları</b><span data-t="m_src_d">Metin, meal, tilavet lisansları</span></div></a>
-          <a href="#iletisim"><em>✉️</em><div><b data-t="m_contact">İletişim</b><span>izmgamestudios@gmail.com</span></div></a>
+          <a href="#iletisim"><em>✉️</em><div><b data-t="m_contact">İletişim</b><span>E-posta · WhatsApp · LinkedIn</span></div></a>
         </div></div>
       <div class="lang" role="group" aria-label="Dil"><button data-l="tr">TR</button><button data-l="en">EN</button><button data-l="ar">AR</button></div>
+      <button class="theme" id="theme" type="button" aria-label="Tema">🖥️</button>
       <a class="btn gold" href="/simulasyon/" data-t="cta_open">▶ Simülasyonu aç</a>
     </nav>
   </div>
@@ -142,7 +164,11 @@
           <a class="btn" href="https://github.com/izmgamestudios/hafiz-sarayi" target="_blank" rel="noopener">🐙 GitHub</a>
         </div>
       </div>
-      <a href="/simulasyon/"><img src="/assets/05-oynatici.jpg" alt="Hafız Sarayı: kat içinde tilavetle kelime takibi" width="1280" height="720"></a>
+      <a class="devices" href="/simulasyon/" aria-label="Simülasyonu aç">
+        <div class="monitor"><div class="scr"><img src="/assets/05-oynatici.jpg" alt="Bilgisayarda Hafız Sarayı: kat içinde tilavetle kelime takibi" width="1280" height="720"></div></div>
+        <div class="stand"></div>
+        <div class="phone"><div class="scr"><img src="/assets/07-mobil-kat.jpg" alt="Telefonda Hafız Sarayı" width="390" height="844"></div></div>
+      </a>
     </div>
   </section>
 
@@ -198,7 +224,8 @@
     <div class="wrap">
       <span class="kicker" data-t="g_kick">Ekran görüntüleri ve video</span>
       <h2 data-t="g_title">Tanıtım filmi</h2>
-      <video controls preload="metadata" poster="/assets/poster.jpg" playsinline><source src="/assets/tanitim.mp4" type="video/mp4"></video>
+      <video id="promo" controls preload="metadata" poster="/assets/poster.jpg" playsinline crossorigin="anonymous"><source src="/assets/tanitim.mp4" type="video/mp4"></video>
+      <p class="mut" style="margin:8px 0 0;font-size:.9em" data-t="g_note">Video seçili dilde seslendirmeli ve altyazılıdır. Dili üst menüden değiştirebilirsin.</p>
       <div class="gal" style="margin-top:18px">
         <figure><img loading="lazy" src="/assets/01-sehir.jpg" alt=""><figcaption data-t="g1">Şehir: her bina bir sure</figcaption></figure>
         <figure><img loading="lazy" src="/assets/03-bina.jpg" alt=""><figcaption data-t="g2">Bina: her kat bir ayet</figcaption></figure>
@@ -224,6 +251,15 @@
         <p data-t="s_p" style="margin-bottom:8px">Her kaynağın kendi lisansı geçerlidir.</p>
         <p>• quran-json (Uthmani metin, TR/EN meal) · CC BY 4.0<br>• Quran.com API · kelime anlamları, tilavet zamanları<br>• QuranEnc · Muhtasar tefsir (TR/EN/AR)<br>• EveryAyah / Quran.com · Mişârî Alafasy tilaveti<br>• Piper TTS · meal için açık kaynak sesler<br>• three.js · 3D motor (MIT)</p>
       </div>
+    </div>
+  </section>
+
+  <section id="destekciler" hidden>
+    <div class="wrap">
+      <span class="kicker" data-t="pt_kick">Birlikte yürüdüklerimiz</span>
+      <h2 data-t="pt_title">İş birlikçiler, destekçiler ve sponsorlar</h2>
+      <div id="partners" style="display:grid;gap:26px;margin-top:10px"></div>
+      <p class="mut" style="margin-top:18px"><span data-t="pt_join">Kurum olarak destek olmak ister misiniz?</span> <a href="mailto:izmgamestudios@gmail.com?subject=Haf%C4%B1z%20Saray%C4%B1%20i%C5%9F%20birli%C4%9Fi">izmgamestudios@gmail.com</a></p>
     </div>
   </section>
 
@@ -273,7 +309,13 @@
     <div class="wrap" style="text-align:center">
       <h2 data-t="c_title">Hata mı gördün, önerin mi var?</h2>
       <p class="lead" style="margin:0 auto 18px" data-t="c_p">Düzeltmek bizim için bir borçtur. Bize yaz:</p>
-      <a class="btn gold" href="mailto:izmgamestudios@gmail.com?subject=Haf%C4%B1z%20Saray%C4%B1">✉️ izmgamestudios@gmail.com</a>
+      <div class="contacts">
+        <a class="btn gold" href="mailto:izmgamestudios@gmail.com?subject=Haf%C4%B1z%20Saray%C4%B1">✉️ izmgamestudios@gmail.com</a>
+        <a class="btn" href="https://wa.me/905417709205" target="_blank" rel="noopener">💬 WhatsApp</a>
+        <a class="btn" href="tel:+905417709205">📞 0541 770 92 05</a>
+        <a class="btn" href="https://www.linkedin.com/in/huseyin-bayer-izmgamestudios/" target="_blank" rel="noopener">in LinkedIn</a>
+        <button class="btn" type="button" onclick="HafizBot.report()" data-t="c_bot">📝 Öneri / hata bildir</button>
+      </div>
     </div>
   </section>
 </main>
@@ -287,12 +329,21 @@
       </div>
       <div><b data-t="m_project">Proje</b><a href="#hakkinda" data-t="m_about">Hakkında</a><a href="#nasil" data-t="m_how">Nasıl kullanılır</a><a href="#ozellikler" data-t="m_feat">Özellikler</a><a href="/simulasyon/" data-t="cta_open">▶ Simülasyonu aç</a></div>
       <div><b data-t="m_comm">Topluluk</b><a href="#danisman" data-t="m_adv">Danışman çağrısı</a><a href="#kariyer" data-t="m_jobs">Kariyer (gönüllü)</a><a href="#erken-erisim" data-t="m_early">Erken erişim başvurusu</a><a href="#acik-kaynak" data-t="m_os">Açık kaynak, kâr amacı yok</a></div>
-      <div><b data-t="m_res">Kaynaklar</b><a href="https://github.com/izmgamestudios/hafiz-sarayi" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/izmgamestudios/hafiz-sarayi/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-t="m_log">Değişiklik günlüğü</a><a href="#kaynakca" data-t="m_src">Veri kaynakları</a><a href="mailto:izmgamestudios@gmail.com">izmgamestudios@gmail.com</a></div>
+      <div><b data-t="m_res">Kaynaklar</b><a href="https://github.com/izmgamestudios/hafiz-sarayi" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/izmgamestudios/hafiz-sarayi/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-t="m_log">Değişiklik günlüğü</a><a href="#kaynakca" data-t="m_src">Veri kaynakları</a><a href="/danisman/" data-t="m_advp">Danışman paneli</a></div>
+      <div><b data-t="m_contact">İletişim</b><a href="mailto:izmgamestudios@gmail.com">✉️ izmgamestudios@gmail.com</a><a href="https://wa.me/905417709205" target="_blank" rel="noopener">💬 WhatsApp</a><a href="tel:+905417709205">📞 0541 770 92 05</a><a href="https://www.linkedin.com/in/huseyin-bayer-izmgamestudios/" target="_blank" rel="noopener">in LinkedIn</a></div>
     </div>
     <div class="copy"><span>© 2026 IZM Game Studios · Ortak Ofis · <span data-t="ft_lic">MIT lisansı, kâr amacı gütmez</span></span><span id="verFoot"></span></div>
   </div>
 </footer>
 <div class="lb" id="lb"><img alt=""></div>
+<dialog class="jd" id="jd"><form method="dialog" id="jf" style="display:grid;gap:10px">
+  <h3 id="jt" style="margin:0"></h3>
+  <div class="row2"><div><label data-t="f_name">Ad Soyad</label><input name="ad" required maxlength="80"></div><div><label data-t="f_mail">E-posta</label><input name="eposta" type="email" required maxlength="120"></div></div>
+  <div><label data-t="f_exp">Deneyim, haftalık ayırabileceğin süre, GitHub / portföy</label><textarea name="mesaj" rows="4" maxlength="1500"></textarea></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold" type="submit" data-t="j_send">🤝 Başvuruyu gönder</button><button class="btn" type="button" onclick="document.getElementById('jd').close()" data-t="j_cancel">Vazgeç</button></div>
+  <p class="jm" style="margin:0"></p>
+</form></dialog>
+<script src="/assets/chatbot.js" defer></script>
 
 <script>
 // İçerik: üç dil. Anahtar yoksa Türkçe metin kalır.
@@ -312,7 +363,7 @@ const T = {
   d_kick:'Call for advisors',d_title:'We warmly invite theology graduates to join us',d_p:'We are looking for advice from theology graduates, hafizes and teachers on the accuracy of symbols, tafsir choices, reminders and how things are explained to children. We are preparing a separate advisor panel for corrections, approvals and comments.',f_name:'Full name',f_mail:'Email',f_edu:'Education / expertise',ph_edu:'Theology faculty, hifz, tafsir…',f_msg:'Your message',d_btn:'📚 Apply as an advisor',
   k_kick:'Careers · Volunteer',k_title:'Open volunteer roles',k_lead:'All roles are volunteer and remote. Even a few hours a week matter.',
   e_kick:'Early access',e_title:'Join the test team',e_p:'Try new features before anyone else, use them with your children or parents, and tell us what was hard. Your application reaches us by email.',f_who:'Who will use it?',o_who1:'Myself',o_who2:'My child',o_who3:'My mother / father',o_who4:'My students',f_dev:'Device',o_pc:'Computer',f_note:'Note',e_btn:'🚀 Apply',
-  c_title:'Spotted a mistake or have an idea?',c_p:'Correcting it is a duty for us. Write to us:',ft_p:'An open-source, non-profit Qur’an memory palace. It does not replace a teacher; recite your memorisation to one.',ft_lic:'MIT licence, non-profit',apply:'✉️ Apply by email',mailnote:'Your email app opens with the details filled in; just press send.'},
+  c_title:'Spotted a mistake or have an idea?',c_p:'Correcting it is a duty for us. Write to us:',ft_p:'An open-source, non-profit Qur’an memory palace. It does not replace a teacher; recite your memorisation to one.',ft_lic:'MIT licence, non-profit',c_bot:'📝 Suggest / report',pt_kick:'Walking with us',pt_title:'Partners, supporters and sponsors',pt_join:'Would your organisation like to support us?',m_part:'Partners & sponsors',m_part_d:'Investors, reference institutions',cat_is_birligi:'🤝 Partners',cat_yatirimci:'💼 Investors',cat_referans:'🏛 Reference institutions',cat_sponsor:'⭐ Sponsors',cat_destekci:'💚 Supporters',m_advp:'Advisor panel',g_note:'The video is narrated and subtitled in the selected language. Change the language from the top menu.',f_exp:'Experience, weekly time you can give, GitHub / portfolio',j_send:'🤝 Send application',j_cancel:'Cancel',sent:'✅ Received, thank you! We will get back to you.',fallback:'Could not reach the server; your email app will open instead.',apply:'🤝 Apply'},
  ar: {brand:'قصر الحافظ',m_project:'المشروع ▾',m_about:'من نحن',m_about_d:'نيتنا وتنبيهنا',m_how:'طريقة الاستخدام',m_how_d:'ابدأ في أربع خطوات',m_feat:'المزايا',m_feat_d:'مبنى، طابق، كلمة، تلاوة',m_gal:'صور وفيديو',m_gal_d:'فيلم تعريفي',
   m_comm:'المجتمع ▾',m_os:'مفتوح المصدر وغير ربحي',m_os_d:'رخصة MIT ومتاح للجميع',m_adv:'دعوة للمستشارين',m_adv_d:'دعوة لخريجي الشريعة',m_jobs:'وظائف تطوعية',m_jobs_d:'أدوار تطوعية مفتوحة',m_early:'الوصول المبكر',m_early_d:'انضم إلى فريق الاختبار',
   m_res:'المصادر ▾',m_gh_d:'الشيفرة المصدرية والمساهمة',m_log:'سجل التغييرات',m_log_d:'ما الجديد في كل إصدار',m_src:'مصادر البيانات',m_src_d:'تراخيص النص والترجمة والتلاوة',m_contact:'تواصل',cta_open:'▶ افتح المحاكاة',
@@ -328,7 +379,7 @@ const T = {
   d_kick:'دعوة للمستشارين',d_title:'نرحب بخريجي الشريعة بكل احترام',d_p:'نطلب مشورة خريجي كليات الشريعة والحفاظ والمعلمين في صحة الرموز واختيارات التفسير والتنبيهات وطريقة الشرح للأطفال. نُعدّ لوحة خاصة للمستشارين للتصحيح والموافقة والتعليق.',f_name:'الاسم الكامل',f_mail:'البريد الإلكتروني',f_edu:'التعليم / التخصص',ph_edu:'كلية الشريعة، الحفظ، التفسير…',f_msg:'رسالتك',d_btn:'📚 قدّم كمستشار',
   k_kick:'وظائف · تطوع',k_title:'أدوار تطوعية مفتوحة',k_lead:'جميع الأدوار تطوعية وعن بُعد. حتى ساعات قليلة في الأسبوع لها قيمة.',
   e_kick:'الوصول المبكر',e_title:'انضم إلى فريق الاختبار',e_p:'جرّب المزايا الجديدة قبل الجميع، واستخدمها مع أطفالك أو والديك، وأخبرنا بما كان صعبًا. يصلنا طلبك بالبريد.',f_who:'من سيستخدمه؟',o_who1:'أنا',o_who2:'طفلي',o_who3:'أمي / أبي',o_who4:'طلابي',f_dev:'الجهاز',o_pc:'حاسوب',f_note:'ملاحظة',e_btn:'🚀 قدّم',
-  c_title:'هل رأيت خطأ أو لديك اقتراح؟',c_p:'تصحيحه دين علينا. راسلنا:',ft_p:'قصر ذاكرة للقرآن مفتوح المصدر وغير ربحي. لا يغني عن المعلم؛ اعرض حفظك على معلم.',ft_lic:'رخصة MIT، غير ربحي',apply:'✉️ قدّم بالبريد',mailnote:'يفتح تطبيق البريد مع ملء التفاصيل؛ اضغط إرسال فقط.'}
+  c_title:'هل رأيت خطأ أو لديك اقتراح؟',c_p:'تصحيحه دين علينا. راسلنا:',ft_p:'قصر ذاكرة للقرآن مفتوح المصدر وغير ربحي. لا يغني عن المعلم؛ اعرض حفظك على معلم.',ft_lic:'رخصة MIT، غير ربحي',c_bot:'📝 اقتراح / بلاغ',pt_kick:'يسيرون معنا',pt_title:'الشركاء والداعمون والرعاة',pt_join:'هل ترغب مؤسستكم في دعمنا؟',m_part:'الشركاء والرعاة',m_part_d:'المستثمرون والمؤسسات المرجعية',cat_is_birligi:'🤝 الشركاء',cat_yatirimci:'💼 المستثمرون',cat_referans:'🏛 مؤسسات مرجعية',cat_sponsor:'⭐ الرعاة',cat_destekci:'💚 الداعمون',m_advp:'لوحة المستشار',g_note:'الفيديو مسجل بالصوت ومترجم باللغة المختارة. غيّر اللغة من القائمة العلوية.',f_exp:'الخبرة والوقت الأسبوعي وGitHub / أعمالك',j_send:'🤝 أرسل الطلب',j_cancel:'إلغاء',sent:'✅ وصل طلبك، شكرًا لك! سنتواصل معك.',fallback:'تعذر الوصول إلى الخادم؛ سيفتح تطبيق البريد بدلًا من ذلك.',apply:'🤝 قدّم'}
 };
 const JOBS = [
  {ic:'🧑‍💻', tr:['Frontend / three.js geliştirici','3D sahne, performans, mobil uyum.'], en:['Frontend / three.js developer','3D scene, performance, mobile.'], ar:['مطور واجهات / three.js','المشهد ثلاثي الأبعاد والأداء والجوال.'], tags:['JavaScript','three.js']},
@@ -344,7 +395,8 @@ const JOBS = [
 const TR0 = {};
 document.querySelectorAll('[data-t]').forEach(e => { if (!(e.dataset.t in TR0)) TR0[e.dataset.t] = e.textContent; });
 document.querySelectorAll('[data-ph]').forEach(e => { TR0[e.dataset.ph] = e.placeholder; });
-TR0.apply = '✉️ E-postayla başvur'; TR0.mailnote = 'E-posta uygulamanız bilgilerle dolu açılır; yalnızca gönder’e basın.';
+TR0.cat_is_birligi = '🤝 İş birlikçilerimiz'; TR0.cat_yatirimci = '💼 Yatırımcılarımız'; TR0.cat_referans = '🏛 Referans kurumlar'; TR0.cat_sponsor = '⭐ Sponsorlarımız'; TR0.cat_destekci = '💚 Destekçilerimiz';
+TR0.apply = '🤝 Başvur'; TR0.sent = '✅ Başvurun bize ulaştı, teşekkürler! Sana döneceğiz.'; TR0.fallback = 'Sunucuya ulaşılamadı; e-posta uygulaman açılıyor.'; TR0.mailnote = 'E-posta uygulamanız bilgilerle dolu açılır; yalnızca gönder’e basın.';
 let lang = 'tr';
 const t = k => (T[lang] && T[lang][k]) || TR0[k] || k;
 function setLang(l){
@@ -354,30 +406,92 @@ function setLang(l){
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
   document.querySelectorAll('[data-ph]').forEach(e => { e.placeholder = t(e.dataset.ph); });
   document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
-  renderJobs();
+  renderJobs(); renderPartners(); setVideo(); if (window.HafizBot) HafizBot.relabel();
 }
+let LIVE_JOBS = null;
+fetch('/pb/api/collections/positions/records?perPage=50&sort=order&filter=' + encodeURIComponent('active=true')).then(r => r.ok ? r.json() : null).then(j => {
+  if (j && j.items && j.items.length){ LIVE_JOBS = j.items.map(x => ({ id: x.id, ic: x.icon || '🤝', tr: [x.title_tr, x.desc_tr], en: [x.title_en || x.title_tr, x.desc_en || x.desc_tr], ar: [x.title_ar || x.title_tr, x.desc_ar || x.desc_tr], tags: Array.isArray(x.tags) ? x.tags : [] })); renderJobs(); }
+}).catch(() => {});
+let PARTNERS = [];
+fetch('/pb/api/collections/partners/records?perPage=200&sort=order,name&filter=' + encodeURIComponent('active=true')).then(r => r.ok ? r.json() : null).then(j => { if (j && j.items){ PARTNERS = j.items; renderPartners(); } }).catch(() => {});
+function renderPartners(){
+  const sec = document.getElementById('destekciler'), box = document.getElementById('partners');
+  sec.hidden = !PARTNERS.length; box.innerHTML = ''; if (!PARTNERS.length) return;
+  ['is_birligi', 'yatirimci', 'referans', 'sponsor', 'destekci'].forEach(cat => {
+    const list = PARTNERS.filter(p => p.category === cat); if (!list.length) return;
+    const g = document.createElement('div'), h = document.createElement('h3'); h.textContent = t('cat_' + cat); h.style.margin = '0 0 10px';
+    const grid = document.createElement('div'); grid.className = 'plogos';
+    list.forEach(p => {
+      const safe = /^https?:\/\//i.test(p.url || '') ? p.url : null;
+      const a = document.createElement(safe ? 'a' : 'div'); a.className = 'plogo';
+      if (safe){ a.href = safe; a.target = '_blank'; a.rel = 'noopener nofollow'; }
+      if (p.logo){ const im = document.createElement('img'); im.loading = 'lazy'; im.alt = p.name; im.src = `/pb/api/files/${encodeURIComponent(p.collectionId)}/${encodeURIComponent(p.id)}/${encodeURIComponent(p.logo)}?thumb=240x120f`; a.appendChild(im); }
+      else { const ph = document.createElement('div'); ph.className = 'ph'; ph.textContent = (p.name || '?').slice(0, 1); a.appendChild(ph); }
+      const b = document.createElement('b'); b.textContent = p.name; a.appendChild(b);
+      const d = p['desc_' + lang] || p.desc_tr; if (d){ const sp = document.createElement('span'); sp.textContent = d; a.appendChild(sp); }
+      grid.appendChild(a);
+    });
+    g.append(h, grid); box.appendChild(g);
+  });
+}
+let curJob = null;
 function renderJobs(){
   const box = document.getElementById('jobs'); box.innerHTML = '';
-  JOBS.forEach(j => {
+  (LIVE_JOBS || JOBS).forEach(j => {
     const [title, desc] = j[lang] || j.tr, c = document.createElement('div'); c.className = 'card';
     const h = document.createElement('h3'); h.textContent = `${j.ic} ${title}`;
     const p = document.createElement('p'); p.textContent = desc;
     const tg = document.createElement('div'); j.tags.forEach(x => { const s = document.createElement('span'); s.className = 'tag'; s.textContent = x; tg.appendChild(s); });
-    const a = document.createElement('a'); a.className = 'btn'; a.textContent = t('apply');
-    a.href = `mailto:izmgamestudios@gmail.com?subject=${encodeURIComponent('Hafız Sarayı gönüllü başvurusu: ' + j.tr[0])}&body=${encodeURIComponent('Ad Soyad:\nDeneyim:\nHaftalık ayırabileceğim süre:\nPortföy / GitHub:\n')}`;
+    const a = document.createElement('button'); a.type = 'button'; a.className = 'btn'; a.textContent = t('apply');
+    a.onclick = () => { curJob = j; document.getElementById('jt').textContent = `${j.ic} ${title}`; const f = document.getElementById('jf'); f.reset(); f.querySelector('.jm').textContent = ''; document.getElementById('jd').showModal(); };
     c.append(h, p, tg, a); box.appendChild(c);
   });
 }
 // Başvuru formları: e-posta uygulamasını doldurulmuş açar (veritabanı yok)
-document.querySelectorAll('form[data-form]').forEach(f => f.addEventListener('submit', e => {
-  e.preventDefault();
-  const kind = f.dataset.form, fd = new FormData(f), lines = [];
-  for (const [k, v] of fd.entries()) lines.push(`${k}: ${String(v).slice(0, 1500)}`);
-  const subj = kind === 'danisman' ? 'Hafız Sarayı danışman başvurusu' : 'Hafız Sarayı erken erişim başvurusu';
+// Başvurular yönetim paneline kaydolur (PocketBase); sunucuya ulaşılamazsa e-posta uygulaması açılır
+async function sendApp(kind, fd, extra = {}){
+  const o = Object.fromEntries(fd.entries()), details = { ...o }; delete details.ad; delete details.eposta; delete details.mesaj;
+  const body = { kind, name: String(o.ad || '').slice(0, 80), email: String(o.eposta || '').slice(0, 120), message: String(o.mesaj || o.not || '').slice(0, 2000), details, lang, ...extra };
+  const r = await fetch('/pb/api/collections/applications/records', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error(r.status);
+}
+function mailFallback(subj, fd){
+  const lines = []; for (const [k, v] of fd.entries()) lines.push(`${k}: ${String(v).slice(0, 1500)}`);
   location.href = `mailto:izmgamestudios@gmail.com?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(lines.join('\n'))}`;
-  alertNote(f);
+}
+function note(f, txt, ok){ let n = f.querySelector('.mailnote'); if (!n){ n = document.createElement('p'); n.className = 'mailnote'; f.appendChild(n); } n.className = 'mailnote' + (ok ? ' ok' : ''); n.style.color = ok ? '' : 'var(--gold2)'; n.textContent = txt; }
+document.querySelectorAll('form[data-form]').forEach(f => f.addEventListener('submit', async e => {
+  e.preventDefault();
+  const kind = f.dataset.form === 'danisman' ? 'danisman' : 'erken_erisim', fd = new FormData(f), btn = f.querySelector('button[type=submit]');
+  btn.disabled = true;
+  try { await sendApp(kind, fd); note(f, t('sent'), true); f.reset(); }
+  catch { note(f, t('fallback')); mailFallback(kind === 'danisman' ? 'Hafız Sarayı danışman başvurusu' : 'Hafız Sarayı erken erişim başvurusu', fd); }
+  finally { btn.disabled = false; }
 }));
-function alertNote(f){ let n = f.querySelector('.mailnote'); if (!n){ n = document.createElement('p'); n.className = 'mailnote'; n.style.color = 'var(--gold2)'; f.appendChild(n); } n.textContent = t('mailnote'); }
+document.getElementById('jf').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, fd = new FormData(f), m = f.querySelector('.jm');
+  fd.append('pozisyon', curJob ? curJob.tr[0] : '');
+  try { await sendApp('gonullu', fd, curJob && curJob.id ? { position: curJob.id } : {}); m.className = 'jm ok'; m.textContent = t('sent'); setTimeout(() => document.getElementById('jd').close(), 1600); }
+  catch { m.textContent = t('fallback'); mailFallback('Hafız Sarayı gönüllü başvurusu: ' + (curJob ? curJob.tr[0] : ''), fd); }
+});
+// tema: sistem → açık → koyu
+const THEMES = ['system', 'light', 'dark'], TI = { system: '🖥️', light: '☀️', dark: '🌙' };
+function applyTheme(th){ if (th === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = th; document.getElementById('theme').textContent = TI[th]; document.getElementById('theme').title = th; }
+let theme = 'system'; try { theme = localStorage.getItem('hafiz:theme') || 'system'; } catch {}
+applyTheme(theme);
+document.getElementById('theme').onclick = () => { theme = THEMES[(THEMES.indexOf(theme) + 1) % 3]; try { localStorage.setItem('hafiz:theme', theme); } catch {} applyTheme(theme); };
+// tanıtım videosu: seçili dilde seslendirme + altyazı (hazırsa), yoksa genel video
+async function setVideo(){
+  const v = document.getElementById('promo'), base = `/audio/promo/tanitim-${lang}`;
+  let ok = false; try { ok = (await fetch(base + '.mp4', { method: 'HEAD' })).ok; } catch {}
+  const src = ok ? base + '.mp4' : '/assets/tanitim.mp4';
+  if (v.dataset.src === src) return;
+  v.dataset.src = src; v.innerHTML = '';
+  const so = document.createElement('source'); so.src = src; so.type = 'video/mp4'; v.appendChild(so);
+  if (ok){ const tr = document.createElement('track'); tr.kind = 'subtitles'; tr.src = base + '.vtt'; tr.srclang = lang; tr.label = { tr: 'Türkçe', en: 'English', ar: 'العربية' }[lang]; tr.default = true; v.appendChild(tr); }
+  v.load();
+}
 // menü
 document.querySelectorAll('.mi>button').forEach(b => b.addEventListener('click', e => { const mi = b.parentElement, o = mi.classList.contains('open'); document.querySelectorAll('.mi').forEach(x => x.classList.remove('open')); if (!o) mi.classList.add('open'); e.stopPropagation(); }));
 document.addEventListener('click', () => document.querySelectorAll('.mi').forEach(x => x.classList.remove('open')));
