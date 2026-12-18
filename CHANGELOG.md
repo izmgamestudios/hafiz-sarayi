@@ -4,6 +4,9 @@
 
 İlk herkese açık sürüm.
 
+- 🎵 Oynatma listeleri (Listem → Oynatma listem): ad ve simge değiştirilebilir, sure/ayet aralığı ekle-çıkar, cüz listesi ("3. cüzdayım"), seçili surelerden liste; kaldığı yeri hatırlar, ilerleme çubuğu.
+- ▶ İleri (şehirde) artık "Nereden devam edelim?" penceresini açar: kaldığın yer ve listelerin (🚶 Git / 🎧 Dinle). Liste yoksa öneriler: Hatime başla, Namaz sureleri, 30. cüz, Cuma: Kehf, Yâsîn-Mülk-Rahmân.
+- Liste dinlenirken sure bitince listedeki sıradaki sureye kendiliğinden geçer (besmeleyle).
 - Sunucu ses arşivi: `tools/audio` işi tilaveti (Alafasy, 64 kbps) ve kelime kelime Arapçayı (40 kbps) indirip sıkıştırır, TR/EN meali Piper ile bir kez üretir (48 kbps) → `/audio/`. Uygulama hazır olan seti sunucudan çalar, olmayanı dış kaynaktan.
 - Şehirde binaya dokununca kamera açısı ve uzaklığı korunur; yalnızca binaya kayar.
 - "Salon" yerine her yerde "Kat".
