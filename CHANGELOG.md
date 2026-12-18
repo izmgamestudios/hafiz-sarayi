@@ -4,6 +4,10 @@
 
 İlk herkese açık sürüm.
 
+- Tanıtım sitesi: hafiz.ortakofis.org artık tek sayfalık proje sitesi (TR/EN/AR, megamenü, footer, ekran görüntüleri, tanıtım videosu, açık kaynak / kâr amacı gütmeyen, danışman çağrısı, gönüllü pozisyonlar, erken erişim başvurusu). Uygulama /simulasyon/ adresinde.
+- Pencereler (Özellikler, Listem, Oynatıcı…) bilgisayarda başlığından sürüklenir, yeri hatırlanır; çift tık varsayılan yere döndürür. Telefonda sabit.
+- Sure listesinden seçince doğrudan binaya girilir. Serbest gezinti "Oynatma listem N" olarak sırayla kaydedilir; Kaldığım yer / Sure seç yeni oturum açar.
+- Listem → Yeni liste: açık olan bina ve katla başlar.
 - 🎵 Oynatma listeleri (Listem → Oynatma listem): ad ve simge değiştirilebilir, sure/ayet aralığı ekle-çıkar, cüz listesi ("3. cüzdayım"), seçili surelerden liste; kaldığı yeri hatırlar, ilerleme çubuğu.
 - ▶ İleri (şehirde) artık "Nereden devam edelim?" penceresini açar: kaldığın yer ve listelerin (🚶 Git / 🎧 Dinle). Liste yoksa öneriler: Hatime başla, Namaz sureleri, 30. cüz, Cuma: Kehf, Yâsîn-Mülk-Rahmân.
 - Liste dinlenirken sure bitince listedeki sıradaki sureye kendiliğinden geçer (besmeleyle).

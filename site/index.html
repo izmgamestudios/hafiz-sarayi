@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<!-- site/index.html — Hafız Sarayı tanıtım sayfası (tek sayfa, TR/EN/AR) -->
+<html lang="tr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hafız Sarayı · Kur’an hafıza sarayı · Açık kaynak, hayır amaçlı</title>
+<meta name="description" content="Hafız Sarayı: her sure bir bina, her ayet bir kat, her kelime duvarda. Çocuklar, hafız adayları ve yaşlılar için ücretsiz, açık kaynak, kâr amacı gütmeyen 3D Kur’an ezber uygulaması.">
+<meta property="og:title" content="Hafız Sarayı">
+<meta property="og:description" content="Her sure bir bina, her ayet bir kat, her kelime duvarda. Açık kaynak, kâr amacı gütmeyen Kur’an ezber uygulaması.">
+<meta property="og:image" content="/assets/poster.jpg">
+<meta name="theme-color" content="#0e2a20">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Scheherazade+New:wght@400;700&family=Noto+Kufi+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0b1713;--bg2:#0f211b;--card:#13281f;--line:rgba(255,255,255,.12);--txt:#eef4f1;--mut:#a9bbb3;--gold:#e2b857;--gold2:#ffe9a8;--grn:#22d36b;--tq:#12c6e6;--r:18px}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  [dir=rtl] body{font-family:'Noto Kufi Arabic',Inter,system-ui,sans-serif}
+  a{color:var(--gold2)}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+  .ar{font-family:'Scheherazade New',serif}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:.75em 1.2em;border-radius:14px;border:1px solid var(--line);background:#1b3329;color:var(--txt);font-weight:700;text-decoration:none;cursor:pointer;font:inherit;font-weight:700}
+  .btn.gold{background:var(--gold);color:#1a1405;border-color:transparent}
+  .btn:hover{filter:brightness(1.08)}
+  /* header + megamenü */
+  header.top{position:sticky;top:0;z-index:50;background:rgba(11,23,19,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;gap:14px;height:66px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--txt);text-decoration:none;font-size:1.08em}
+  .logo i{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#1f6b48,#0e3a2a);display:grid;place-items:center;font-style:normal;border:1px solid var(--gold)}
+  .badge{font-size:.72em;background:#5b2bd6;color:#fff;border-radius:999px;padding:.15em .6em;font-weight:700}
+  .menu{display:flex;gap:4px;margin-inline-start:auto;align-items:center}
+  .mi{position:relative}
+  .mi>button{background:none;border:0;color:var(--txt);font:inherit;font-weight:600;padding:.6em .8em;border-radius:10px;cursor:pointer}
+  .mi>button:hover,.mi.open>button{background:#1b3329}
+  .mega{position:absolute;top:calc(100% + 8px);inset-inline-start:-40px;width:min(640px,92vw);background:#10231c;border:1px solid var(--line);border-radius:var(--r);padding:16px;display:none;grid-template-columns:repeat(2,1fr);gap:6px;box-shadow:0 20px 60px #000a}
+  .mi.open .mega{display:grid}
+  .mega a{display:flex;gap:10px;padding:10px;border-radius:12px;text-decoration:none;color:var(--txt)}
+  .mega a:hover{background:#1b3329}
+  .mega a b{display:block}.mega a span{color:var(--mut);font-size:.88em}
+  .mega a em{font-style:normal;font-size:1.4em}
+  .lang{display:flex;gap:2px;background:#13281f;border-radius:10px;padding:3px}
+  .lang button{background:none;border:0;color:var(--mut);font:inherit;font-weight:700;padding:.3em .55em;border-radius:8px;cursor:pointer}
+  .lang button.on{background:var(--gold);color:#1a1405}
+  .burger{display:none;margin-inline-start:auto;background:#1b3329;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:.45em .7em;font-size:1.2em}
+  @media (max-width:920px){
+    .burger{display:block}
+    .menu{display:none;position:absolute;top:66px;inset-inline:0;background:#0f211b;flex-direction:column;align-items:stretch;padding:12px;border-bottom:1px solid var(--line);max-height:calc(100vh - 66px);overflow:auto}
+    .menu.show{display:flex}
+    .mega{position:static;width:auto;grid-template-columns:1fr;box-shadow:none;margin:4px 0}
+    .menu .btn{justify-content:center}
+  }
+  /* bölümler */
+  section{padding:84px 0;border-bottom:1px solid var(--line)}
+  h1{font-size:clamp(2.1em,5vw,3.6em);line-height:1.1;margin:.2em 0}
+  h2{font-size:clamp(1.6em,3.4vw,2.4em);margin:0 0 .4em}
+  .lead{font-size:1.15em;color:var(--mut);max-width:62ch}
+  .kicker{color:var(--gold);font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:.82em}
+  .hero{padding:56px 0 70px;background:radial-gradient(1200px 500px at 70% -10%,#1f5a40 0,transparent 60%)}
+  .hero-g{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}
+  .basm{font-size:2em;color:var(--gold2);margin:0 0 8px}
+  .hero img{width:100%;border-radius:var(--r);border:1px solid var(--line);box-shadow:0 30px 80px #000b}
+  .pills{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 24px}
+  .pill{border:1px solid var(--line);border-radius:999px;padding:.3em .8em;font-size:.9em;color:var(--mut)}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+  .card h3{margin:.2em 0 .3em}
+  .card p{margin:0;color:var(--mut)}
+  .ic{font-size:1.8em}
+  .steps{counter-reset:s;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .steps .card::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#1a1405;font-weight:800;margin-bottom:6px}
+  video{width:100%;border-radius:var(--r);border:1px solid var(--line);background:#000}
+  .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .gal figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:zoom-in}
+  .gal img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;object-position:top}
+  .gal figcaption{padding:8px 12px;font-size:.9em;color:var(--mut)}
+  .note{border-inline-start:4px solid var(--gold);background:#14261f;padding:14px 18px;border-radius:12px;color:#dfe9e4}
+  .jobs .card{display:flex;flex-direction:column;gap:8px}
+  .tag{display:inline-block;font-size:.78em;border-radius:999px;padding:.1em .6em;background:#1f3d31;color:#bfe8d3;margin-inline-end:4px}
+  form{display:grid;gap:10px}
+  input,select,textarea{width:100%;font:inherit;color:var(--txt);background:#0f211b;border:1px solid var(--line);border-radius:12px;padding:.7em .9em}
+  label{font-size:.9em;color:var(--mut)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  footer{padding:50px 0 30px;background:#08120f}
+  .fgrid{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:24px}
+  footer a{color:var(--mut);text-decoration:none;display:block;padding:3px 0}
+  footer a:hover{color:var(--gold2)}
+  .copy{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);color:var(--mut);font-size:.88em;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .lb{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:90;padding:20px}
+  .lb.show{display:grid}.lb img{max-width:100%;max-height:92vh;border-radius:12px}
+  @media (max-width:920px){.hero-g,.grid2,.fgrid{grid-template-columns:1fr}.grid3,.gal{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}}
+  @media (max-width:560px){.grid3,.gal,.steps,.row2{grid-template-columns:1fr}section{padding:60px 0}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap nav">
+    <a class="logo" href="#top"><i>🕌</i><span data-t="brand">Hafız Sarayı</span> <span class="badge" id="ver">β</span></a>
+    <button class="burger" id="burger" aria-label="Menü">☰</button>
+    <nav class="menu" id="menu">
+      <div class="mi"><button data-t="m_project">Proje ▾</button>
+        <div class="mega">
+          <a href="#hakkinda"><em>🕌</em><div><b data-t="m_about">Hakkında</b><span data-t="m_about_d">Niyetimiz ve uyarımız</span></div></a>
+          <a href="#nasil"><em>🧭</em><div><b data-t="m_how">Nasıl kullanılır</b><span data-t="m_how_d">Dört adımda başla</span></div></a>
+          <a href="#ozellikler"><em>✨</em><div><b data-t="m_feat">Özellikler</b><span data-t="m_feat_d">Bina, kat, kelime, tilavet</span></div></a>
+          <a href="#galeri"><em>🖼</em><div><b data-t="m_gal">Ekran görüntüleri ve video</b><span data-t="m_gal_d">Tanıtım filmi</span></div></a>
+        </div></div>
+      <div class="mi"><button data-t="m_comm">Topluluk ▾</button>
+        <div class="mega">
+          <a href="#acik-kaynak"><em>💚</em><div><b data-t="m_os">Açık kaynak, kâr amacı yok</b><span data-t="m_os_d">MIT lisansı, herkese açık</span></div></a>
+          <a href="#danisman"><em>📚</em><div><b data-t="m_adv">Danışman çağrısı</b><span data-t="m_adv_d">İlahiyat mezunlarına davet</span></div></a>
+          <a href="#kariyer"><em>🤝</em><div><b data-t="m_jobs">Kariyer (gönüllü)</b><span data-t="m_jobs_d">Açık gönüllü pozisyonlar</span></div></a>
+          <a href="#erken-erisim"><em>🚀</em><div><b data-t="m_early">Erken erişim başvurusu</b><span data-t="m_early_d">Test ekibine katıl</span></div></a>
+        </div></div>
+      <div class="mi"><button data-t="m_res">Kaynaklar ▾</button>
+        <div class="mega">
+          <a href="https://github.com/izmgamestudios/hafiz-sarayi" target="_blank" rel="noopener"><em>🐙</em><div><b>GitHub</b><span data-t="m_gh_d">Kaynak kodu ve katkı</span></div></a>
+          <a href="https://github.com/izmgamestudios/hafiz-sarayi/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><em>📝</em><div><b data-t="m_log">Değişiklik günlüğü</b><span data-t="m_log_d">Her sürümde ne değişti</span></div></a>
+          <a href="#kaynakca"><em>📖</em><div><b data-t="m_src">Veri kaynakları</b><span data-t="m_src_d">Metin, meal, tilavet lisansları</span></div></a>
+          <a href="#iletisim"><em>✉️</em><div><b data-t="m_contact">İletişim</b><span>izmgamestudios@gmail.com</span></div></a>
+        </div></div>
+      <div class="lang" role="group" aria-label="Dil"><button data-l="tr">TR</button><button data-l="en">EN</button><button data-l="ar">AR</button></div>
+      <a class="btn gold" href="/simulasyon/" data-t="cta_open">▶ Simülasyonu aç</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-g">
+      <div>
+        <p class="basm ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+        <span class="kicker" data-t="h_kick">Açık kaynak · Kâr amacı gütmeyen · Ücretsiz</span>
+        <h1 data-t="h_title">Kur’an’ı bir hafıza sarayında ezberle</h1>
+        <p class="lead" data-t="h_lead">Her sure bir bina, her ayet bir kat, her kelime o katın duvarında. Tilavetle kelime kelime takip et, ezberledikçe binalar yeşile dönsün.</p>
+        <div class="pills"><span class="pill" data-t="p1">👧 Çocuklar</span><span class="pill" data-t="p2">📿 Hafız adayları</span><span class="pill" data-t="p3">👴 Yaşlılar</span><span class="pill" data-t="p4">🌐 TR · EN · AR</span></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn gold" href="/simulasyon/" data-t="cta_start">▶ Hemen başla</a>
+          <a class="btn" href="#galeri" data-t="cta_video">🎬 Tanıtım videosu</a>
+          <a class="btn" href="https://github.com/izmgamestudios/hafiz-sarayi" target="_blank" rel="noopener">🐙 GitHub</a>
+        </div>
+      </div>
+      <a href="/simulasyon/"><img src="/assets/05-oynatici.jpg" alt="Hafız Sarayı: kat içinde tilavetle kelime takibi" width="1280" height="720"></a>
+    </div>
+  </section>
+
+  <section id="hakkinda">
+    <div class="wrap grid2" style="align-items:start">
+      <div>
+        <span class="kicker" data-t="a_kick">Hakkında</span>
+        <h2 data-t="a_title">Niyetimiz</h2>
+        <p data-t="a_p1">Hafız Sarayı; çocuklara, hafız adaylarına ve yaşlılarımıza Kur’an-ı Kerîm’i, Allah’ı ve İslâm’ı daha kolay anlatabilmek için yola çıkmış, hayır amaçlı bir çalışmadır. Bir kitap yazar gibi, bu sefer son teknolojiyle: her sure bir bina, her ayet bir kat, her kelime o katın duvarında.</p>
+        <p class="note" data-t="a_p2">Şirk koşmaktan, bilerek ya da bilmeyerek hata yapmaktan Allah’a sığınırız. Bu uygulama bir öğrenme ve tekrar aracıdır; bir hocanın, bir hafızın yerini tutmaz. Ezberinizi mutlaka bir hocaya dinletin.</p>
+        <p data-t="a_p3">Bir hata görürseniz lütfen bize bildirin; düzeltmek bizim için bir borçtur.</p>
+      </div>
+      <div class="card">
+        <h3 data-t="a_ver_t">Sürüm ve erken erişim</h3>
+        <p><b id="verLine">Beta</b></p>
+        <p data-t="a_ver_p" style="margin-top:8px">Bu, erken erişim sürümüdür: eksikler ve hatalar olabilir. Geri bildiriminiz bir sonraki sürümü şekillendirir. Veritabanı yoktur; verileriniz kendi cihazınızda tutulur, uygulama içinden yedekleyebilirsiniz.</p>
+        <p style="margin-top:10px"><span data-t="a_ver_src">Kaynak kodu:</span> <a href="https://github.com/izmgamestudios/hafiz-sarayi" target="_blank" rel="noopener">github.com/izmgamestudios/hafiz-sarayi</a></p>
+        <p style="margin-top:6px"><span data-t="a_contact">İletişim:</span> <a href="mailto:izmgamestudios@gmail.com">izmgamestudios@gmail.com</a> · IZM Game Studios / Ortak Ofis</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="nasil">
+    <div class="wrap">
+      <span class="kicker" data-t="n_kick">Nasıl kullanılır</span>
+      <h2 data-t="n_title">Dört adımda başla</h2>
+      <div class="steps">
+        <div class="card"><h3 data-t="n1_t">Bir liste seç</h3><p data-t="n1_p">▶ İleri’ye bas: “Namaz sureleri”, “30. cüz” ya da kaldığın yer.</p></div>
+        <div class="card"><h3 data-t="n2_t">Binaya, sonra kata gir</h3><p data-t="n2_p">Her kat bir ayet. Kelimeler duvarlarda, Arapça sağdan sola.</p></div>
+        <div class="card"><h3 data-t="n3_t">Dinle ve takip et</h3><p data-t="n3_p">🎧 Katı dinle: tilavetle okunan kelime renklenir; hızı ve tekrarı sen ayarla.</p></div>
+        <div class="card"><h3 data-t="n4_t">İşaretle ve sına</h3><p data-t="n4_p">✅ Öğrendim, 📖 Çalışıyorum, 🔴 Zorlanıyorum. Test modunda kendini dene.</p></div>
+      </div>
+      <p style="margin-top:18px" class="lead" data-t="n_remote">Kumanda gibi: ◀ ▶ ▲ ▼ ve OK her yerde çalışır. Bilgisayarda ok tuşları, Enter ve Esc aynı işi yapar.</p>
+    </div>
+  </section>
+
+  <section id="ozellikler">
+    <div class="wrap">
+      <span class="kicker" data-t="f_kick">Özellikler</span>
+      <h2 data-t="f_title">Ezberi kolaylaştıran bir şehir</h2>
+      <div class="grid3">
+        <div class="card"><div class="ic">🏙</div><h3 data-t="f1_t">114 sure, 114 bina</h3><p data-t="f1_p">Mushaf, nüzul, cüz, A–Z, Mekkî/Medenî ve duruma göre gruplama.</p></div>
+        <div class="card"><div class="ic">🎙</div><h3 data-t="f2_t">Tilavetle kelime takibi</h3><p data-t="f2_p">Mişârî Alafasy tilaveti; okunan kelime hem duvarda hem oynatıcıda renklenir.</p></div>
+        <div class="card"><div class="ic">🌐</div><h3 data-t="f3_t">Türkçe, İngilizce, Arapça</h3><p data-t="f3_p">Meal, tefsir, okunuş ve Latin harfleri; doğal erkek sesiyle meal.</p></div>
+        <div class="card"><div class="ic">🎵</div><h3 data-t="f4_t">Oynatma listeleri</h3><p data-t="f4_p">“3. cüzdayım”, “Namaz sureleri”… kaldığın yerden devam.</p></div>
+        <div class="card"><div class="ic">۩</div><h3 data-t="f5_t">Edep ve uyarılar</h3><p data-t="f5_p">Sure başında İstiâze ve Besmele, tilavet secdesi uyarısı, Sadakallâhülazîm.</p></div>
+        <div class="card"><div class="ic">📊</div><h3 data-t="f6_t">Geçmişim ve görevler</h3><p data-t="f6_p">Günlük süre, ısı haritası, günlük/haftalık/aylık hedefler.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="galeri">
+    <div class="wrap">
+      <span class="kicker" data-t="g_kick">Ekran görüntüleri ve video</span>
+      <h2 data-t="g_title">Tanıtım filmi</h2>
+      <video controls preload="metadata" poster="/assets/poster.jpg" playsinline><source src="/assets/tanitim.mp4" type="video/mp4"></video>
+      <div class="gal" style="margin-top:18px">
+        <figure><img loading="lazy" src="/assets/01-sehir.jpg" alt=""><figcaption data-t="g1">Şehir: her bina bir sure</figcaption></figure>
+        <figure><img loading="lazy" src="/assets/03-bina.jpg" alt=""><figcaption data-t="g2">Bina: her kat bir ayet</figcaption></figure>
+        <figure><img loading="lazy" src="/assets/04-kat-istiaze-besmele.jpg" alt=""><figcaption data-t="g3">Kat: İstiâze ve Besmele kuşağı</figcaption></figure>
+        <figure><img loading="lazy" src="/assets/05-oynatici.jpg" alt=""><figcaption data-t="g4">Oynatıcı: tilavetle takip</figcaption></figure>
+        <figure><img loading="lazy" src="/assets/06-oynatma-listesi.jpg" alt=""><figcaption data-t="g5">Oynatma listeleri</figcaption></figure>
+        <figure><img loading="lazy" src="/assets/02-coklu-secim.jpg" alt=""><figcaption data-t="g6">Çoklu seçim ve görevler</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="acik-kaynak">
+    <div class="wrap grid2">
+      <div>
+        <span class="kicker" data-t="o_kick">Açık kaynak · Kâr amacı gütmeyen</span>
+        <h2 data-t="o_title">Herkesin, herkes için</h2>
+        <p data-t="o_p1">Hafız Sarayı ücretsizdir ve öyle kalacak. Reklam yok, satış yok, kişisel veri toplanmaz. Kod MIT lisansıyla GitHub’da; Kur’an metni ve meal verileri kendi lisanslarıyla kullanılır.</p>
+        <p data-t="o_p2">Veritabanı ve uygulamanın gelişmesi için maddi ve manevi desteğinizi bekliyoruz: kod, tasarım, ses, çeviri, test, dua ve yaymak.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn gold" href="https://github.com/izmgamestudios/hafiz-sarayi" target="_blank" rel="noopener" data-t="o_cta">🐙 Koda katkı ver</a><a class="btn" href="mailto:izmgamestudios@gmail.com?subject=Haf%C4%B1z%20Saray%C4%B1%20destek" data-t="o_cta2">💚 Destek ol</a></div>
+      </div>
+      <div class="card" id="kaynakca">
+        <h3 data-t="s_title">Veri kaynakları</h3>
+        <p data-t="s_p" style="margin-bottom:8px">Her kaynağın kendi lisansı geçerlidir.</p>
+        <p>• quran-json (Uthmani metin, TR/EN meal) · CC BY 4.0<br>• Quran.com API · kelime anlamları, tilavet zamanları<br>• QuranEnc · Muhtasar tefsir (TR/EN/AR)<br>• EveryAyah / Quran.com · Mişârî Alafasy tilaveti<br>• Piper TTS · meal için açık kaynak sesler<br>• three.js · 3D motor (MIT)</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="danisman">
+    <div class="wrap grid2">
+      <div>
+        <span class="kicker" data-t="d_kick">Danışman çağrısı</span>
+        <h2 data-t="d_title">İlahiyat mezunlarını saygıyla aramıza bekliyoruz</h2>
+        <p data-t="d_p">Ayetlerdeki sembollerin, tefsir seçimlerinin, uyarıların ve çocuklara yönelik anlatımın doğruluğu için ilahiyat mezunlarından, hafızlardan ve hocalardan danışmanlık istiyoruz. Danışmanlar için ayrı bir panel hazırlıyoruz: düzeltme önerileri, onay ve yorum.</p>
+      </div>
+      <form class="card" data-form="danisman">
+        <div class="row2"><div><label data-t="f_name">Ad Soyad</label><input name="ad" required maxlength="80"></div><div><label data-t="f_mail">E-posta</label><input name="eposta" type="email" required maxlength="120"></div></div>
+        <div><label data-t="f_edu">Eğitim / uzmanlık</label><input name="uzmanlik" maxlength="160" data-ph="ph_edu" placeholder="İlahiyat fakültesi, hafızlık, tefsir…"></div>
+        <div><label data-t="f_msg">Mesajınız</label><textarea name="mesaj" rows="3" maxlength="1500"></textarea></div>
+        <button class="btn gold" type="submit" data-t="d_btn">📚 Danışman olarak başvur</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="kariyer">
+    <div class="wrap">
+      <span class="kicker" data-t="k_kick">Kariyer · Gönüllü</span>
+      <h2 data-t="k_title">Açık gönüllü pozisyonlar</h2>
+      <p class="lead" data-t="k_lead">Tüm pozisyonlar gönüllüdür, uzaktan çalışılır. Haftada birkaç saat bile değerlidir.</p>
+      <div class="grid3 jobs" id="jobs"></div>
+    </div>
+  </section>
+
+  <section id="erken-erisim">
+    <div class="wrap grid2">
+      <div>
+        <span class="kicker" data-t="e_kick">Erken erişim</span>
+        <h2 data-t="e_title">Test ekibine katıl</h2>
+        <p data-t="e_p">Yeni özellikleri herkesten önce dene, çocuklarınla, anne babanla birlikte kullan ve bize ne zorladığını anlat. Başvurun e-posta ile bize ulaşır.</p>
+      </div>
+      <form class="card" data-form="erken-erisim">
+        <div class="row2"><div><label data-t="f_name">Ad Soyad</label><input name="ad" required maxlength="80"></div><div><label data-t="f_mail">E-posta</label><input name="eposta" type="email" required maxlength="120"></div></div>
+        <div class="row2"><div><label data-t="f_who">Kim kullanacak?</label><select name="kullanici"><option data-t="o_who1">Kendim</option><option data-t="o_who2">Çocuğum</option><option data-t="o_who3">Annem / babam</option><option data-t="o_who4">Öğrencilerim</option></select></div>
+        <div><label data-t="f_dev">Cihaz</label><select name="cihaz"><option>Android</option><option>iPhone / iPad</option><option data-t="o_pc">Bilgisayar</option></select></div></div>
+        <div><label data-t="f_note">Not</label><textarea name="not" rows="2" maxlength="1000"></textarea></div>
+        <button class="btn gold" type="submit" data-t="e_btn">🚀 Başvur</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="iletisim">
+    <div class="wrap" style="text-align:center">
+      <h2 data-t="c_title">Hata mı gördün, önerin mi var?</h2>
+      <p class="lead" style="margin:0 auto 18px" data-t="c_p">Düzeltmek bizim için bir borçtur. Bize yaz:</p>
+      <a class="btn gold" href="mailto:izmgamestudios@gmail.com?subject=Haf%C4%B1z%20Saray%C4%B1">✉️ izmgamestudios@gmail.com</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <a class="logo" href="#top"><i>🕌</i><span data-t="brand">Hafız Sarayı</span></a>
+        <p style="color:var(--mut);margin-top:10px" data-t="ft_p">Açık kaynak, kâr amacı gütmeyen Kur’an hafıza sarayı. Bir hocanın yerini tutmaz; ezberinizi bir hocaya dinletin.</p>
+      </div>
+      <div><b data-t="m_project">Proje</b><a href="#hakkinda" data-t="m_about">Hakkında</a><a href="#nasil" data-t="m_how">Nasıl kullanılır</a><a href="#ozellikler" data-t="m_feat">Özellikler</a><a href="/simulasyon/" data-t="cta_open">▶ Simülasyonu aç</a></div>
+      <div><b data-t="m_comm">Topluluk</b><a href="#danisman" data-t="m_adv">Danışman çağrısı</a><a href="#kariyer" data-t="m_jobs">Kariyer (gönüllü)</a><a href="#erken-erisim" data-t="m_early">Erken erişim başvurusu</a><a href="#acik-kaynak" data-t="m_os">Açık kaynak, kâr amacı yok</a></div>
+      <div><b data-t="m_res">Kaynaklar</b><a href="https://github.com/izmgamestudios/hafiz-sarayi" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/izmgamestudios/hafiz-sarayi/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-t="m_log">Değişiklik günlüğü</a><a href="#kaynakca" data-t="m_src">Veri kaynakları</a><a href="mailto:izmgamestudios@gmail.com">izmgamestudios@gmail.com</a></div>
+    </div>
+    <div class="copy"><span>© 2026 IZM Game Studios · Ortak Ofis · <span data-t="ft_lic">MIT lisansı, kâr amacı gütmez</span></span><span id="verFoot"></span></div>
+  </div>
+</footer>
+<div class="lb" id="lb"><img alt=""></div>
+
+<script>
+// İçerik: üç dil. Anahtar yoksa Türkçe metin kalır.
+const T = {
+ en: {brand:'Hafız Sarayı',m_project:'Project ▾',m_about:'About',m_about_d:'Our intention and caution',m_how:'How to use',m_how_d:'Start in four steps',m_feat:'Features',m_feat_d:'Building, floor, word, recitation',m_gal:'Screenshots & video',m_gal_d:'Promo film',
+  m_comm:'Community ▾',m_os:'Open source, non-profit',m_os_d:'MIT licence, open to all',m_adv:'Call for advisors',m_adv_d:'Invitation to theology graduates',m_jobs:'Careers (volunteer)',m_jobs_d:'Open volunteer roles',m_early:'Early access',m_early_d:'Join the test team',
+  m_res:'Resources ▾',m_gh_d:'Source code & contributing',m_log:'Changelog',m_log_d:'What changed in each release',m_src:'Data sources',m_src_d:'Text, translation, recitation licences',m_contact:'Contact',cta_open:'▶ Open the simulation',
+  h_kick:'Open source · Non-profit · Free',h_title:'Memorise the Qur’an in a memory palace',h_lead:'Every surah is a building, every ayah a floor, every word written on that floor’s walls. Follow the recitation word by word and watch buildings turn green as you memorise.',
+  p1:'👧 Children',p2:'📿 Hafiz candidates',p3:'👴 Elderly',p4:'🌐 TR · EN · AR',cta_start:'▶ Start now',cta_video:'🎬 Promo video',
+  a_kick:'About',a_title:'Our intention',a_p1:'Hafız Sarayı is a charitable project that set out to make it easier to explain the Holy Qur’an, Allah and Islam to children, hafiz candidates and the elderly. Like writing a book, this time with new technology: every surah a building, every ayah a floor, every word on that floor’s wall.',
+  a_p2:'We seek refuge in Allah from associating partners with Him and from making mistakes, knowingly or not. This app is a tool for learning and review; it does not replace a teacher or a hafiz. Always recite your memorisation to a teacher.',a_p3:'If you see a mistake, please tell us; correcting it is a duty for us.',
+  a_ver_t:'Version and early access',a_ver_p:'This is an early-access release: there may be gaps and bugs. Your feedback shapes the next version. There is no database; your data stays on your own device and you can back it up inside the app.',a_ver_src:'Source code:',a_contact:'Contact:',
+  n_kick:'How to use',n_title:'Start in four steps',n1_t:'Pick a list',n1_p:'Press ▶ Next: “Prayer surahs”, “Juz 30” or where you left off.',n2_t:'Enter the building, then a floor',n2_p:'Each floor is an ayah. Words are on the walls, Arabic reads right to left.',n3_t:'Listen and follow',n3_p:'🎧 Listen to floor: the recited word lights up; you set speed and repeats.',n4_t:'Mark and test',n4_p:'✅ Learned, 📖 Studying, 🔴 Struggling. Test yourself in test mode.',n_remote:'Like a remote: ◀ ▶ ▲ ▼ and OK work everywhere. On a computer, arrow keys, Enter and Esc do the same.',
+  f_kick:'Features',f_title:'A city that makes memorising easier',f1_t:'114 surahs, 114 buildings',f1_p:'Group by mushaf, revelation, juz, A–Z, Meccan/Medinan and progress.',f2_t:'Word-by-word recitation tracking',f2_p:'Mishary Alafasy’s recitation; the recited word lights up on the wall and in the player.',f3_t:'Turkish, English, Arabic',f3_p:'Translation, tafsir, pronunciation and Latin letters; translation read by a natural male voice.',f4_t:'Playlists',f4_p:'“I’m on juz 3”, “Prayer surahs”… continue where you left off.',f5_t:'Etiquette and reminders',f5_p:'Isti‘adha and Basmala at surah starts, sajda warnings, Sadaqallahu’l-‘azim.',f6_t:'History and goals',f6_p:'Daily time, heat map, daily/weekly/monthly goals.',
+  g_kick:'Screenshots & video',g_title:'Promo film',g1:'City: every building a surah',g2:'Building: every floor an ayah',g3:'Floor: Isti‘adha and Basmala band',g4:'Player: follow the recitation',g5:'Playlists',g6:'Multi-select and goals',
+  o_kick:'Open source · Non-profit',o_title:'By everyone, for everyone',o_p1:'Hafız Sarayı is free and will stay free. No ads, no sales, no personal data collected. The code is MIT-licensed on GitHub; Qur’an text and translation data are used under their own licences.',o_p2:'We welcome material and moral support to build the database and grow the app: code, design, voice, translation, testing, prayers and sharing.',o_cta:'🐙 Contribute code',o_cta2:'💚 Support us',s_title:'Data sources',s_p:'Each source keeps its own licence.',
+  d_kick:'Call for advisors',d_title:'We warmly invite theology graduates to join us',d_p:'We are looking for advice from theology graduates, hafizes and teachers on the accuracy of symbols, tafsir choices, reminders and how things are explained to children. We are preparing a separate advisor panel for corrections, approvals and comments.',f_name:'Full name',f_mail:'Email',f_edu:'Education / expertise',ph_edu:'Theology faculty, hifz, tafsir…',f_msg:'Your message',d_btn:'📚 Apply as an advisor',
+  k_kick:'Careers · Volunteer',k_title:'Open volunteer roles',k_lead:'All roles are volunteer and remote. Even a few hours a week matter.',
+  e_kick:'Early access',e_title:'Join the test team',e_p:'Try new features before anyone else, use them with your children or parents, and tell us what was hard. Your application reaches us by email.',f_who:'Who will use it?',o_who1:'Myself',o_who2:'My child',o_who3:'My mother / father',o_who4:'My students',f_dev:'Device',o_pc:'Computer',f_note:'Note',e_btn:'🚀 Apply',
+  c_title:'Spotted a mistake or have an idea?',c_p:'Correcting it is a duty for us. Write to us:',ft_p:'An open-source, non-profit Qur’an memory palace. It does not replace a teacher; recite your memorisation to one.',ft_lic:'MIT licence, non-profit',apply:'✉️ Apply by email',mailnote:'Your email app opens with the details filled in; just press send.'},
+ ar: {brand:'قصر الحافظ',m_project:'المشروع ▾',m_about:'من نحن',m_about_d:'نيتنا وتنبيهنا',m_how:'طريقة الاستخدام',m_how_d:'ابدأ في أربع خطوات',m_feat:'المزايا',m_feat_d:'مبنى، طابق، كلمة، تلاوة',m_gal:'صور وفيديو',m_gal_d:'فيلم تعريفي',
+  m_comm:'المجتمع ▾',m_os:'مفتوح المصدر وغير ربحي',m_os_d:'رخصة MIT ومتاح للجميع',m_adv:'دعوة للمستشارين',m_adv_d:'دعوة لخريجي الشريعة',m_jobs:'وظائف تطوعية',m_jobs_d:'أدوار تطوعية مفتوحة',m_early:'الوصول المبكر',m_early_d:'انضم إلى فريق الاختبار',
+  m_res:'المصادر ▾',m_gh_d:'الشيفرة المصدرية والمساهمة',m_log:'سجل التغييرات',m_log_d:'ما الجديد في كل إصدار',m_src:'مصادر البيانات',m_src_d:'تراخيص النص والترجمة والتلاوة',m_contact:'تواصل',cta_open:'▶ افتح المحاكاة',
+  h_kick:'مفتوح المصدر · غير ربحي · مجاني',h_title:'احفظ القرآن في قصر للذاكرة',h_lead:'كل سورة مبنى، وكل آية طابق، وكل كلمة مكتوبة على جدار ذلك الطابق. تابع التلاوة كلمة كلمة، وشاهد المباني تخضرّ كلما حفظت.',
+  p1:'👧 الأطفال',p2:'📿 طلاب الحفظ',p3:'👴 كبار السن',p4:'🌐 TR · EN · AR',cta_start:'▶ ابدأ الآن',cta_video:'🎬 الفيديو التعريفي',
+  a_kick:'من نحن',a_title:'نيتنا',a_p1:'قصر الحافظ عمل خيري انطلق لتيسير تعريف الأطفال وطلاب الحفظ وكبار السن بالقرآن الكريم وبالله وبالإسلام. كتأليف كتاب، لكن هذه المرة بأحدث التقنيات: كل سورة مبنى، وكل آية طابق، وكل كلمة على جدار ذلك الطابق.',
+  a_p2:'نعوذ بالله من الشرك ومن الخطأ عن علم أو عن غير علم. هذا التطبيق أداة للتعلم والمراجعة، ولا يغني عن المعلم أو الحافظ. اعرض حفظك دائمًا على معلم.',a_p3:'إن رأيت خطأ فأخبرنا من فضلك؛ فتصحيحه دين علينا.',
+  a_ver_t:'الإصدار والوصول المبكر',a_ver_p:'هذا إصدار للوصول المبكر: قد توجد نواقص وأخطاء. ملاحظاتك تشكّل الإصدار القادم. لا توجد قاعدة بيانات؛ بياناتك محفوظة على جهازك ويمكنك نسخها احتياطيًا من داخل التطبيق.',a_ver_src:'الشيفرة المصدرية:',a_contact:'للتواصل:',
+  n_kick:'طريقة الاستخدام',n_title:'ابدأ في أربع خطوات',n1_t:'اختر قائمة',n1_p:'اضغط ▶ التالي: «سور الصلاة» أو «جزء عمّ» أو حيث توقفت.',n2_t:'ادخل المبنى ثم الطابق',n2_p:'كل طابق آية. الكلمات على الجدران.',n3_t:'استمع وتابع',n3_p:'🎧 استمع إلى الطابق: تضيء الكلمة المتلوّة، وتتحكم بالسرعة والتكرار.',n4_t:'علّم واختبر',n4_p:'✅ حفظت، 📖 أدرس، 🔴 أجد صعوبة. اختبر نفسك.',n_remote:'كجهاز التحكم: ◀ ▶ ▲ ▼ و OK تعمل في كل مكان.',
+  f_kick:'المزايا',f_title:'مدينة تيسّر الحفظ',f1_t:'١١٤ سورة، ١١٤ مبنى',f1_p:'ترتيب حسب المصحف والنزول والأجزاء والحروف والتقدم.',f2_t:'متابعة التلاوة كلمة كلمة',f2_p:'تلاوة مشاري العفاسي؛ تضيء الكلمة على الجدار وفي المشغّل.',f3_t:'التركية والإنجليزية والعربية',f3_p:'المعنى والتفسير والنطق، وقراءة المعنى بصوت رجالي طبيعي.',f4_t:'قوائم التشغيل',f4_p:'«أنا في الجزء ٣»، «سور الصلاة»… تابع من حيث توقفت.',f5_t:'الأدب والتنبيهات',f5_p:'الاستعاذة والبسملة في بدايات السور، تنبيه سجود التلاوة، صدق الله العظيم.',f6_t:'السجل والأهداف',f6_p:'الوقت اليومي وخريطة النشاط وأهداف يومية وأسبوعية وشهرية.',
+  g_kick:'صور وفيديو',g_title:'الفيلم التعريفي',g1:'المدينة: كل مبنى سورة',g2:'المبنى: كل طابق آية',g3:'الطابق: شريط الاستعاذة والبسملة',g4:'المشغّل: متابعة التلاوة',g5:'قوائم التشغيل',g6:'التحديد المتعدد والأهداف',
+  o_kick:'مفتوح المصدر · غير ربحي',o_title:'من الجميع وللجميع',o_p1:'قصر الحافظ مجاني وسيبقى كذلك. لا إعلانات ولا بيع ولا جمع للبيانات الشخصية. الشيفرة برخصة MIT على GitHub، ونص القرآن والترجمات بتراخيصها.',o_p2:'نرحب بدعمكم المادي والمعنوي لبناء قاعدة البيانات وتطوير التطبيق: برمجة، تصميم، صوت، ترجمة، اختبار، دعاء ونشر.',o_cta:'🐙 ساهم في الشيفرة',o_cta2:'💚 ادعمنا',s_title:'مصادر البيانات',s_p:'لكل مصدر ترخيصه الخاص.',
+  d_kick:'دعوة للمستشارين',d_title:'نرحب بخريجي الشريعة بكل احترام',d_p:'نطلب مشورة خريجي كليات الشريعة والحفاظ والمعلمين في صحة الرموز واختيارات التفسير والتنبيهات وطريقة الشرح للأطفال. نُعدّ لوحة خاصة للمستشارين للتصحيح والموافقة والتعليق.',f_name:'الاسم الكامل',f_mail:'البريد الإلكتروني',f_edu:'التعليم / التخصص',ph_edu:'كلية الشريعة، الحفظ، التفسير…',f_msg:'رسالتك',d_btn:'📚 قدّم كمستشار',
+  k_kick:'وظائف · تطوع',k_title:'أدوار تطوعية مفتوحة',k_lead:'جميع الأدوار تطوعية وعن بُعد. حتى ساعات قليلة في الأسبوع لها قيمة.',
+  e_kick:'الوصول المبكر',e_title:'انضم إلى فريق الاختبار',e_p:'جرّب المزايا الجديدة قبل الجميع، واستخدمها مع أطفالك أو والديك، وأخبرنا بما كان صعبًا. يصلنا طلبك بالبريد.',f_who:'من سيستخدمه؟',o_who1:'أنا',o_who2:'طفلي',o_who3:'أمي / أبي',o_who4:'طلابي',f_dev:'الجهاز',o_pc:'حاسوب',f_note:'ملاحظة',e_btn:'🚀 قدّم',
+  c_title:'هل رأيت خطأ أو لديك اقتراح؟',c_p:'تصحيحه دين علينا. راسلنا:',ft_p:'قصر ذاكرة للقرآن مفتوح المصدر وغير ربحي. لا يغني عن المعلم؛ اعرض حفظك على معلم.',ft_lic:'رخصة MIT، غير ربحي',apply:'✉️ قدّم بالبريد',mailnote:'يفتح تطبيق البريد مع ملء التفاصيل؛ اضغط إرسال فقط.'}
+};
+const JOBS = [
+ {ic:'🧑‍💻', tr:['Frontend / three.js geliştirici','3D sahne, performans, mobil uyum.'], en:['Frontend / three.js developer','3D scene, performance, mobile.'], ar:['مطور واجهات / three.js','المشهد ثلاثي الأبعاد والأداء والجوال.'], tags:['JavaScript','three.js']},
+ {ic:'🗄', tr:['Backend geliştirici','Veritabanı, giriş, yönetim ve danışman paneli.'], en:['Backend developer','Database, sign-in, admin and advisor panels.'], ar:['مطور خلفية','قاعدة البيانات وتسجيل الدخول ولوحات الإدارة.'], tags:['PocketBase','Node / Go']},
+ {ic:'🎨', tr:['Low-poly 3D sanatçı','Ayetlerdeki nesneler için sade modeller (canlı tasviri yok).'], en:['Low-poly 3D artist','Simple models for objects in ayahs (no depiction of beings).'], ar:['فنان ثلاثي الأبعاد','نماذج بسيطة لأشياء في الآيات (دون تصوير ذوات الأرواح).'], tags:['Blender']},
+ {ic:'📚', tr:['İlahiyat danışmanı','Sembol, tefsir ve uyarıların doğruluğunu gözden geçirme.'], en:['Theology advisor','Review symbols, tafsir and reminders for accuracy.'], ar:['مستشار شرعي','مراجعة الرموز والتفسير والتنبيهات.'], tags:['İlahiyat','Tefsir']},
+ {ic:'🌐', tr:['Çevirmen / dil editörü','İngilizce ve Arapça arayüz metinleri, Latin harf okunuşları.'], en:['Translator / language editor','English and Arabic UI text, transliteration.'], ar:['مترجم / محرر لغوي','نصوص الواجهة بالإنجليزية والعربية.'], tags:['EN','AR']},
+ {ic:'🎙', tr:['Seslendirme gönüllüsü','Türkçe ve İngilizce meal için doğal erkek sesi.'], en:['Voice volunteer','Natural male voice for Turkish and English translations.'], ar:['متطوع للتعليق الصوتي','صوت رجالي طبيعي لقراءة المعاني.'], tags:['Ses','Audio']},
+ {ic:'🧪', tr:['Test ve erişilebilirlik','Çocuklar ve yaşlılarla deneme, hata raporu.'], en:['Testing & accessibility','Try it with children and the elderly, report bugs.'], ar:['الاختبار وإمكانية الوصول','التجربة مع الأطفال وكبار السن.'], tags:['QA']},
+ {ic:'📣', tr:['Topluluk gönüllüsü','Cami, Kur’an kursu ve okullarda tanıtım.'], en:['Community volunteer','Introduce it at mosques, Qur’an courses and schools.'], ar:['متطوع مجتمعي','التعريف في المساجد ودور التحفيظ والمدارس.'], tags:['Topluluk']},
+ {ic:'🎬', tr:['Video / içerik üreticisi','Kısa tanıtım videoları ve kullanım rehberleri.'], en:['Video / content creator','Short promo videos and how-to guides.'], ar:['صانع محتوى','فيديوهات قصيرة وأدلة استخدام.'], tags:['Video']}
+];
+const TR0 = {};
+document.querySelectorAll('[data-t]').forEach(e => { if (!(e.dataset.t in TR0)) TR0[e.dataset.t] = e.textContent; });
+document.querySelectorAll('[data-ph]').forEach(e => { TR0[e.dataset.ph] = e.placeholder; });
+TR0.apply = '✉️ E-postayla başvur'; TR0.mailnote = 'E-posta uygulamanız bilgilerle dolu açılır; yalnızca gönder’e basın.';
+let lang = 'tr';
+const t = k => (T[lang] && T[lang][k]) || TR0[k] || k;
+function setLang(l){
+  lang = ['tr', 'en', 'ar'].includes(l) ? l : 'tr';
+  try { localStorage.setItem('hafiz:site-lang', lang); } catch {}
+  document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
+  document.querySelectorAll('[data-ph]').forEach(e => { e.placeholder = t(e.dataset.ph); });
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
+  renderJobs();
+}
+function renderJobs(){
+  const box = document.getElementById('jobs'); box.innerHTML = '';
+  JOBS.forEach(j => {
+    const [title, desc] = j[lang] || j.tr, c = document.createElement('div'); c.className = 'card';
+    const h = document.createElement('h3'); h.textContent = `${j.ic} ${title}`;
+    const p = document.createElement('p'); p.textContent = desc;
+    const tg = document.createElement('div'); j.tags.forEach(x => { const s = document.createElement('span'); s.className = 'tag'; s.textContent = x; tg.appendChild(s); });
+    const a = document.createElement('a'); a.className = 'btn'; a.textContent = t('apply');
+    a.href = `mailto:izmgamestudios@gmail.com?subject=${encodeURIComponent('Hafız Sarayı gönüllü başvurusu: ' + j.tr[0])}&body=${encodeURIComponent('Ad Soyad:\nDeneyim:\nHaftalık ayırabileceğim süre:\nPortföy / GitHub:\n')}`;
+    c.append(h, p, tg, a); box.appendChild(c);
+  });
+}
+// Başvuru formları: e-posta uygulamasını doldurulmuş açar (veritabanı yok)
+document.querySelectorAll('form[data-form]').forEach(f => f.addEventListener('submit', e => {
+  e.preventDefault();
+  const kind = f.dataset.form, fd = new FormData(f), lines = [];
+  for (const [k, v] of fd.entries()) lines.push(`${k}: ${String(v).slice(0, 1500)}`);
+  const subj = kind === 'danisman' ? 'Hafız Sarayı danışman başvurusu' : 'Hafız Sarayı erken erişim başvurusu';
+  location.href = `mailto:izmgamestudios@gmail.com?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(lines.join('\n'))}`;
+  alertNote(f);
+}));
+function alertNote(f){ let n = f.querySelector('.mailnote'); if (!n){ n = document.createElement('p'); n.className = 'mailnote'; n.style.color = 'var(--gold2)'; f.appendChild(n); } n.textContent = t('mailnote'); }
+// menü
+document.querySelectorAll('.mi>button').forEach(b => b.addEventListener('click', e => { const mi = b.parentElement, o = mi.classList.contains('open'); document.querySelectorAll('.mi').forEach(x => x.classList.remove('open')); if (!o) mi.classList.add('open'); e.stopPropagation(); }));
+document.addEventListener('click', () => document.querySelectorAll('.mi').forEach(x => x.classList.remove('open')));
+document.querySelectorAll('.mega a,.menu>a').forEach(a => a.addEventListener('click', () => { document.getElementById('menu').classList.remove('show'); }));
+document.getElementById('burger').onclick = () => document.getElementById('menu').classList.toggle('show');
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.l));
+// galeri büyütme
+const lb = document.getElementById('lb');
+document.querySelectorAll('.gal img').forEach(i => i.parentElement.addEventListener('click', () => { lb.querySelector('img').src = i.src; lb.classList.add('show'); }));
+lb.onclick = () => lb.classList.remove('show');
+// sürüm (GitHub güncellemesiyle otomatik)
+fetch('/data/version.json', { cache: 'no-store' }).then(r => r.json()).then(j => {
+  const v = String(j.version || '').replace(/[^\d.]/g, ''), c = String(j.commit || '').replace(/[^0-9a-f]/gi, '').slice(0, 7), d = String(j.date || '').slice(0, 10);
+  document.getElementById('ver').textContent = `β v${v}`;
+  document.getElementById('verLine').textContent = `v${v}${c ? ` (${c} · ${d})` : ''} · Beta`;
+  document.getElementById('verFoot').textContent = `β v${v}`;
+}).catch(() => {});
+let saved = 'tr'; try { saved = localStorage.getItem('hafiz:site-lang') || (navigator.language || 'tr').slice(0, 2); } catch {}
+setLang(saved);
+</script>
+</body>
+</html>

@@ -144,6 +144,11 @@
   .sheet header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
   .sheet header h2{margin:0;font-size:1.15em;flex:1}
   .sheet header .x{min-width:52px;font-size:1.2em}
+  @media (min-width:760px) and (pointer:fine){
+    .sheet header,#lp .lpHead{cursor:move;user-select:none}
+    .sheet header::before,#lp .lpHead::before{content:'⠿';color:var(--mut);font-size:1.1em;margin-inline-end:2px}
+    .sheet.dragged,#lp.dragged{bottom:auto!important;right:auto!important}
+  }
   .sheet .body{overflow:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:4px;-webkit-user-select:text;user-select:text}
   .scroll{display:flex;flex-wrap:wrap;gap:6px;flex:none}
   .scroll button{min-height:40px;padding:.35em .7em;font-size:.92em}
@@ -669,7 +674,7 @@ const D = {
   'Okuma hızı': ['Reading speed', 'سرعة القراءة'], 'Duvar altyazıları (bir veya birkaç dil)': ['Wall captions (one or more languages)', 'ترجمات الجدران (لغة أو أكثر)'],
   '🗣 Türkçe okunuş': ['🗣 Turkish pronunciation', '🗣 النطق بالتركية'], '🔤 Latin harfleri': ['🔤 Latin letters', '🔤 الحروف اللاتينية'], '🇹🇷 Türkçe anlam': ['🇹🇷 Turkish meaning', '🇹🇷 المعنى بالتركية'], '🇬🇧 English meaning': ['🇬🇧 English meaning', '🇬🇧 المعنى بالإنجليزية'],
   'Dinlerken': ['While listening', 'أثناء الاستماع'], '📖 Ayetten sonra meali oku': ['📖 Read the meaning after each ayah', '📖 اقرأ المعنى بعد كل آية'], '📚 Ayetten sonra tefsiri oku': ['📚 Read the tafsir after each ayah', '📚 اقرأ التفسير بعد كل آية'],
-  'Tefsir': ['Tafsir', 'التفسير'], '🎵 Oynatma listem': ['🎵 My playlists', '🎵 قوائم التشغيل'], '▶ Nereden devam edelim?': ['▶ Where shall we continue?', '▶ من أين نتابع؟'], '▶ Nereden devam?': ['▶ Continue from…', '▶ تابع من…'],
+  'Tefsir': ['Tafsir', 'التفسير'], 'Oynatma listem': ['My playlist', 'قائمتي'], 'Kat {a}': ['Floor {a}', 'الطابق {a}'], '🎵 Oynatma listem': ['🎵 My playlists', '🎵 قوائم التشغيل'], '▶ Nereden devam edelim?': ['▶ Where shall we continue?', '▶ من أين نتابع؟'], '▶ Nereden devam?': ['▶ Continue from…', '▶ تابع من…'],
   'Hatime başla': ['Start a full reading (khatm)', 'ابدأ الختمة'], 'Namaz sureleri': ['Prayer surahs', 'سور الصلاة'], '30. cüz (Amme)': ['Juz 30 (Amma)', 'جزء عمّ'], 'Cuma: Kehf': ['Friday: al-Kahf', 'الجمعة: الكهف'], 'Yâsîn, Mülk, Rahmân': ['Yasin, al-Mulk, ar-Rahman', 'يس، الملك، الرحمن'],
   '📍 Kaldığım yer': ['📍 Where I left off', '📍 حيث توقفت'], '🚶 Git': ['🚶 Go', '🚶 اذهب'], '🎧 Dinle': ['🎧 Listen', '🎧 استمع'], '🗺 Sure seç': ['🗺 Pick a surah', '🗺 اختر سورة'], 'Haritadan istediğin binayı seç': ['Pick any building on the map', 'اختر أي مبنى من الخريطة'], 'Aç': ['Open', 'افتح'],
   'Henüz oynatma listen yok. Birini seç, hemen başla:': ['No playlists yet. Pick one and start:', 'لا توجد قوائم بعد. اختر واحدة وابدأ:'], 'Öneri · dokununca listene eklenir': ['Suggestion · tap to add to your lists', 'اقتراح · اضغط لإضافته'], '➕ Başla': ['➕ Start', '➕ ابدأ'],
@@ -1558,7 +1563,7 @@ async function plGo(id, listen){
   const p = plOf(id); if (!p || !p.items.length) return;
   if (p.pos.i >= p.items.length) p.pos = { i: 0, a: p.items[0][1] };
   const it = p.items[p.pos.i]; p.pos.a = Math.min(Math.max(p.pos.a || it[1], it[1]), it[2]);
-  LP.pl = id; p.t = Date.now(); savePL(); closeSheets();
+  LP.pl = id; LP.auto = p.auto ? id : null; p.t = Date.now(); savePL(); closeSheets();
   if (!await enterBuilding(it[0], p.pos.a)) return;
   showRoom(); toast(`${p.icon} ${p.name}`);
   if (listen) playHall('building');
@@ -1580,6 +1585,23 @@ async function plAdvance(tok){
   if (a1 === 1 && hasBesmele(sid)) await sayFormula('besmele', tok);
   return tok === playTok;
 }
+/* Serbest gezinti de bir listeye dönüşür: "Oynatma listem N". Kaldığım yer / Sure seç ile yeni oturum başlar. */
+function queueAdd(sid, a){
+  let p = LP.auto && LP.pl === LP.auto ? plOf(LP.auto) : null;
+  if (!p){
+    const n = playlists.filter(x => x.auto).length + 1;
+    p = plNew(`${L('Oynatma listem')} ${n}`, '🎶', []); p.auto = 1; LP.auto = p.id;
+  }
+  const m = META[sid - 1], last = p.items[p.items.length - 1];
+  if (!last || last[0] !== sid) p.items.push([sid, 1, m.total_verses]);
+  p.pos = { i: p.items.length - 1, a: a || 1 }; p.t = Date.now(); LP.pl = p.id; savePL();
+}
+async function goSurah(id, a){
+  closeSheets(); if (state.playing) stopPlay();
+  const ay = a || resumeAyah(id);
+  queueAdd(id, ay);
+  if (await enterBuilding(id, ay)) toast(`🎶 ${plOf(LP.pl)?.name || ''}`);
+}
 /* İleri'ye basınca: hangi listeden devam? */
 function openPlayChooser(){
   const body = $('pcBody'); body.innerHTML = '';
@@ -1591,7 +1613,7 @@ function openPlayChooser(){
     body.appendChild(c);
   };
   const l = store.get('last');
-  if (l && META[l.s - 1]) row(L('📍 Kaldığım yer'), L('{s} {a}. ayet', { s: sName(META[l.s - 1]), a: l.a }), [[L('🚶 Git'), async () => { closeSheets(); LP.pl = null; if (await enterBuilding(l.s, l.a) && l.v === 'room') showRoom(); }, 'on']]);
+  if (l && META[l.s - 1]) row(L('📍 Kaldığım yer'), L('{s} {a}. ayet', { s: sName(META[l.s - 1]), a: l.a }), [[L('🚶 Git'), async () => { LP.auto = null; LP.pl = null; await goSurah(l.s, l.a); if (l.v === 'room' && state.view === 'building') showRoom(); }, 'on']]);
   [...playlists].sort((a, b) => (b.t || 0) - (a.t || 0)).forEach(p => {
     const tot = plTotal(p), d = plDone(p);
     row(`${p.icon} ${p.name}`, `${plWhere(p)} · %${tot ? Math.round(d / tot * 100) : 0}`, [[L('🚶 Git'), () => plGo(p.id, false), 'on'], [L('🎧 Dinle'), () => plGo(p.id, true)]], '#12c6e6');
@@ -1600,7 +1622,7 @@ function openPlayChooser(){
     body.appendChild(el('div', 'color:#9aa7b0;font-size:13px', L('Henüz oynatma listen yok. Birini seç, hemen başla:')));
     PL_PRESETS.forEach(pr => row(`${pr.icon} ${L(pr.name)}`, L('Öneri · dokununca listene eklenir'), [[L('➕ Başla'), () => { const p = plNew(L(pr.name), pr.icon, pr.items()); plGo(p.id, false); }, 'on']], '#b24dff'));
   }
-  row(L('🗺 Sure seç'), L('Haritadan istediğin binayı seç'), [[L('Aç'), () => { closeSheets(); openSurahs(); }]], '#5b6b78');
+  row(L('🗺 Sure seç'), L('Haritadan istediğin binayı seç'), [[L('Aç'), () => { closeSheets(); LP.auto = null; LP.pl = null; openSurahs(); }]], '#5b6b78');
   openSheet('shPlay');
 }
 /* Listem → 🎵 Oynatma listem */
@@ -1608,7 +1630,11 @@ function renderPlaylists(body){
   const el = (tag, css, txt) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (txt !== undefined) e.textContent = txt; return e; };
   const top = el('div', 'display:flex;gap:6px;flex-wrap:wrap');
   const nb = el('button', '', L('➕ Yeni liste')); nb.className = 'on';
-  nb.onclick = () => { plNew(L('Yeni liste'), '🎵', state.surah ? whole([state.surah.id]) : []); renderLists(); };
+  nb.onclick = () => {
+    const sv = state.surah && state.view !== 'city' ? state.surah : null;
+    const p = sv ? plNew(`${sName(sv)} · ${L('Kat {a}', { a: state.ayah })}`, '🎵', [[sv.id, state.ayah, sv.total_verses]]) : plNew(L('Yeni liste'), '🎵', []);
+    if (sv) p.pos = { i: 0, a: state.ayah }; savePL(); renderLists(); toast(L('🎵 Liste eklendi: adını değiştirebilirsin'));
+  };
   top.appendChild(nb); body.appendChild(top);
   if (!playlists.length){
     body.appendChild(el('div', 'color:#9aa7b0;font-size:13px', L('Liste boş. Önerilerden biriyle başla:')));
@@ -1989,7 +2015,7 @@ function doImport(){
     playlists.length = 0;
     j.playlists.slice(0, 100).forEach(p => {
       const items = (p.items || []).map(x => (x || []).map(Number)).filter(([sid, a1, a2]) => sid >= 1 && sid <= 114 && a1 >= 1 && a2 >= a1 && a2 <= META[sid - 1].total_verses).slice(0, 500);
-      playlists.push({ id: +p.id || Date.now() + playlists.length, name: String(p.name || 'Liste').slice(0, 60), icon: String(p.icon || '🎵').slice(0, 2), items, pos: { i: Math.max(0, +p.pos?.i || 0), a: Math.max(1, +p.pos?.a || 1) }, t: +p.t || Date.now() });
+      playlists.push({ id: +p.id || Date.now() + playlists.length, name: String(p.name || 'Liste').slice(0, 60), icon: String(p.icon || '🎵').slice(0, 2), items, pos: { i: Math.max(0, +p.pos?.i || 0), a: Math.max(1, +p.pos?.a || 1) }, t: +p.t || Date.now(), auto: p.auto ? 1 : 0 });
     });
     savePL();
   }
@@ -2167,7 +2193,7 @@ function reveal(i){ const p = plaques[i]; if (!p) return; p.revealed = !p.reveal
 function next(){
   if (state.playing){ stopPlay(true); return; }
   if (state.sheet) closeSheets();
-  if (state.view === 'city'){ if (!state.sel){ openPlayChooser(); } else enterBuilding(state.sel, resumeAyah(state.sel)); return; }
+  if (state.view === 'city'){ if (!state.sel){ openPlayChooser(); } else goSurah(state.sel); return; }
   if (state.view === 'building'){ showRoom(); return; }
   const n = plaques.length;
   if (state.mode === 'test'){
@@ -2502,7 +2528,7 @@ function renderDetail(){
 
 /* ================= sureler penceresi ================= */
 function openSurahs(){
-  LP.pl = null; renderSurahs(); openSheet('shSurahs'); }
+  renderSurahs(); openSheet('shSurahs'); }
 function renderSurahs(){
   renderLayoutChips();
   const q = $('search').value.trim().toLocaleLowerCase('tr'), box = $('surahList'); box.innerHTML = '';
@@ -2523,7 +2549,7 @@ function renderSurahs(){
       const ar = document.createElement('span'); ar.className = 'ar'; ar.textContent = m.name;
       b.append(num, t, ar);
       if (state.multi && selSet.has(m.id)) b.style.outline = '2px solid #39ff7a';
-      b.onclick = () => { if (state.multi){ if (state.view !== 'city') showCity(); selectSurah(m.id, true); renderSurahs(); return; } closeSheets(); if (state.view !== 'city') showCity(); selectSurah(m.id); };
+      b.onclick = () => { if (state.multi){ if (state.view !== 'city') showCity(); selectSurah(m.id, true); renderSurahs(); return; } goSurah(m.id); };
       box.appendChild(b);
     });
   });
@@ -2712,6 +2738,29 @@ $('lpRep').onclick = () => { const R = [1, 3, 5, 10], i = R.indexOf(S.repeat || 
 $('lpHold').onclick = () => { const H = [0, 3, 5, 10], i = H.indexOf(S.hold || 0); S.hold = H[(i + 1) % H.length]; saveS(); renderLP(); };
 $('lpMin').onclick = () => { $('lp').classList.toggle('min'); $('lpMin').textContent = $('lp').classList.contains('min') ? '▴' : '▾'; };
 document.querySelectorAll('#lpStyle button').forEach(b => b.onclick = () => lpSetStyle(b.dataset.s));
+/* Pencereler bilgisayarda başlığından sürüklenir, yeri hatırlanır; telefonda sabit kalır */
+function makeDraggable(win, handle, key){
+  const can = () => innerWidth >= 760 && matchMedia('(pointer:fine)').matches;
+  const pos = store.get('win:' + key, null);
+  const place = (x, y) => {
+    const r = win.getBoundingClientRect(), mx = innerWidth - Math.min(r.width, innerWidth) , my = innerHeight - 60;
+    win.style.left = Math.max(0, Math.min(mx, x)) + 'px'; win.style.top = Math.max(0, Math.min(my, y)) + 'px'; win.classList.add('dragged');
+  };
+  const apply = () => { if (can() && pos) place(pos.x, pos.y); else if (!can()){ win.classList.remove('dragged'); win.style.left = win.style.top = ''; } };
+  apply(); addEventListener('resize', apply);
+  handle.addEventListener('pointerdown', e => {
+    if (!can() || e.button !== 0 || e.target.closest('button,input,select,a')) return;
+    const r = win.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+    handle.setPointerCapture(e.pointerId); e.preventDefault();
+    const mv = ev => place(ev.clientX - dx, ev.clientY - dy);
+    const up = () => { handle.removeEventListener('pointermove', mv); handle.removeEventListener('pointerup', up);
+      const q = win.getBoundingClientRect(); store.set('win:' + key, { x: Math.round(q.left), y: Math.round(q.top) }); };
+    handle.addEventListener('pointermove', mv); handle.addEventListener('pointerup', up);
+  });
+  handle.addEventListener('dblclick', () => { store.set('win:' + key, null); win.classList.remove('dragged'); win.style.left = win.style.top = ''; });   // çift tık: varsayılan yere dön
+}
+document.querySelectorAll('.sheet').forEach(sh => { const h = sh.querySelector('header'); if (h) makeDraggable(sh, h, sh.id); });
+makeDraggable($('lp'), $('lp').querySelector('.lpHead'), 'lp');
 $('copyData').onclick = copyBackup; $('mailData').onclick = mailBackup;
 // Üst not: kapatılınca 7 gün sonra tekrar gösterilir
 (() => { const t = store.get('noteHid', 0); if (Date.now() - t > 7 * 864e5) $('note').classList.remove('hidden'); })();

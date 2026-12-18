@@ -12,7 +12,10 @@ RUN npm pack quran-json@3.1.2 --silent >/dev/null \
 # 2) nginx ile yayınla
 FROM nginx:1.27-alpine
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
-COPY index.html /usr/share/nginx/html/index.html
+# / = tanıtım sayfası, /simulasyon/ = uygulama
+COPY site/index.html /usr/share/nginx/html/index.html
+COPY site/assets/ /usr/share/nginx/html/assets/
+COPY index.html /usr/share/nginx/html/simulasyon/index.html
 COPY data/starter.json data/version.json /usr/share/nginx/html/data/
 COPY --from=data /w/out/ /usr/share/nginx/html/data/
 EXPOSE 80
