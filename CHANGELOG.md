@@ -4,6 +4,11 @@
 
 İlk herkese açık sürüm.
 
+- Tam ayet penceresinde kelime kelime dinleme: takip "bu pencerede" (okunan kelime turuncu, okunanlar yeşil) veya "binada, kat kat"; ayet ayet sure sonuna kadar devam eder.
+- Tam ayet penceresinde her kelimede hızlı ✅ 📖 🔴 📌 🔊 düğmeleri; durum renkleri hat altında ve kartta görünür.
+- Sürüm rozeti otomatik: her GitHub güncellemesinde GitHub Actions `data/version.json` yazar (VERSION + commit sayısı); rozet ve Hakkında buradan okur.
+- Üstte kapatılabilir erken erişim notu: veriler cihazda tutulur, "Verilerimi yedekle" bağlantısı, destek çağrısı ve iletişim e-postası.
+- Yedek: 📧 E-postayla gönder (telefonda paylaş menüsü ile dosya eki).
 - Sure başlarında (1. kat) duvarlarda sabit İstiâze + Besmele kuşağı; Tevbe'de besmele yok notu, Fâtiha'da besmele 1. ayet.
 - Dinle: sure başından başlarken İstiâze + Besmele (Besmele gerçek kari sesiyle), ortadan başlarken İstiâze; durdurunca ve bitince "Sadakallâhü'l-azîm".
 - Tilavet secdesi ayetleri (14 + Şâfiî'ye göre 22:77): salonda pembe-sarı uyarı kuşağı, rehber kartında uyarı, binada parlayan kat, dinlerken secde duraklaması.

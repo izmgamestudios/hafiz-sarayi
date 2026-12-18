@@ -13,7 +13,7 @@ RUN npm pack quran-json@3.1.2 --silent >/dev/null \
 FROM nginx:1.27-alpine
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY index.html /usr/share/nginx/html/index.html
-COPY data/starter.json /usr/share/nginx/html/data/starter.json
+COPY data/starter.json data/version.json /usr/share/nginx/html/data/
 COPY --from=data /w/out/ /usr/share/nginx/html/data/
 EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://127.0.0.1/ >/dev/null || exit 1

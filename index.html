@@ -57,7 +57,11 @@
   #toast.show{opacity:1}
 </style>
 <div id="top">
-  <div class="bar"><div class="panel" id="crumb"></div><button class="chip" id="langChip" aria-label="Dil" style="min-height:0">🌐 TR</button><span class="chip ver" id="verChip" title="Beta · Erken erişim">β v0.1.0</span><span class="grow"></span><span class="chip" id="xpChip">⭐ 0</span><span class="chip" id="streakChip">🔥 0</span></div>
+  <div id="note" class="hidden" role="note" style="pointer-events:auto;display:flex;gap:8px;align-items:flex-start;background:#2a2410;border:1px solid #e2b857;border-radius:12px;padding:6px 10px;font-size:13px;line-height:1.45;color:#f6e7b8;margin-bottom:6px">
+    <span class="grow" id="noteText">ℹ️ <b>Erken erişim:</b> veritabanı yoktur, verileriniz bu cihazda (telefon/bilgisayar) tutulur. <a href="#" id="noteBackup" style="color:#ffd36a;font-weight:700">Verilerimi yedekle</a>: listelerinizi yedekleyip dışarı aktarabilir, e-postayla gönderebilirsiniz. Veritabanı ve uygulamanın gelişmesi için maddi ve manevi desteğinizi bekliyoruz. İletişim: <a href="mailto:izmgamestudios@gmail.com?subject=Haf%C4%B1z%20Saray%C4%B1" style="color:#ffd36a;font-weight:700">izmgamestudios@gmail.com</a></span>
+    <button id="noteX" aria-label="Notu kapat" style="min-height:28px;padding:0 .5em">✕</button>
+  </div>
+  <div class="bar"><div class="panel" id="crumb"></div><button class="chip" id="langChip" aria-label="Dil" style="min-height:0">🌐 TR</button><span class="chip ver" id="verChip" title="Beta · Erken erişim">β v0.2.0</span><span class="grow"></span><span class="chip" id="xpChip">⭐ 0</span><span class="chip" id="streakChip">🔥 0</span></div>
   <div class="panel" id="guide">
     <div id="gHead"><div class="grow"><div id="gTitle"></div><div id="gText"></div></div><button id="gFold" aria-label="Rehberi daralt" style="min-height:38px;padding:.2em .6em">▴</button></div>
     <div id="gBody">
@@ -134,7 +138,8 @@
   .tabbody{white-space:pre-wrap;line-height:1.6}
   .tabbody.ar{font-size:1.35em;direction:rtl}
   .wlist{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  .wlist button{display:flex;flex-direction:column;align-items:stretch;gap:2px;text-align:right}
+  .wlist button,.wlist .wcard{display:flex;flex-direction:column;align-items:stretch;gap:2px;text-align:right}
+  .wlist .wcard{background:#1e2a33;border:1px solid var(--line);border-radius:12px;padding:.5em .6em;cursor:pointer}
   .wlist .ar{font-size:1.5em}.wlist small{direction:ltr;text-align:left;color:var(--mut)}
   .info h3{margin:8px 0 0;font-size:1.05em}.info p{margin:0;line-height:1.6}
   .call{background:#1f2a22;border:1px solid #3d5a45;border-radius:12px;padding:10px 12px}
@@ -144,6 +149,12 @@
   .ayah-ar{font-size:2em;line-height:2;text-align:center}
   .ayah-ar span{cursor:pointer;border-radius:8px;padding:0 3px}
   .ayah-ar span.on{background:var(--gold);color:#1a1405}
+  .ayah-ar span.cur{background:#ff9f1a;color:#1a1405;box-shadow:0 0 0 3px #ffd36a}
+  .ayah-ar span.done{color:#39ff7a}
+  .wlist .wcard.cur{outline:3px solid #ff9f1a}
+  .wq{display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap}
+  .wq button{min-height:34px;min-width:38px;padding:0 .4em;font-size:15px;display:inline-flex;align-items:center;justify-content:center}
+  .wq button.on{background:var(--gold);color:#1a1405}
   .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 10px}.kv>span:nth-child(odd){color:var(--mut);font-size:.85em}
   .intro{position:fixed;inset:0;z-index:40;background:rgba(8,12,16,.92);display:flex;align-items:center;justify-content:center;padding:20px}
   .intro .card{max-width:440px;width:100%;padding:22px;text-align:center}
@@ -199,6 +210,8 @@
   <header><h2 id="ayTitle"></h2><button class="x" data-close>✕</button></header>
   <div class="body">
     <div class="ar ayah-ar" id="ayAr"></div>
+    <div class="row" style="align-items:center"><span class="mut">Takip:</span><div class="seg grow" id="ayFollow"><button class="grow" data-f="sheet">📜 Bu pencerede</button><button class="grow" data-f="hall">🏢 Binada, kat kat</button></div></div>
+    <div class="row"><button id="ayFollowPlay" class="grow on">▶ Kelime kelime dinle</button><button id="ayRate">⏩ 1×</button></div>
     <div class="row"><button id="ayRecite" class="grow">🔊 Tilavet</button><button id="ayArTr" class="grow">▶ Arapça + meal</button><button id="ayMeal" class="grow">🔊 Meali oku</button></div>
     <div class="kv">
       <span>Okunuş</span><b id="ayOk"></b>
@@ -207,7 +220,7 @@
       <span>Meal EN</span><span id="ayEn"></span>
       <span>Tefsir</span><span id="ayTaf" class="tabbody"></span>
     </div>
-    <div class="row"><button id="ayTafBtn" class="grow">🔊 Tefsiri oku</button><button id="ayPlay" class="grow on">🎧 Salonu dinle</button></div>
+    <div class="row"><button id="ayTafBtn" class="grow">🔊 Tefsiri oku</button><button id="ayPlay" class="grow">🎧 Salonu dinle</button></div>
     <div class="mut">Okunuş, Latin harf çevirisinden otomatik üretilir ve yaklaşıktır; doğru telaffuz için tilaveti dinleyin.</div>
     <b>Kelimeler</b>
     <div class="wlist" id="ayWords"></div>
@@ -272,7 +285,7 @@
     <div class="mut">İlerleme, renkler, pinler, salon nesneleri ve ayarlar tek dosyada: .hfztdz (Hafız Sarayı · Teknodoz). Başka cihaza taşımak ya da yedeklemek için.</div>
     <b>Dışa aktar</b>
     <textarea id="dataOut" readonly rows="4" aria-label="Yedek metni"></textarea>
-    <div class="row"><button id="copyData" class="grow">📋 Kopyala</button><button id="dlData" class="grow">⬇ İndir (.hfztdz)</button></div>
+    <div class="row"><button id="copyData" class="grow">📋 Kopyala</button><button id="dlData" class="grow">⬇ İndir (.hfztdz)</button><button id="mailData" class="grow">📧 E-postayla gönder</button></div>
     <b>İçe aktar</b>
     <label class="row"><span class="grow" style="display:flex"><input type="file" id="dataFile" accept=".hfztdz,.json,application/json" style="display:none"><span id="pickFile" role="button" style="flex:1;padding:.6em .8em;border-radius:12px;background:#26323b;border:1px solid var(--line);text-align:center;cursor:pointer">📂 Dosya seç (.hfztdz)</span></span></label>
     <textarea id="dataIn" rows="4" placeholder="veya yedek metnini buraya yapıştır" aria-label="Yedek metni yapıştır"></textarea>
@@ -286,7 +299,17 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 /* ================= config ================= */
-const APP_VERSION = '0.1.0', APP_STAGE = 'beta';
+let APP_VERSION = '0.2.0', APP_COMMIT = '', APP_DATE = ''; const APP_STAGE = 'beta';
+// Her GitHub güncellemesinde GitHub Actions data/version.json dosyasını yeniler; rozet ve Hakkında buradan okur
+async function loadVersion(){
+  try {
+    const r = await fetch('data/version.json', { cache: 'no-store' }); if (!r.ok) return;
+    const j = await r.json(); if (typeof j.version === 'string' && /^[\d.]+$/.test(j.version)) APP_VERSION = j.version;
+    if (typeof j.commit === 'string') APP_COMMIT = j.commit.replace(/[^0-9a-f]/gi, '').slice(0, 7);
+    if (typeof j.date === 'string') APP_DATE = j.date.slice(0, 10);
+  } catch {}
+  const c = document.getElementById('verChip'); if (c){ c.textContent = `β v${APP_VERSION}`; c.title = `Beta · ${APP_COMMIT ? 'commit ' + APP_COMMIT : ''} ${APP_DATE}`.trim(); }
+}
 const CDN = 'https://cdn.jsdelivr.net/npm/';
 const STARTER = 'data/starter.json';                                    // Fatiha + 105–114 gömülü
 const QJSON = CDN + 'quran-json@3.1.2/dist/chapters/';                  // diğer sureler
@@ -494,7 +517,7 @@ const cityG = new THREE.Group(), plateG = new THREE.Group(), bldG = new THREE.Gr
 cityG.add(plateG); scene.add(cityG, bldG, roomG);
 
 /* ================= ayarlar + durum ================= */
-const S = Object.assign({ free: false, big: false, autoAudio: true, pad: true, labels: true, signs: true, flags: true, rate: 1, subs: ['ok', 'tr'], playMeal: true, playTafsir: false, voice: 'piper', mealLang: 'both', goals: undefined, lang: ({ tr: 'tr', en: 'en', ar: 'ar' })[(navigator.language || 'tr').slice(0, 2)] || 'tr' }, store.get('settings', {}));
+const S = Object.assign({ free: false, big: false, autoAudio: true, pad: true, labels: true, signs: true, flags: true, rate: 1, follow: 'sheet', subs: ['ok', 'tr'], playMeal: true, playTafsir: false, voice: 'piper', mealLang: 'both', goals: undefined, lang: ({ tr: 'tr', en: 'en', ar: 'ar' })[(navigator.language || 'tr').slice(0, 2)] || 'tr' }, store.get('settings', {}));
 const saveS = () => store.set('settings', S);
 const state = { playing: null, playIdx: -1, cut: store.get('cut', true), view: 'city', layout: store.get('layout', 'mushaf'), sel: null, surah: null, ayah: 1, mode: 'study', focus: 0, tour: 0, test: null, multi: false, tab: ({ tr: 'mtr', en: 'men', ar: 'tar' })[S.lang] || 'mtr', list: 'z', info: 'about', sheet: null, fold: false };
 
@@ -606,7 +629,9 @@ const D = {
   'Okuma hızı': ['Reading speed', 'سرعة القراءة'], 'Duvar altyazıları (bir veya birkaç dil)': ['Wall captions (one or more languages)', 'ترجمات الجدران (لغة أو أكثر)'],
   '🗣 Türkçe okunuş': ['🗣 Turkish pronunciation', '🗣 النطق بالتركية'], '🔤 Latin harfleri': ['🔤 Latin letters', '🔤 الحروف اللاتينية'], '🇹🇷 Türkçe anlam': ['🇹🇷 Turkish meaning', '🇹🇷 المعنى بالتركية'], '🇬🇧 English meaning': ['🇬🇧 English meaning', '🇬🇧 المعنى بالإنجليزية'],
   'Dinlerken': ['While listening', 'أثناء الاستماع'], '📖 Ayetten sonra meali oku': ['📖 Read the meaning after each ayah', '📖 اقرأ المعنى بعد كل آية'], '📚 Ayetten sonra tefsiri oku': ['📚 Read the tafsir after each ayah', '📚 اقرأ التفسير بعد كل آية'],
-  'Tefsir': ['Tafsir', 'التفسير'], 'Meal dili': ['Meaning language', 'لغة المعنى'], 'Meal / tefsir sesi': ['Meaning / tafsir voice', 'صوت المعنى / التفسير'],
+  'Tefsir': ['Tafsir', 'التفسير'], 'Hafız Sarayı yedeğim': ['My Hafız Sarayı backup', 'نسختي الاحتياطية من قصر الحافظ'],
+  'Yedek indirildi; e-postaya ek olarak ekle': ['Backup downloaded; attach it to the email', 'تم تنزيل النسخة؛ أرفقها بالبريد'], 'Yedek dosyası ekte (.hfztdz).': ['The backup file is attached (.hfztdz).', 'ملف النسخة الاحتياطية مرفق (.hfztdz).'], 'Takip:': ['Follow:', 'المتابعة:'], '📜 Bu pencerede': ['📜 In this window', '📜 في هذه النافذة'], '🏢 Binada, kat kat': ['🏢 In the building, floor by floor', '🏢 في المبنى طابقًا طابقًا'],
+  '▶ Kelime kelime dinle': ['▶ Listen word by word', '▶ استمع كلمة كلمة'], 'Pinle': ['Pin', 'تثبيت'], 'Dinle': ['Listen', 'استمع'], 'Meal dili': ['Meaning language', 'لغة المعنى'], 'Meal / tefsir sesi': ['Meaning / tafsir voice', 'صوت المعنى / التفسير'],
   '🎙 Doğal erkek sesi (açık kaynak)': ['🎙 Natural male voice (open source)', '🎙 صوت رجالي طبيعي (مفتوح المصدر)'], '🤖 Cihaz sesi': ['🤖 Device voice', '🤖 صوت الجهاز'],
   '🎙 Doğal ses hazırlanıyor (ilk seferde ~60 MB indirilir, sonra cihazda saklanır)…': ['🎙 Preparing natural voice (~60 MB the first time, then stored on your device)…', '🎙 تجهيز الصوت الطبيعي (حوالي 60 ميغابايت أول مرة ثم يُحفظ على جهازك)…'],
   'Doğal ses yüklenemedi; cihaz sesi kullanılıyor': ['Natural voice could not load; using device voice', 'تعذر تحميل الصوت الطبيعي؛ يُستخدم صوت الجهاز'],
@@ -650,7 +675,7 @@ function applyLang(){
   document.querySelectorAll('[placeholder]').forEach(e => { e.dataset.ph ??= e.placeholder; e.placeholder = L(e.dataset.ph); });
 }
 function setLang(l){
-  S.lang = l; const lc = document.getElementById('langChip'); if (lc) lc.textContent = '🌐 ' + l.toUpperCase(); saveS(); state.tab = { tr: 'mtr', en: 'men', ar: 'tar' }[l];
+  S.lang = l; setTimeout(() => { try { renderNote(); } catch {} }, 0); const lc = document.getElementById('langChip'); if (lc) lc.textContent = '🌐 ' + l.toUpperCase(); saveS(); state.tab = { tr: 'mtr', en: 'men', ar: 'tar' }[l];
   applyLang(); layoutCity(true); crumb(); renderGuide(); renderChips();
   if (state.view === 'room') buildRoom();
   else if (state.view === 'building'){ for (const [, h] of detail){ disposeGroup(h.group); detailG.remove(h.group); } detail.clear(); updateDetail(); }
@@ -1288,14 +1313,14 @@ function togglePin(){ const s = state.surah.id, a = state.ayah; setMark(s, a, { 
 function setWordSt(i, st){
   const s = state.surah.id, a = state.ayah, ws = { ...(mk(s, a).ws || {}) };
   ws[i] === st ? delete ws[i] : ws[i] = st; setMark(s, a, { ws });
-  drawPlaque(plaques[i]); renderWordSt(i);
+  if (plaques[i]) drawPlaque(plaques[i]); renderWordSt(i);
 }
 function renderWordSt(i){ const st = mk(state.surah.id, state.ayah).ws?.[i]; document.querySelectorAll('#wcSt button').forEach(b => b.classList.toggle('on', b.dataset.s === st)); }
 function renderSurahSt(){ renderMarks(); }
 function toggleWordPin(i){
   const s = state.surah.id, a = state.ayah, wp = new Set(mk(s, a).wp || []);
   wp.has(i) ? wp.delete(i) : wp.add(i); setMark(s, a, { wp: [...wp].sort((x, y) => x - y) });
-  drawPlaque(plaques[i]); paintTower(); renderWordCardPin(i);
+  if (plaques[i]) drawPlaque(plaques[i]); paintTower(); renderWordCardPin(i);
 }
 
 /* ---------- kelime kartı ---------- */
@@ -1606,7 +1631,7 @@ const INFO = {
     ['p', 'Şirk koşmaktan, bilerek ya da bilmeyerek hata yapmaktan Allah’a sığınırız. Bu uygulama bir öğrenme ve tekrar aracıdır; bir hocanın, bir hafızın yerini tutmaz. Ezberinizi mutlaka bir hocaya dinletin.'],
     ['p', 'Bir hata görürseniz lütfen bize bildirin; düzeltmek bizim için bir borçtur.'],
     ['p', 'İletişim: izmgamestudios@gmail.com · IZM Game Studios / Ortak Ofis'],
-    ['h', 'Sürüm: v0.1.0 · Beta (erken erişim)'],
+    ['h', 'Sürüm: v{VER} · Beta (erken erişim)'],
     ['p', 'Bu, erken erişim sürümüdür: eksikler ve hatalar olabilir. Geri bildiriminiz bir sonraki sürümü şekillendirir. Kaynak kodu: github.com/izmgamestudios/hafiz-sarayi']
   ],
   use: [
@@ -1644,7 +1669,7 @@ const INFO = {
 function renderInfo(){
   document.querySelectorAll('#infoSeg button').forEach(b => b.classList.toggle('on', b.dataset.i === state.info));
   const body = $('infoBody'); body.innerHTML = '';
-  ({ tr: INFO, en: INFO_EN, ar: INFO_AR }[S.lang] || INFO)[state.info].forEach(([k, t]) => { const el = document.createElement(k === 'h' ? 'h3' : 'p'); if (k === 'c') el.className = 'call'; el.textContent = t; body.appendChild(el); });
+  ({ tr: INFO, en: INFO_EN, ar: INFO_AR }[S.lang] || INFO)[state.info].forEach(([k, t]) => { const el = document.createElement(k === 'h' ? 'h3' : 'p'); if (k === 'c') el.className = 'call'; el.textContent = t.replace('{VER}', APP_VERSION + (APP_COMMIT ? ` (${APP_COMMIT}${APP_DATE ? ' · ' + APP_DATE : ''})` : '')); body.appendChild(el); });
   if (state.info === 'about' || state.info === 'call'){
     const a = document.createElement('a'); a.href = 'mailto:izmgamestudios@gmail.com?subject=Haf%C4%B1z%20Saray%C4%B1'; a.textContent = L('✉️ E-posta gönder'); a.style.color = 'var(--acc)'; body.appendChild(a);
   }
@@ -1745,6 +1770,16 @@ async function copyBackup(){
   try { await navigator.clipboard.writeText($('dataOut').value); toast(L('Kopyalandı')); }
   catch { $('dataOut').select(); toast(L('Kopyalanamadı; metni elle seç')); }
 }
+async function mailBackup(){
+  const filename = `hafiz-sarayi-${todayStr(new Date())}.hfztdz`, data = $('dataOut').value;
+  try {                                                              // telefonda: paylaş menüsü (Gmail, Outlook…) dosyayı ek olarak alır
+    const f = new File([data], filename, { type: 'application/json' });
+    if (navigator.canShare?.({ files: [f] })){ await navigator.share({ files: [f], title: 'Hafız Sarayı yedeği', text: L('Hafız Sarayı yedeğim') }); return; }
+  } catch (e) { if (e?.name === 'AbortError') return; }
+  const subj = encodeURIComponent(`Hafız Sarayı yedeği ${todayStr(new Date())}`);
+  if (data.length < 1800) location.href = `mailto:?subject=${subj}&body=${encodeURIComponent(data)}`;
+  else { await downloadBackup(); toast(L('Yedek indirildi; e-postaya ek olarak ekle')); location.href = `mailto:?subject=${subj}&body=${encodeURIComponent(L('Yedek dosyası ekte (.hfztdz).'))}`; }
+}
 async function downloadBackup(){
   const filename = `hafiz-sarayi-${todayStr(new Date())}.hfztdz`, data = $('dataOut').value;
   try {
@@ -1811,7 +1846,7 @@ const INFO_EN = {
     ['p', 'We seek refuge in Allah from associating partners with Him and from any mistake, knowingly or unknowingly. This app is a tool for learning and review; it does not replace a teacher or a hafiz. Always recite your memorization to a teacher.'],
     ['p', 'If you notice a mistake, please tell us; correcting it is a duty for us.'],
     ['p', 'Contact: izmgamestudios@gmail.com · IZM Game Studios / Ortak Ofis'],
-    ['h', 'Version: v0.1.0 · Beta (early access)'], ['p', 'This is an early-access release: there may be gaps and bugs. Your feedback shapes the next version. Source code: github.com/izmgamestudios/hafiz-sarayi']],
+    ['h', 'Version: v{VER} · Beta (early access)'], ['p', 'This is an early-access release: there may be gaps and bugs. Your feedback shapes the next version. Source code: github.com/izmgamestudios/hafiz-sarayi']],
   use: [['h', 'The easiest way: always ▶ Next'],
     ['p', 'The big ▶ Next button takes you step by step: choose a surah → enter the building → enter the hall → read the words one by one → test yourself → go up a floor.'],
     ['h', 'Remote'], ['p', '◀ ▶ ▲ ▼ and OK work everywhere. In the city ◀▶ picks a building, ▲▼ a district. In a building ▲▼ changes floor, ◀▶ turns around it. In a hall ◀ is the next word (Arabic reads right to left), ▲▼ the floor. ⬅ Back returns one step. On a computer the arrow keys, Enter and Esc do the same.'],
@@ -1834,7 +1869,7 @@ const INFO_AR = {
     ['p', 'نعوذ بالله من الشرك ومن الخطأ عن علم أو عن غير علم. هذا التطبيق أداة للتعلم والمراجعة، ولا يغني عن المعلّم أو الحافظ. اعرض حفظك دائماً على معلّم.'],
     ['p', 'إن وجدت خطأً فأخبرنا به، فتصحيحه دَين علينا.'],
     ['p', 'للتواصل: izmgamestudios@gmail.com · IZM Game Studios / Ortak Ofis'],
-    ['h', 'الإصدار: v0.1.0 · تجريبي (وصول مبكر)'], ['p', 'هذا إصدار للوصول المبكر: قد توجد فيه نواقص وأخطاء. ملاحظاتك تشكّل الإصدار القادم. الشيفرة المصدرية: github.com/izmgamestudios/hafiz-sarayi']],
+    ['h', 'الإصدار: v{VER} · تجريبي (وصول مبكر)'], ['p', 'هذا إصدار للوصول المبكر: قد توجد فيه نواقص وأخطاء. ملاحظاتك تشكّل الإصدار القادم. الشيفرة المصدرية: github.com/izmgamestudios/hafiz-sarayi']],
   use: [['h', 'أسهل طريقة: اضغط دائماً ▶ التالي'],
     ['p', 'زر ▶ التالي الكبير يأخذك خطوة بخطوة: اختر سورة ← ادخل المبنى ← ادخل القاعة ← اقرأ الكلمات واحدة واحدة ← اختبر نفسك ← اصعد طابقاً.'],
     ['h', 'جهاز التحكم'], ['p', 'أزرار ◀ ▶ ▲ ▼ و OK تعمل في كل مكان. في المدينة ◀▶ لاختيار مبنى و▲▼ لاختيار حيّ. في المبنى ▲▼ لتغيير الطابق و◀▶ للدوران حوله. في القاعة ◀ للكلمة التالية (فالعربية تُقرأ من اليمين إلى اليسار) و▲▼ للطابق. ⬅ رجوع يعيدك خطوة. وعلى الحاسوب تؤدي مفاتيح الأسهم وEnter وEsc العمل نفسه.'],
@@ -1872,6 +1907,7 @@ function openSheet(id){
   $(id).classList.remove('hidden'); $('backdrop').classList.remove('hidden'); state.sheet = id;
 }
 function closeSheets(){
+  if (state.playing === 'sheet') stopPlay(true);
   document.querySelectorAll('.sheet').forEach(s => s.classList.add('hidden'));
   $('backdrop').classList.add('hidden'); if (state.sheet === 'shWord') wcIndex = -1; state.sheet = null;
 }
@@ -2053,7 +2089,7 @@ async function playHall(scope){
   if (tok === playTok){ state.playing = null; state.playIdx = -1; redrawAll(); renderGuide(); toast(L('🎧 Okuma bitti')); saySadak(); }
 }
 function stopPlay(say){
-  playTok++; hideFormula();
+  playTok++; hideFormula(); if (state.playing === 'sheet') setTimeout(resetSheetPlay, 0);
   if (state.playing){ state.playing = null; state.playIdx = -1; stopAudio(); redrawAll(); renderGuide(); if (say) saySadak(); }
 }
 function setRate(r){ S.rate = r; saveS(); try { player.playbackRate = r; } catch {} toast(`⏩ ${r}×`); renderGuide(); if (state.sheet === 'shSettings') renderSettings(); }
@@ -2067,16 +2103,73 @@ async function openAyah(){
   words(v.text).forEach((w, i) => { const sp = document.createElement('span'); sp.textContent = w; sp.onclick = () => { box.querySelectorAll('span').forEach(x => x.classList.remove('on')); sp.classList.add('on'); playWordAt(a, i).catch(audioFail); }; box.append(sp, ' '); });
   $('ayLat').textContent = v.transliteration || ''; $('ayOk').textContent = okunus(v.transliteration || '', true);
   $('ayTr').textContent = v.translation || ''; $('ayEn').textContent = v.en || '…';
-  openSheet('shAyah');
+  openSheet('shAyah'); renderAyFollow(); if (state.playing !== 'sheet') resetSheetPlay();
   $('ayTaf').textContent = '…'; tafsirText(s, a).then(([t]) => { if (state.sheet === 'shAyah') $('ayTaf').textContent = t; }).catch(() => { $('ayTaf').textContent = L(SELF ? 'Yüklenemedi, bağlantını kontrol et.' : 'Bu içerik çevrimiçi kaynaktan gelir. Claude önizlemesi dış bağlantıları engelliyor; kendi sunucunda (hafiz.ortakofis.org) tam çalışır.'); });
   ensureEN(s).then(() => { if (state.sheet === 'shAyah') $('ayEn').textContent = v.en || ''; }).catch(() => { $('ayEn').textContent = '—'; });
   const wl = $('ayWords'); wl.innerHTML = '';
   try {
     const wm = await wordMeanings(s.id, a);
-    wm.forEach((w, i) => { const b = document.createElement('button'); const ar = document.createElement('span'); ar.className = 'ar'; ar.textContent = w.ar;
-      const sm = document.createElement('small'); sm.textContent = `${i + 1}. ${okunus(w.lat)} · ${w.tr} · ${w.en}`; b.append(ar, sm);
-      b.onclick = () => playWordAt(a, i).catch(audioFail); wl.appendChild(b); });
+    wm.forEach((w, i) => { const b = document.createElement('div'); b.className = 'wcard'; b.tabIndex = 0; b.setAttribute('role', 'button'); const ar = document.createElement('span'); ar.className = 'ar'; ar.textContent = w.ar;
+      const sm = document.createElement('small'); sm.textContent = `${i + 1}. ${okunus(w.lat)} · ${w.tr} · ${w.en}`;
+      const q = document.createElement('div'); q.className = 'wq';
+      [['e', '✅'], ['c', '📖'], ['z', '🔴'], ['pin', '📌'], ['play', '🔊']].forEach(([k, ic]) => {
+        const x = document.createElement('button'); x.textContent = ic; x.dataset.k = k;
+        x.setAttribute('aria-label', L({ e: 'Öğrendim', c: 'Çalışıyorum', z: 'Zorlanıyorum', pin: 'Pinle', play: 'Dinle' }[k]));
+        x.onclick = ev => { ev.stopPropagation();
+          if (k === 'play') return playWordAt(a, i).catch(audioFail);
+          if (k === 'pin') toggleWordPin(i); else { setWordSt(i, k); addXP(1); }
+          paintAyahWords(); };
+        q.appendChild(x);
+      });
+      b.append(ar, sm, q); b.onclick = () => playWordAt(a, i).catch(audioFail); wl.appendChild(b); });
+    paintAyahWords();
   } catch { const d = document.createElement('div'); d.className = 'mut'; d.textContent = L(SELF ? 'Kelime anlamı yüklenemedi' : 'Kelime anlamları kendi sunucunda çalışır (önizleme dış bağlantıları engelliyor)'); wl.appendChild(d); }
+}
+function paintAyahWords(){
+  if (state.sheet !== 'shAyah' || !state.surah) return;
+  const m = mk(state.surah.id, state.ayah), wp = new Set(m.wp || []);
+  document.querySelectorAll('#ayWords > .wcard').forEach((b, i) => {
+    const st = m.ws?.[i]; b.style.borderInlineStart = st ? `5px solid ${ST[st].css}` : wp.has(i) ? '5px solid #b24dff' : '';
+    b.querySelectorAll('.wq button').forEach(x => x.classList.toggle('on', x.dataset.k === 'pin' ? wp.has(i) : x.dataset.k === st));
+  });
+  document.querySelectorAll('#ayAr span').forEach((sp, i) => { const st = m.ws?.[i]; sp.style.borderBottom = st ? `4px solid ${ST[st].css}` : wp.has(i) ? '4px solid #b24dff' : ''; });
+}
+function markSheetWord(i){
+  document.querySelectorAll('#ayAr span').forEach((sp, k) => { sp.classList.toggle('cur', k === i); sp.classList.toggle('done', i >= 0 && k < i); });
+  document.querySelectorAll('#ayWords > .wcard').forEach((b, k) => b.classList.toggle('cur', k === i));
+  const c = document.querySelectorAll('#ayWords > .wcard')[i]; c?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+/* Tam ayet penceresinden kelime kelime dinleme; takip penceredeyse renkli hat, binadaysa kat kat salonda */
+async function playSheet(){
+  if (S.follow === 'hall'){ closeSheets(); return playHall('building'); }
+  stopPlay(); const tok = ++playTok; state.playing = 'sheet'; renderGuide();
+  $('ayFollowPlay').textContent = L('⏹ Durdur'); $('ayFollowPlay').onclick = () => stopPlay(true);
+  await sayOpening(tok);
+  while (tok === playTok && state.sheet === 'shAyah'){
+    const s = state.surah, a = state.ayah, n = words(s.verses[a - 1].text).length;
+    for (let i = 0; i < n && tok === playTok; i++){
+      state.playIdx = i; markSheetWord(i); if (plaques[i] && state.view === 'room'){ setFocus(i); }
+      try { await Promise.all([playUrl(WORD_AUDIO(s.id, a, i + 1)), sleep(650 / (S.rate || 1))]); }
+      catch { if (tok !== playTok) return; audioFail(); await sleep(900 / (S.rate || 1)); }
+    }
+    if (tok !== playTok) return;
+    markSheetWord(n);
+    if (sajdaOf(s.id, a)){ showFormula(null, true); await sleep(3500); hideFormula(); if (tok !== playTok) return; }
+    if (S.playMeal) for (const m of await mealList(s, a).catch(() => [])){ if (tok !== playTok) break; await sayQuiet(Promise.resolve(m), tok); }
+    if (tok !== playTok || a >= s.total_verses) break;
+    gotoFloor(a + 1); await openAyah(); $('ayFollowPlay').textContent = L('⏹ Durdur'); $('ayFollowPlay').onclick = () => stopPlay(true); await sleep(400);
+  }
+  if (tok === playTok){ state.playing = null; state.playIdx = -1; resetSheetPlay(); renderGuide(); saySadak(); }
+}
+function resetSheetPlay(){
+  const b = document.getElementById('ayFollowPlay'); if (!b) return;
+  b.textContent = L('▶ Kelime kelime dinle'); b.onclick = playSheet;
+  document.querySelectorAll('#ayAr span').forEach(sp => sp.classList.remove('cur', 'done'));
+  document.querySelectorAll('#ayWords > .wcard').forEach(x => x.classList.remove('cur'));
+}
+function renderAyFollow(){
+  document.querySelectorAll('#ayFollow button').forEach(b => b.classList.toggle('on', b.dataset.f === (S.follow || 'sheet')));
+  $('ayRate').textContent = `⏩ ${S.rate}×`;
 }
 function playWordAt(a, i){ stopAudio(); return playUrl(WORD_AUDIO(state.surah.id, a, i + 1)); }
 async function speakMeal(){
@@ -2312,11 +2405,27 @@ $('pinOnly').onchange = () => state.mode === 'test' && startTest();
 $('inNext').onclick = () => { if (introI < curIntro().length - 1){ introI++; renderIntro(); } else endIntro(); };
 $('inSkip').onclick = endIntro;
 $('ayTafBtn').onclick = () => { stopAudio(); sayQuiet(tafsirText(state.surah, state.ayah), playTok); }; $('ayPlay').onclick = () => playHall('hall');
+document.querySelectorAll('#ayFollow button').forEach(b => b.onclick = () => { S.follow = b.dataset.f; saveS(); renderAyFollow(); });
+$('ayFollowPlay').onclick = playSheet; $('ayRate').onclick = () => { cycleRate(); renderAyFollow(); };
 $('ayRecite').onclick = recite; $('ayArTr').onclick = arThenTr; $('ayMeal').onclick = speakMeal;
 $('verChip').onclick = () => openInfo('about');
 $('langChip').onclick = () => { const k = Object.keys(LANGS); setLang(k[(k.indexOf(S.lang) + 1) % k.length]); };
 $('mTime').onclick = openTimeline; $('mData').onclick = openData;
-$('copyData').onclick = copyBackup; $('dlData').onclick = downloadBackup; $('doImport').onclick = doImport;
+$('copyData').onclick = copyBackup; $('mailData').onclick = mailBackup;
+// Üst not: kapatılınca 7 gün sonra tekrar gösterilir
+(() => { const t = store.get('noteHid', 0); if (Date.now() - t > 7 * 864e5) $('note').classList.remove('hidden'); })();
+$('noteX').onclick = () => { $('note').classList.add('hidden'); store.set('noteHid', Date.now()); resize(); };
+function renderNote(){
+  const mail = '<a href="mailto:izmgamestudios@gmail.com?subject=Haf%C4%B1z%20Saray%C4%B1" style="color:#ffd36a;font-weight:700">izmgamestudios@gmail.com</a>';
+  const bk = t => `<a href="#" id="noteBackup" style="color:#ffd36a;font-weight:700">${t}</a>`;
+  $('noteText').innerHTML = ({
+    tr: `ℹ️ <b>Erken erişim:</b> veritabanı yoktur, verileriniz bu cihazda (telefon/bilgisayar) tutulur. ${bk('Verilerimi yedekle')}: listelerinizi yedekleyip dışarı aktarabilir, e-postayla gönderebilirsiniz. Veritabanı ve uygulamanın gelişmesi için maddi ve manevi desteğinizi bekliyoruz. İletişim: ${mail}`,
+    en: `ℹ️ <b>Early access:</b> there is no database yet; your data is kept on this device (phone/computer). ${bk('Back up my data')}: export your lists or send them by email. We welcome material and moral support to build the database and grow the app. Contact: ${mail}`,
+    ar: `ℹ️ <b>وصول مبكر:</b> لا توجد قاعدة بيانات بعد، وبياناتك محفوظة على هذا الجهاز (هاتف/حاسوب). ${bk('انسخ بياناتي احتياطيًا')}: يمكنك تصدير قوائمك أو إرسالها بالبريد. نرحب بدعمكم المادي والمعنوي لبناء قاعدة البيانات وتطوير التطبيق. للتواصل: ${mail}`
+  })[S.lang] || '';
+  $('noteBackup').onclick = e => { e.preventDefault(); openData(); };
+}
+renderNote(); $('dlData').onclick = downloadBackup; $('doImport').onclick = doImport;
 $('pickFile').onclick = () => $('dataFile').click();
 $('dObj').onchange = e => setObj(e.target.value);
 
@@ -2404,7 +2513,7 @@ function tick(){
     LOCAL = st.surahs;
   } catch { $('loadMsg').textContent = L('Veri yüklenemedi. Sayfayı yenile.'); return; }
   saveMarks(); renderChips(); $('langChip').textContent = '🌐 ' + S.lang.toUpperCase();
-  buildCity(); applySettings(); showCity();
+  loadVersion(); buildCity(); applySettings(); showCity();
   $('loading').classList.add('hidden');
   if (!store.get('intro')) showIntro(); else showResume();
   tick();
