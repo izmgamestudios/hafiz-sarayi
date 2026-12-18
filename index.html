@@ -112,7 +112,9 @@
   .sheet header h2{margin:0;font-size:1.15em;flex:1}
   .sheet header .x{min-width:52px;font-size:1.2em}
   .sheet .body{overflow:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:4px;-webkit-user-select:text;user-select:text}
-  .scroll{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:none}
+  .scroll{display:flex;flex-wrap:wrap;gap:6px;flex:none}
+  .scroll button{min-height:40px;padding:.35em .7em;font-size:.92em}
+  #groupChips{max-height:24vh;overflow-y:auto}
   .sheet .body>*{flex:none}
   .scroll::-webkit-scrollbar{display:none}
   .scroll button{flex:none}
@@ -416,7 +418,7 @@ cityG.add(plateG); scene.add(cityG, bldG, roomG);
 /* ================= ayarlar + durum ================= */
 const S = Object.assign({ free: false, big: false, autoAudio: true, pad: true, labels: true, signs: true, flags: true, lang: ({ tr: 'tr', en: 'en', ar: 'ar' })[(navigator.language || 'tr').slice(0, 2)] || 'tr' }, store.get('settings', {}));
 const saveS = () => store.set('settings', S);
-const state = { cut: store.get('cut', true), view: 'city', layout: store.get('layout', 'mushaf'), sel: null, surah: null, ayah: 1, mode: 'study', focus: 0, tour: 0, test: null, tab: ({ tr: 'mtr', en: 'men', ar: 'tar' })[S.lang] || 'mtr', list: 'z', info: 'about', sheet: null, fold: false };
+const state = { cut: store.get('cut', true), view: 'city', layout: store.get('layout', 'mushaf'), sel: null, surah: null, ayah: 1, mode: 'study', focus: 0, tour: 0, test: null, multi: false, tab: ({ tr: 'mtr', en: 'men', ar: 'tar' })[S.lang] || 'mtr', list: 'z', info: 'about', sheet: null, fold: false };
 
 function resize(){
   const w = innerWidth, h = innerHeight;
@@ -521,7 +523,9 @@ const D = {
   'Geçersiz yedek dosyası': ['Invalid backup file', 'ملف نسخ احتياطي غير صالح'], 'İçe aktarıldı: {n} kayıt': ['Imported: {n} records', 'تم الاستيراد: {n} سجلاً'],
   'Bu cihazdaki ilerleme dosyadakiyle değiştirilecek. Emin misin? Tekrar bas.': ['Progress on this device will be replaced by the file. Sure? Press again.', 'سيُستبدل التقدم على هذا الجهاز بما في الملف. هل أنت متأكد؟ اضغط مرة أخرى.'],
   'İlerleme, renkler, pinler, salon nesneleri ve ayarlar tek dosyada: .hfztdz (Hafız Sarayı · Teknodoz). Başka cihaza taşımak ya da yedeklemek için.': ['Progress, colors, pins, hall objects and settings in one file: .hfztdz (Hafiz Palace · Teknodoz). To back up or move to another device.', 'التقدم والألوان والمثبّتات ومجسّمات القاعات والإعدادات في ملف واحد: ‎.hfztdz (قصر الحافظ · تكنودوز). للنسخ الاحتياطي أو النقل إلى جهاز آخر.'],
-  'Zaman çizelgesi': ['Timeline', 'الخط الزمني'], '📜 Tam ayet': ['📜 Full ayah', '📜 الآية كاملة'], 'Okunuş': ['Pronunciation', 'النطق'], 'Latin': ['Latin', 'لاتيني'],
+  'Zaman çizelgesi': ['Timeline', 'الخط الزمني'], '☑ Çoklu seçim': ['☑ Multi-select', '☑ تحديد متعدد'], '✖ Temizle': ['✖ Clear', '✖ مسح'],
+  '☑ {n} sure seçili': ['☑ {n} surahs selected', '☑ {n} سور محددة'], 'Binalara dokunarak seç. ▶ İleri: son seçtiğin binaya gir.': ['Tap buildings to select. ▶ Next: enter the last one you picked.', 'المس المباني لتحديدها. ▶ التالي: ادخل آخر مبنى اخترته.'],
+  '☑ Çoklu seçim: binalara dokunarak ekle / çıkar': ['☑ Multi-select: tap buildings to add / remove', '☑ تحديد متعدد: المس المباني للإضافة أو الإزالة'], 'Çoklu seçim kapandı': ['Multi-select off', 'أُوقف التحديد المتعدد'], '📜 Tam ayet': ['📜 Full ayah', '📜 الآية كاملة'], 'Okunuş': ['Pronunciation', 'النطق'], 'Latin': ['Latin', 'لاتيني'],
   '🔊 Meali oku': ['🔊 Read meaning', '🔊 اقرأ المعنى'], 'Kelimeler': ['Words', 'الكلمات'],
   'Okunuş, Latin harf çevirisinden otomatik üretilir ve yaklaşıktır; doğru telaffuz için tilaveti dinleyin.': ['Pronunciation is generated from the Latin transliteration and is approximate; listen to the recitation for correct pronunciation.', 'النطق مولَّد آلياً من الحروف اللاتينية وهو تقريبي؛ استمع إلى التلاوة للنطق الصحيح.'], 'Yedekle / Aktar': ['Backup / Transfer', 'نسخ احتياطي / نقل'],
   '✉️ E-posta gönder': ['✉️ Send an e-mail', '✉️ أرسل بريداً'], '🕹 Serbest gezinme': ['🕹 Free roam', '🕹 التجوال الحر']
@@ -588,8 +592,8 @@ function buildCity(){
     const geo = new THREE.BoxGeometry(2.6, h, 2.6); geo.translate(0, h / 2, 0);
     const map = winTex.clone(); map.needsUpdate = true; map.repeat.set(2, Math.max(1, Math.round(h / 1.1)));
     const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map }));
-    const dome = new THREE.Mesh(domeGeo, domeMat); dome.position.y = h; mesh.add(dome);
-    mesh.userData = { id: m.id, h, tx: 0, tz: 0 };
+    const dome = new THREE.Mesh(domeGeo, domeMat.clone()); dome.position.y = h; mesh.add(dome); mesh.userData.dome = dome;
+    mesh.userData = { id: m.id, h, tx: 0, tz: 0, dome };
     const lbl = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTexture((g, w, hh) => {
       g.fillStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.arc(w / 2, hh / 2, hh / 2 - 4, 0, 7); g.fill();
       g.fillStyle = '#fff'; g.font = 'bold 60px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(m.id, w / 2, hh / 2 + 3);
@@ -645,17 +649,32 @@ function frameCity(){
   const R = state.cityR || 60, k = innerWidth < innerHeight ? 1.7 : 1;
   flyTo(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, R * 1.15 * k, R * 1.25 * k));
 }
+const selSet = new Set();
+const selected = () => state.multi ? selSet : new Set(state.sel ? [state.sel] : []);
+const EDGE_M = new THREE.LineBasicMaterial({ color: 0x39ff7a, transparent: true });
+function edgesFor(mesh){
+  if (mesh.userData.edges) return mesh.userData.edges;
+  const g = new THREE.Group(), eg = new THREE.EdgesGeometry(mesh.geometry);
+  for (const k of [1, 1.025, 1.05]){ const l = new THREE.LineSegments(eg, EDGE_M); l.scale.set(k, 1 + (k - 1) * .3, k); g.add(l); }   // kalın görünsün diye üç kat çizgi
+  mesh.add(g); mesh.userData.edges = g; return g;
+}
 function paintCity(){
+  const sel = selected(), any = sel.size > 0;
   cityMeshes.forEach(mesh => {
     const m = META[mesh.userData.id - 1];
-    const own = mk(m.id, 0).st, n = m.total_verses;
+    const own = mk(m.id, 0).st, n = m.total_verses, on = sel.has(m.id);
     const base = m.type === 'meccan' ? new THREE.Color(0xffc94d) : new THREE.Color(0x4fa8ff);
     if (own) mesh.material.color.setHex(ST[own].hex);
     else {
       const e = surahDone(m.id, n) / n, c = surahCount(m.id, n, x => x.st === 'c') / n, z = surahCount(m.id, n, x => x.st === 'z') / n;
       mesh.material.color.copy(base).lerp(new THREE.Color(ST.e.hex), e).lerp(new THREE.Color(ST.c.hex), Math.min(.6, c * 2)).lerp(new THREE.Color(ST.z.hex), Math.min(.7, z * 3));
     }
-    mesh.material.emissive = new THREE.Color(state.sel === m.id ? 0x5a4410 : 0x000000);
+    const faded = any && !on, op = faded ? .22 : 1;
+    mesh.material.transparent = true; mesh.material.opacity = op; mesh.material.depthWrite = !faded;
+    mesh.material.emissive = new THREE.Color(on ? 0x1f7a3a : 0x000000); mesh.material.emissiveIntensity = on ? .9 : 0;
+    const d = mesh.userData.dome; d.material.transparent = true; d.material.opacity = op; d.material.depthWrite = !faded;
+    if (mesh.userData.lbl) mesh.userData.lbl.material.opacity = faded ? .3 : 1;
+    if (on) edgesFor(mesh).visible = true; else if (mesh.userData.edges) mesh.userData.edges.visible = false;
     mesh.userData.flag.visible = S.flags && surahCount(m.id, m.total_verses, x => x.pin || x.wp) > 0;
   });
 }
@@ -674,12 +693,20 @@ function showCity(){
   else { controls.target.set(0, 0, 0); camera.position.set(0, R0 * 1.15 * k, R0 * 1.25 * k); }
   fly = null; if (S.free) aimFree();
 }
-function selectSurah(id){
-  state.sel = id; paintCity(); renderGuide();
-  const mesh = cityMeshes[id - 1], k = innerWidth < innerHeight ? 1.6 : 1;
+function selectSurah(id, noFly){
+  if (state.multi){ selSet.has(id) ? selSet.delete(id) : selSet.add(id); state.sel = selSet.has(id) ? id : [...selSet].pop() || null; }
+  else state.sel = id;
+  paintCity(); renderGuide();
+  if (noFly || !state.sel) return;
+  const mesh = cityMeshes[state.sel - 1], k = innerWidth < innerHeight ? 1.6 : 1;
   const t = new THREE.Vector3(mesh.userData.tx, mesh.userData.h / 2, mesh.userData.tz);
   flyTo(t, t.clone().add(new THREE.Vector3(0, 17 * k, 25 * k)));
 }
+function toggleMulti(){
+  state.multi = !state.multi; selSet.clear(); if (state.multi && state.sel) selSet.add(state.sel);
+  paintCity(); renderGuide(); toast(L(state.multi ? '☑ Çoklu seçim: binalara dokunarak ekle / çıkar' : 'Çoklu seçim kapandı'));
+}
+function clearSel(){ selSet.clear(); state.sel = null; paintCity(); frameCity(); renderGuide(); }
 /* ================= BUILDING: gerçek bina, cam cephe, içi görünen salonlar ================= */
 const FH = 6.2, SLAB = .8, LOBBY = 6, BW = 12.6, DETAIL = 2;          // kat yüksekliği, giriş katı, bina genişliği, odak ±kat
 const floorY = a => LOBBY + (a - 1) * FH;                  // ayet katının taban kotu
@@ -1563,10 +1590,15 @@ function renderGuide(){
   const v = state.view;
   $('gTest').classList.toggle('hidden', !(v === 'room' && state.mode === 'test'));
   if (v === 'city'){
-    if (!state.sel) setGuide(L('Hoş geldin 👋'), L('Her bina bir sure. ▶ İleri’ye bas, seni ilk binaya götüreyim. İstersen 🗺 Sureler’den seç.'), [[L('🗺 Sureler'), openSurahs], [L('🕰 Zaman çizelgesi'), openTimeline]]);
+    if (state.multi){
+      const ids = [...selSet];
+      setGuide(L('☑ {n} sure seçili', { n: ids.length }), ids.length ? ids.map(i => `${i}. ${sName(META[i - 1])}`).join(' · ') : L('Binalara dokunarak seç. ▶ İleri: son seçtiğin binaya gir.'),
+        [[L('☑ Çoklu seçim'), toggleMulti, 'on'], [L('✖ Temizle'), clearSel], [L('🗺 Sureler'), openSurahs]]);
+    }
+    else if (!state.sel) setGuide(L('Hoş geldin 👋'), L('Her bina bir sure. ▶ İleri’ye bas, seni ilk binaya götüreyim. İstersen 🗺 Sureler’den seç.'), [[L('🗺 Sureler'), openSurahs], [L('☑ Çoklu seçim'), toggleMulti], [L('🕰 Zaman çizelgesi'), openTimeline]]);
     else {
       const m = META[state.sel - 1], d = surahDone(m.id, m.total_verses);
-      setGuide(`${m.id}. ${sName(m)}${S.lang === 'ar' ? '' : ' · ' + m.name}`, L('{n} ayet, {n} kat · ✅ {d} öğrenildi. ▶ İleri: binaya gir.', { n: m.total_verses, d }), [[L('ℹ️ Özellikler'), openDetail], [L('🗺 Sureler'), openSurahs]]);
+      setGuide(`${m.id}. ${sName(m)}${S.lang === 'ar' ? '' : ' · ' + m.name}`, L('{n} ayet, {n} kat · ✅ {d} öğrenildi. ▶ İleri: binaya gir.', { n: m.total_verses, d }), [[L('ℹ️ Özellikler'), openDetail], [L('☑ Çoklu seçim'), toggleMulti], [L('🗺 Sureler'), openSurahs]]);
     }
   } else if (v === 'building'){
     const s = state.surah, a = state.ayah;
@@ -1624,7 +1656,7 @@ function back(){
   if (state.sheet){ closeSheets(); return; }
   if (state.view === 'room') showBuilding();
   else if (state.view === 'building') showCity();
-  else if (state.sel){ state.sel = null; paintCity(); frameCity(); renderGuide(); }
+  else if (state.sel || selSet.size) clearSel();
 }
 function orbit(dir){
   const off = camera.position.clone().sub(controls.target).applyAxisAngle(new THREE.Vector3(0, 1, 0), dir * Math.PI / 4);
@@ -1727,7 +1759,8 @@ function renderSurahs(){
       t.append(nm, mt, bar);
       const ar = document.createElement('span'); ar.className = 'ar'; ar.textContent = m.name;
       b.append(num, t, ar);
-      b.onclick = () => { closeSheets(); if (state.view !== 'city') showCity(); selectSurah(m.id); };
+      if (state.multi && selSet.has(m.id)) b.style.outline = '2px solid #39ff7a';
+      b.onclick = () => { if (state.multi){ if (state.view !== 'city') showCity(); selectSurah(m.id, true); renderSurahs(); return; } closeSheets(); if (state.view !== 'city') showCity(); selectSurah(m.id); };
       box.appendChild(b);
     });
   });
@@ -1914,7 +1947,7 @@ addEventListener('pointerup', e => {
   if (!down || e.pointerId !== down.id) return; const tap = !down.moved; down = null;
   if (!tap || e.target !== canvas) return;
   ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
-  if (state.view === 'city'){ const hit = ray.intersectObjects(cityMeshes, false)[0]; if (hit){ if (state.sel === hit.object.userData.id) next(); else selectSurah(hit.object.userData.id); } }
+  if (state.view === 'city'){ const hit = ray.intersectObjects(cityMeshes, false)[0]; if (hit){ if (!state.multi && state.sel === hit.object.userData.id) next(); else selectSurah(hit.object.userData.id); } }
   else if (state.view === 'building'){
     const all = [...detail.values()].flatMap(h => h.plaques.map(p => p.mesh));
     const hp = ray.intersectObjects(all)[0];
@@ -1938,6 +1971,7 @@ const clock = new THREE.Clock();
 function tick(){
   const dt = Math.min(clock.getDelta(), 0.1);
   if (state.view === 'city'){
+    EDGE_M.opacity = .65 + .35 * Math.sin(clock.elapsedTime * 4);
     const k = Math.min(1, dt * 5);
     cityMeshes.forEach(m => { m.position.x += (m.userData.tx - m.position.x) * k; m.position.z += (m.userData.tz - m.position.z) * k; m.position.y = .3; });
   }

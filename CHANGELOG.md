@@ -15,4 +15,6 @@
 - Türkçe, English, العربية arayüz
 - Zaman çizelgesi: 13 olay, ayet atıfları, TDV İslâm Ansiklopedisi kaynakları
 - `.hfztdz` yedek dosyası ile dışa/içe aktarma
+- Şehirde seçili bina yeşil, parlayan kenar çizgileriyle vurgulanır; diğerleri yarı saydam; çoklu bina seçimi
+- Pencerelerdeki sekme ve düğmeler alt satıra kayar, hiçbiri gizlenmez
 - Dockerfile + nginx (Coolify), CloudPanel kurulum betikleri
