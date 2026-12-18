@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Hafız Sarayı</title>
+<meta name="claude:search" content="A 3D memory palace for memorizing the Quran, built for children and the elderly: each surah is a glass tower with a golden dome in a city grouped by mushaf order, revelation order, juz or A–Z; each ayah is a floor whose hall shows the ayah's words on its walls. A big bottom bar, a TV-remote style D-pad and a joystick for free flight make navigation simple, and a guided Next button walks learners word by word through reading and testing, with green/turquoise/red status colors, pins, meal, tafsir and recitation.">
+<style>
+  :root{--bg:#0f1418;--panel:rgba(16,22,28,.94);--line:rgba(255,255,255,.14);--txt:#f2f5f7;--mut:#a3b0b9;--gold:#e2b857;--acc:#5fb3c4;--ok:#22d36b;--bad:#ff3b55;--fs:15px;--navH:74px;--safe:env(safe-area-inset-bottom,0px)}
+  html.big{--fs:18px}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:var(--fs)/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+  canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+  button,select,input{font:inherit;color:var(--txt);background:#26323b;border:1px solid var(--line);border-radius:12px;padding:.5em .8em;cursor:pointer;min-height:46px}
+  button:active{transform:scale(.96)}
+  button.on{background:var(--gold);color:#1a1405;font-weight:700;border-color:transparent}
+  button.st-e.on{background:#22d36b;color:#06140c}button.st-c.on{background:#12c6e6;color:#04161a}button.st-z.on{background:#ff3b55;color:#fff}button.pin.on{background:#b24dff;color:#fff}
+  button:disabled{opacity:.35}
+  button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .grow{flex:1}
+  .hidden{display:none!important}
+  .mut{color:var(--mut);font-size:.85em}
+  .ar{font-family:"QuranFont",serif;direction:rtl}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(8px)}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="loading" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;z-index:50;background:var(--bg)"><div class="ar" style="font-size:44px;color:var(--gold)">حافظ</div><div>Hafız Sarayı yükleniyor…</div><div class="mut" id="loadMsg"></div></div>
+
+<style>
+  #top{position:fixed;top:0;left:0;right:0;z-index:10;padding:8px 10px 0;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+  #top>*{pointer-events:auto}
+  .bar{display:flex;gap:8px;align-items:center}
+  #crumb{padding:8px 12px;font-weight:700;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  #crumb a{color:var(--acc);cursor:pointer}
+  .chip{padding:8px 10px;border-radius:999px;font-weight:700;white-space:nowrap;background:var(--panel);border:1px solid var(--line)}
+  #guide{padding:10px 12px;max-width:560px}
+  #gHead{display:flex;gap:8px;align-items:flex-start}
+  #gTitle{font-weight:800;font-size:1.05em}
+  #gText{color:#dfe6ea;margin-top:2px}
+  #gActions{margin-top:8px}
+  #gActions button{min-height:44px;padding:.4em .7em}
+  #gTest{margin-top:8px}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+  .opts button{font-family:"QuranFont",serif;font-size:1.7em;direction:rtl;padding:2px;min-height:58px}
+  .opts button.ok{background:var(--ok)}.opts button.bad{background:var(--bad)}
+  .seg{display:flex;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+  .seg button{border:0;border-radius:0;min-height:44px}
+  #toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;background:#111;border:2px solid var(--gold);color:var(--gold);padding:12px 18px;border-radius:14px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;max-width:86vw;text-align:center}
+  #toast.show{opacity:1}
+</style>
+<div id="top">
+  <div class="bar"><div class="panel" id="crumb"></div><span class="grow"></span><span class="chip" id="xpChip">⭐ 0</span><span class="chip" id="streakChip">🔥 0</span></div>
+  <div class="panel" id="guide">
+    <div id="gHead"><div class="grow"><div id="gTitle"></div><div id="gText"></div></div><button id="gFold" aria-label="Rehberi daralt" style="min-height:38px;padding:.2em .6em">▴</button></div>
+    <div id="gBody">
+      <div class="row" id="gActions"></div>
+      <div id="gTest" class="hidden"><div class="row"><div class="mut grow" id="testInfo"></div><label class="mut"><input type="checkbox" id="pinOnly" style="min-height:0"> sadece pinli</label></div><div class="opts" id="opts"></div></div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<style>
+  #pad{position:fixed;right:10px;bottom:calc(var(--navH) + var(--safe) + 10px);z-index:9;display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);gap:4px}
+  html.big #pad{grid-template-columns:repeat(3,66px);grid-template-rows:repeat(3,66px)}
+  #pad button{min-height:0;padding:0;border-radius:16px;font-size:1.5em;background:rgba(30,40,48,.92);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  #pad .ok{background:var(--gold);color:#1a1405;font-weight:900;font-size:1.1em;border-radius:50%}
+  #padHint{position:fixed;right:10px;bottom:calc(var(--navH) + var(--safe) + 200px);z-index:9;font-size:.8em;padding:4px 8px;max-width:190px;text-align:center}
+  html.big #padHint{bottom:calc(var(--navH) + var(--safe) + 224px)}
+  #joy{position:fixed;left:16px;bottom:calc(var(--navH) + var(--safe) + 16px);z-index:9;width:136px;height:136px;border-radius:50%;background:rgba(30,40,48,.6);border:2px solid var(--line);touch-action:none}
+  #knob{position:absolute;left:43px;top:43px;width:50px;height:50px;border-radius:50%;background:var(--gold);box-shadow:0 2px 10px rgba(0,0,0,.5)}
+  #flyBtns{position:fixed;right:12px;bottom:calc(var(--navH) + var(--safe) + 16px);z-index:9;display:flex;flex-direction:column;gap:8px}
+  #flyBtns button{width:64px;height:64px;font-size:1.4em;padding:0;border-radius:18px;background:rgba(30,40,48,.92)}
+</style>
+<div id="pad" aria-label="Kumanda">
+  <span></span><button data-d="up" aria-label="Yukarı">▲</button><span></span>
+  <button data-d="left" aria-label="Sol">◀</button><button data-d="ok" class="ok" aria-label="Tamam">OK</button><button data-d="right" aria-label="Sağ">▶</button>
+  <span></span><button data-d="down" aria-label="Aşağı">▼</button><span></span>
+</div>
+<div id="padHint" class="panel mut"></div>
+<div id="joy" class="hidden" aria-label="Yürüme çubuğu"><div id="knob"></div></div>
+<div id="flyBtns" class="hidden"><button id="flyUp" aria-label="Yüksel">⤒</button><button id="flyDown" aria-label="Alçal">⤓</button></div>
+
+<style>
+  #nav{position:fixed;left:0;right:0;bottom:0;z-index:12;height:calc(var(--navH) + var(--safe));padding:6px 6px calc(6px + var(--safe));display:grid;grid-template-columns:1fr 1fr 1.35fr 1fr 1fr;gap:6px;background:#0b1014;border-top:1px solid var(--line)}
+  #nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;border-radius:14px;background:transparent;border:0;font-size:.78em;color:var(--mut);min-height:0}
+  #nav button b{font-size:1.75em;line-height:1;color:var(--txt);font-weight:400}
+  #nav #nNext{background:var(--gold);color:#1a1405;font-weight:800;font-size:.9em}
+  #nav #nNext b{color:#1a1405;font-weight:800}
+</style>
+<nav id="nav">
+  <button id="nBack"><b>⬅</b>Geri</button>
+  <button id="nSurahs"><b>🗺</b>Sureler</button>
+  <button id="nNext"><b>▶</b>İleri</button>
+  <button id="nLists"><b>📌</b>Listem</button>
+  <button id="nMenu"><b>☰</b>Menü</button>
+</nav>
+
+<style>
+  #backdrop{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45)}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:86vh;display:flex;flex-direction:column;border-radius:20px 20px 0 0;padding:12px 12px calc(12px + var(--safe));background:#141b21;border:1px solid var(--line)}
+  @media (min-width:760px){.sheet{left:auto;right:12px;bottom:12px;width:480px;border-radius:20px}}
+  .sheet header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .sheet header h2{margin:0;font-size:1.15em;flex:1}
+  .sheet header .x{min-width:52px;font-size:1.2em}
+  .sheet .body{overflow:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:4px;-webkit-user-select:text;user-select:text}
+  .scroll{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:none}
+  .sheet .body>*{flex:none}
+  .scroll::-webkit-scrollbar{display:none}
+  .scroll button{flex:none}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tiles button{min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700}
+  .tiles button b{font-size:1.8em;font-weight:400}
+  .srow{display:flex;align-items:center;gap:10px;text-align:left;padding:.45em .7em}
+  .srow .n{width:2.2em;height:2.2em;border-radius:8px;display:grid;place-items:center;font-weight:800;background:#33424d;flex:none}
+  .srow .t{flex:1;display:flex;flex-direction:column}
+  .srow .ar{font-size:1.4em}
+  .meter{height:6px;background:#2b3740;border-radius:6px;overflow:hidden}
+  .meter i{display:block;height:100%;background:var(--ok)}
+  .tog{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:10px}
+  .tog span:last-child{font-weight:800}
+  .tabbody{white-space:pre-wrap;line-height:1.6}
+  .tabbody.ar{font-size:1.35em;direction:rtl}
+  .wlist{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .wlist button{display:flex;flex-direction:column;align-items:stretch;gap:2px;text-align:right}
+  .wlist .ar{font-size:1.5em}.wlist small{direction:ltr;text-align:left;color:var(--mut)}
+  .info h3{margin:8px 0 0;font-size:1.05em}.info p{margin:0;line-height:1.6}
+  .call{background:#1f2a22;border:1px solid #3d5a45;border-radius:12px;padding:10px 12px}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:.85em;color:var(--mut)}.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+  #wcAr{font-size:3em;text-align:center;line-height:1.5}
+  .intro{position:fixed;inset:0;z-index:40;background:rgba(8,12,16,.92);display:flex;align-items:center;justify-content:center;padding:20px}
+  .intro .card{max-width:440px;width:100%;padding:22px;text-align:center}
+  .intro .big{font-size:3.2em;margin-bottom:6px}
+  .intro h2{margin:.2em 0}
+  .intro p{font-size:1.05em;line-height:1.6;color:#dfe6ea}
+  .tl{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:#1c252c;border-inline-start:4px solid var(--gold)}
+  .tl .yr{font-weight:900;color:var(--gold)}
+  .tl button{min-height:40px;font-size:.92em}
+  textarea{font:13px/1.4 ui-monospace,monospace;color:var(--txt);background:#0f161b;border:1px solid var(--line);border-radius:12px;padding:8px;width:100%;-webkit-user-select:text;user-select:text}
+  .srow,.sheet .body>div>button{text-align:start}
+  .dots{display:flex;gap:6px;justify-content:center;margin:12px 0}.dots i{width:9px;height:9px;border-radius:50%;background:#44525c}.dots i.on{background:var(--gold)}
+</style>
+<div id="backdrop" class="hidden"></div>
+
+<section class="sheet hidden" id="shSurahs" aria-label="Sureler">
+  <header><h2>🗺 Sureler</h2><button class="x" data-close>✕</button></header>
+  <div class="body">
+    <div class="scroll" id="layoutSeg"></div>
+    <div class="scroll" id="groupChips"></div>
+    <input id="search" type="search" placeholder="Sure ara: isim veya numara" aria-label="Sure ara">
+    <div id="surahList" style="display:flex;flex-direction:column;gap:6px"></div>
+  </div>
+</section>
+
+<section class="sheet hidden" id="shDetail" aria-label="Özellikler">
+  <header><h2 id="dTitle">Özellikler</h2><button class="x" data-close>✕</button></header>
+  <div class="body" id="dBody">
+    <div id="dMeta"></div>
+    <div class="row" id="dMarks"><button data-mark="e" class="st-e grow">✅ Öğrendim</button><button data-mark="c" class="st-c grow">📖 Çalışıyorum</button><button data-mark="z" class="st-z grow">🔴 Zorlanıyorum</button><button data-mark="pin" class="pin">📌</button></div>
+    <div id="dAyah">
+      <div class="row" style="margin-bottom:8px"><span class="mut">🧩 Salon nesnesi</span><select id="dObj" class="grow" aria-label="Salon nesnesi"></select></div>
+      <div class="row"><button id="reciteBtn" class="grow">🔊 Tilavet</button><button id="arTrBtn" class="grow">▶ Arapça + meal</button><button id="tourBtn" class="grow">🚶 Sesli tur</button></div>
+      <div class="scroll" id="tabs" style="margin-top:8px"><button data-t="mtr">Meal TR</button><button data-t="men">Meal EN</button><button data-t="ttr">Tefsir TR</button><button data-t="ten">Tefsir EN</button><button data-t="tar">Tefsir AR</button><button data-t="wbw">Kelimeler</button></div>
+      <div class="row" style="margin-top:6px"><span class="mut grow" id="tabSrc"></span><button id="speakBtn">🔊 Oku</button></div>
+      <div class="tabbody" id="tabBody"></div>
+    </div>
+    <div class="row"><button id="dGo" class="on grow"></button></div>
+  </div>
+</section>
+
+<section class="sheet hidden" id="shWord" aria-label="Kelime">
+  <header><h2 id="wcTitle"></h2><button class="x" data-close>✕</button></header>
+  <div class="body">
+    <div class="ar" id="wcAr"></div>
+    <div id="wcTr"></div><div class="mut" id="wcEn"></div>
+    <div class="row" id="wcSt"><button data-s="e" class="st-e grow">✅ Öğrendim</button><button data-s="c" class="st-c grow">📖 Çalışıyorum</button><button data-s="z" class="st-z grow">🔴 Zorlanıyorum</button></div>
+    <div class="row"><button id="wcPlay" class="grow">🔊 Kelimeyi dinle</button><button id="wcPin" class="pin grow">📌 Pinle</button></div>
+  </div>
+</section>
+
+<section class="sheet hidden" id="shLists" aria-label="Listem">
+  <header><h2>📌 Listem</h2><button class="x" data-close>✕</button></header>
+  <div class="body">
+    <div class="scroll" id="listSeg"><button data-l="z">🔴 Zorlanıyorum</button><button data-l="c">📖 Çalışıyorum</button><button data-l="e">✅ Öğrendim</button><button data-l="pin">📌 Pinler</button></div>
+    <div id="listBody" style="display:flex;flex-direction:column;gap:6px"></div>
+  </div>
+</section>
+
+<section class="sheet hidden" id="shMenu" aria-label="Menü">
+  <header><h2>☰ Menü</h2><button class="x" data-close>✕</button></header>
+  <div class="body">
+    <div class="tiles">
+      <button data-open="shSettings"><b>⚙️</b>Ayarlar</button>
+      <button data-info="use"><b>❓</b>Nasıl kullanılır</button>
+      <button id="mIntro"><b>🎓</b>Tanıtımı tekrar izle</button>
+      <button data-info="about"><b>ℹ️</b>Hakkımızda</button>
+      <button data-info="open"><b>🔓</b>Açık kaynak</button>
+      <button data-info="call"><b>🤝</b>Danışman çağrısı</button>
+      <button id="mTime"><b>🕰</b>Zaman çizelgesi</button>
+      <button id="mData"><b>💾</b>Yedekle / Aktar</button>
+    </div>
+    <div class="legend"><span><i style="background:#22d36b"></i>Öğrendim</span><span><i style="background:#12c6e6"></i>Çalışıyorum</span><span><i style="background:#ff3b55"></i>Zorlanıyorum</span><span><i style="background:#b24dff"></i>Pinli</span><span><i style="background:#e2b857"></i>Buradasın</span></div>
+  </div>
+</section>
+
+<section class="sheet hidden" id="shSettings" aria-label="Ayarlar">
+  <header><h2>⚙️ Ayarlar ve katmanlar</h2><button class="x" data-close>✕</button></header>
+  <div class="body" id="setBody"></div>
+</section>
+
+<section class="sheet hidden info" id="shInfo" aria-label="Bilgi">
+  <header><h2>Bilgi</h2><button class="x" data-close>✕</button></header>
+  <div class="scroll" id="infoSeg"><button data-i="about">Hakkımızda</button><button data-i="use">Nasıl kullanılır</button><button data-i="open">Açık kaynak</button><button data-i="call">Danışman çağrısı</button></div>
+  <div class="body" id="infoBody" style="margin-top:8px"></div>
+</section>
+
+<section class="sheet hidden" id="shTime" aria-label="Zaman çizelgesi">
+  <header><h2>🕰 Zaman çizelgesi</h2><button class="x" data-close>✕</button></header>
+  <div class="body" id="tlBody"></div>
+</section>
+
+<section class="sheet hidden" id="shData" aria-label="Yedekle">
+  <header><h2>💾 Yedekle / Aktar</h2><button class="x" data-close>✕</button></header>
+  <div class="body">
+    <div class="mut">İlerleme, renkler, pinler, salon nesneleri ve ayarlar tek dosyada: .hfztdz (Hafız Sarayı · Teknodoz). Başka cihaza taşımak ya da yedeklemek için.</div>
+    <b>Dışa aktar</b>
+    <textarea id="dataOut" readonly rows="4" aria-label="Yedek metni"></textarea>
+    <div class="row"><button id="copyData" class="grow">📋 Kopyala</button><button id="dlData" class="grow">⬇ İndir (.hfztdz)</button></div>
+    <b>İçe aktar</b>
+    <label class="row"><span class="grow" style="display:flex"><input type="file" id="dataFile" accept=".hfztdz,.json,application/json" style="display:none"><span id="pickFile" role="button" style="flex:1;padding:.6em .8em;border-radius:12px;background:#26323b;border:1px solid var(--line);text-align:center;cursor:pointer">📂 Dosya seç (.hfztdz)</span></span></label>
+    <textarea id="dataIn" rows="4" placeholder="veya yedek metnini buraya yapıştır" aria-label="Yedek metni yapıştır"></textarea>
+    <button id="doImport" class="on">✔ İçe aktar</button>
+  </div>
+</section>
+
+<div class="intro hidden" id="intro"><div class="panel card"><div class="big" id="inIcon"></div><h2 id="inTitle"></h2><p id="inText"></p><div class="dots" id="inDots"></div><div class="row"><button id="inSkip" class="grow">Atla</button><button id="inNext" class="on grow">İleri ▶</button></div></div></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ================= config ================= */
+const CDN = 'https://cdn.jsdelivr.net/npm/';
+const STARTER = 'data/starter.json';                                    // Fatiha + 105–114 gömülü
+const QJSON = CDN + 'quran-json@3.1.2/dist/chapters/';                  // diğer sureler
+const FONT_URL = CDN + '@fontsource/scheherazade-new@5.3.1/files/scheherazade-new-arabic-400-normal.woff2';
+const SELF = !/claude/i.test(location.hostname);                        // kendi sunucunda mı?
+const QCOM = SELF ? ['/api/qcom', 'https://api.quran.com/api/v4'] : ['https://api.quran.com/api/v4'];
+const QENC = SELF ? ['/api/qenc', 'https://quranenc.com/api/v1'] : ['https://quranenc.com/api/v1'];
+const pad = (n, l = 3) => String(n).padStart(l, '0');
+const RECITE = (s, a) => `https://everyayah.com/data/Alafasy_128kbps/${pad(s)}${pad(a)}.mp3`;       // erkek kari
+const WORD_AUDIO = (s, a, w) => `https://audio.qurancdn.com/wbw/${pad(s)}_${pad(a)}_${pad(w)}.mp3`;
+const TAFSIR = { ttr: 'turkish_mokhtasar', ten: 'english_mokhtasar', tar: 'arabic_mokhtasar' };
+const ST = { e: { hex: 0x22d36b, css: '#22d36b', bg: '#b6f5cd', l: 'Öğrendim', i: '✅' }, c: { hex: 0x12c6e6, css: '#12c6e6', bg: '#b2eff9', l: 'Çalışıyorum', i: '📖' }, z: { hex: 0xff3b55, css: '#ff3b55', bg: '#ffc4cc', l: 'Zorlanıyorum', i: '🔴' } };
+const PIN_HEX = 0xb24dff;
+
+const $ = id => document.getElementById(id);
+const toastEl = $('toast'); let toastT;
+function toast(msg){ toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), 2200); }
+
+/* ================= persistence ================= */
+const store = {
+  get(k, d){ try { const v = localStorage.getItem('hafiz:' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v){ try { localStorage.setItem('hafiz:' + k, JSON.stringify(v)); } catch {} }
+};
+const marks = store.get('marks', null) || (() => {                     // v1 ilerlemesini taşı
+  const m = {}, old = store.get('progress', {});
+  for (const k in old){ if (old[k] >= 3) m[k] = { st: 'e' }; else if (old[k] === 2) m[k] = { st: 'c' }; }
+  return m;
+})();
+const stats = store.get('stats', { xp: 0, streak: 0, lastDay: null });
+const saveMarks = () => store.set('marks', marks);
+const mk = (s, a) => marks[s + ':' + a] || {};
+function setMark(s, a, patch){
+  const k = s + ':' + a, m = { ...(marks[k] || {}), ...patch };
+  if (!m.st) delete m.st; if (!m.pin) delete m.pin; if (!m.wp?.length) delete m.wp; if (m.ws && !Object.keys(m.ws).length) delete m.ws;
+  if (Object.keys(m).length) marks[k] = m; else delete marks[k];
+  saveMarks();
+}
+const surahCount = (s, n, f) => { let d = 0; for (let a = 1; a <= n; a++) if (f(mk(s, a))) d++; return d; };
+const surahDone = (s, n) => surahCount(s, n, m => m.st === 'e');
+const todayStr = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1, 2)}-${pad(d.getDate(), 2)}`;
+function addXP(n){
+  const t = todayStr(), y = todayStr(new Date(Date.now() - 864e5));
+  if (stats.lastDay !== t){ stats.streak = stats.lastDay === y ? stats.streak + 1 : 1; stats.lastDay = t; }
+  stats.xp += n; store.set('stats', stats); renderChips();
+}
+function renderChips(){ $('xpChip').textContent = `⭐ ${stats.xp}`; $('streakChip').textContent = `🔥 ${stats.streak}`; }
+
+/* ================= network helpers ================= */
+async function fetchJSON(urls){
+  for (const u of urls){ try { const r = await fetch(u); if (r.ok) return await r.json(); } catch {} }
+  throw new Error('offline');
+}
+async function chapter(lang, id){
+  try { return await fetchJSON([`data/${lang}/${id}.json`, `${QJSON}${lang}/${id}.json`]); }
+  catch { return (await import(`${QJSON}${lang}/${id}.json/+esm`)).default; }
+}
+
+/* ================= data ================= */
+let META = [], LOCAL = {};
+const cache = new Map();
+async function loadSurah(id){
+  if (cache.has(id)) return cache.get(id);
+  const m = META[id - 1]; let verses;
+  if (LOCAL[id]) verses = LOCAL[id].map(([text, translation, transliteration, en], i) => ({ id: i + 1, text, translation, transliteration, en }));
+  else verses = (await chapter('tr', id)).verses.map(v => ({ ...v }));
+  if (verses.length !== m.total_verses) throw new Error('Eksik veri');
+  const j = { ...m, verses }; cache.set(id, j); return j;
+}
+async function ensureEN(s){
+  if (s.verses[0].en !== undefined) return;
+  const en = await chapter('en', s.id); s.verses.forEach((v, i) => v.en = en.verses[i]?.translation || '');
+}
+const words = text => text.split(/\s+/).filter(Boolean);
+const wbwCache = new Map();
+async function wordMeanings(s, a){
+  const k = s + ':' + a; if (wbwCache.has(k)) return wbwCache.get(k);
+  const q = l => QCOM.map(b => `${b}/verses/by_key/${s}:${a}?words=true&language=${l}&word_fields=text_uthmani`);
+  const [tr, en] = await Promise.all([fetchJSON(q('tr')), fetchJSON(q('en'))]);
+  const ws = (j) => j.verse.words.filter(w => w.char_type_name === 'word');
+  const res = ws(tr).map((w, i) => ({ ar: w.text_uthmani, tr: w.translation?.text || '', en: ws(en)[i]?.translation?.text || '' }));
+  wbwCache.set(k, res); return res;
+}
+const tafsirCache = new Map();
+async function tafsir(key, s, a){
+  const k = `${key}:${s}:${a}`; if (tafsirCache.has(k)) return tafsirCache.get(k);
+  const j = await fetchJSON(QENC.map(b => `${b}/translation/aya/${key}/${s}/${a}`));
+  const r = j.result || j, txt = (r.translation || '') + (r.footnotes ? '\n\n' + r.footnotes : '');
+  tafsirCache.set(k, txt); return txt;
+}
+
+/* ================= audio: tilavet + erkek ses TTS ================= */
+const player = new Audio(); player.preload = 'auto';
+let playToken = 0;
+function stopAudio(){ playToken++; try { player.pause(); } catch {} try { speechSynthesis.cancel(); } catch {} }
+function playUrl(url){
+  return new Promise((ok, fail) => {
+    player.onended = ok; player.onerror = () => fail(new Error('audio'));
+    player.src = url; player.play().catch(fail);
+  });
+}
+const MALE = /(male|erkek|tolga|cem|ahmet|daniel|alex|fred|aaron|arthur|david|guy|mark|james|thomas|rishi|oliver|maged|tarik|hamed|naayf|shakir|rami|jorge|christopher|eric|ryan|brian)/i;
+const FEMALE = /(female|kadın|yelda|seda|filiz|emel|zira|samantha|karen|moira|tessa|victoria|susan|hazel|laila|mariam|salma|zariyah|aria|jenny|sonia|libby|ava|allison)/i;
+function maleVoice(lang){
+  const vs = (speechSynthesis.getVoices?.() || []).filter(v => v.lang?.toLowerCase().startsWith(lang));
+  return vs.find(v => MALE.test(v.name)) || vs.find(v => !FEMALE.test(v.name)) || vs[0] || null;
+}
+function speak(text, lang){
+  return new Promise((ok, fail) => {
+    if (!('speechSynthesis' in window) || !text) return fail(new Error('tts'));
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text), v = maleVoice(lang);
+    u.lang = { tr: 'tr-TR', en: 'en-US', ar: 'ar-SA' }[lang]; if (v) u.voice = v;
+    u.pitch = v && MALE.test(v.name) ? 1 : 0.7;                           // erkek ses yoksa tonu kalınlaştır
+    u.rate = 0.95; u.onend = ok; u.onerror = () => fail(new Error('tts'));
+    speechSynthesis.speak(u);
+  });
+}
+try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch {}
+const AUDIO_HELP = SELF ? 'Ses yüklenemedi, bağlantını kontrol et' : 'Tilavet sesi bu önizlemede engelli; kendi sunucunda (hafiz.ortakofis.org) çalışır';
+
+/* ================= three ================= */
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 3000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.47;
+scene.add(new THREE.HemisphereLight(0xfff4e0, 0x335566, 1.3));
+const sun = new THREE.DirectionalLight(0xffffff, 1.3); sun.position.set(60, 120, 40); scene.add(sun);
+const cityG = new THREE.Group(), plateG = new THREE.Group(), bldG = new THREE.Group(), roomG = new THREE.Group();
+cityG.add(plateG); scene.add(cityG, bldG, roomG);
+
+/* ================= ayarlar + durum ================= */
+const S = Object.assign({ free: false, big: false, autoAudio: true, pad: true, labels: true, signs: true, flags: true, lang: ({ tr: 'tr', en: 'en', ar: 'ar' })[(navigator.language || 'tr').slice(0, 2)] || 'tr' }, store.get('settings', {}));
+const saveS = () => store.set('settings', S);
+const state = { cut: store.get('cut', true), view: 'city', layout: store.get('layout', 'mushaf'), sel: null, surah: null, ayah: 1, mode: 'study', focus: 0, tour: 0, test: null, tab: ({ tr: 'mtr', en: 'men', ar: 'tar' })[S.lang] || 'mtr', list: 'z', info: 'about', sheet: null, fold: false };
+
+function resize(){
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h;
+  camera.fov = state.view === 'room' ? (w < h ? 80 : 68) : 55;
+  const top = document.getElementById('top').getBoundingClientRect().bottom, bot = document.getElementById('nav').offsetHeight;
+  if (w < 900) camera.setViewOffset(w, h, 0, (bot - top) / 2, w, h); else camera.clearViewOffset();   // görünür alanın ortasına hizala
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+new ResizeObserver(() => resize()).observe(document.getElementById('top'));
+/* ================= DİL: Türkçe · English · العربية ================= */
+const D = {
+  'Hafız Sarayı yükleniyor…': ['Loading Hafiz Palace…', 'جارٍ تحميل قصر الحافظ…'],
+  'sadece pinli': ['pinned only', 'المثبّتة فقط'],
+  'Geri': ['Back', 'رجوع'], 'Sureler': ['Surahs', 'السور'], 'İleri': ['Next', 'التالي'], 'Listem': ['My list', 'قائمتي'], 'Menü': ['Menu', 'القائمة'],
+  '🗺 Sureler': ['🗺 Surahs', '🗺 السور'], 'Özellikler': ['Details', 'التفاصيل'],
+  '✅ Öğrendim': ['✅ Learned', '✅ حفظتُ'], '📖 Çalışıyorum': ['📖 Studying', '📖 أراجع'], '🔴 Zorlanıyorum': ['🔴 Struggling', '🔴 أجد صعوبة'],
+  '🔊 Tilavet': ['🔊 Recitation', '🔊 التلاوة'], '▶ Arapça + meal': ['▶ Arabic + meaning', '▶ التلاوة + التفسير'], '🚶 Sesli tur': ['🚶 Audio tour', '🚶 جولة صوتية'], 'Turu durdur': ['Stop tour', 'أوقف الجولة'],
+  'Meal TR': ['Turkish', 'التركية'], 'Meal EN': ['English', 'الإنجليزية'], 'Tefsir TR': ['Tafsir TR', 'تفسير بالتركية'], 'Tefsir EN': ['Tafsir EN', 'تفسير بالإنجليزية'], 'Tefsir AR': ['Tafsir AR', 'التفسير المختصر'], 'Kelimeler': ['Words', 'الكلمات'],
+  '🔊 Oku': ['🔊 Read aloud', '🔊 اقرأ'], '🔊 Kelimeyi dinle': ['🔊 Listen', '🔊 استمع'], '📌 Pinle': ['📌 Pin', '📌 ثبّت'], '📌 Pinli': ['📌 Pinned', '📌 مثبّتة'],
+  '📌 Listem': ['📌 My list', '📌 قائمتي'], '📌 Pinler': ['📌 Pins', '📌 المثبّتات'], '☰ Menü': ['☰ Menu', '☰ القائمة'],
+  'Ayarlar': ['Settings', 'الإعدادات'], 'Nasıl kullanılır': ['How to use', 'طريقة الاستخدام'], 'Tanıtımı tekrar izle': ['Replay the tour', 'إعادة الجولة التعريفية'],
+  'Hakkımızda': ['About us', 'من نحن'], 'Açık kaynak': ['Open source', 'مفتوح المصدر'], 'Danışman çağrısı': ['Call for advisors', 'دعوة للمستشارين'],
+  'Öğrendim': ['Learned', 'حفظتُ'], 'Çalışıyorum': ['Studying', 'أراجع'], 'Zorlanıyorum': ['Struggling', 'أجد صعوبة'], 'Pinli': ['Pinned', 'مثبّت'], 'Buradasın': ['You are here', 'أنت هنا'],
+  '⚙️ Ayarlar ve katmanlar': ['⚙️ Settings and layers', '⚙️ الإعدادات والطبقات'], 'Bilgi': ['Info', 'معلومات'], 'Atla': ['Skip', 'تخطَّ'], 'İleri ▶': ['Next ▶', 'التالي ▶'], 'Başla ▶': ['Start ▶', 'ابدأ ▶'],
+  'Sure ara: isim veya numara': ['Search surah: name or number', 'ابحث عن سورة: الاسم أو الرقم'],
+  '💾 Yedekle / Aktar': ['💾 Backup / Transfer', '💾 نسخ احتياطي / نقل'], '🕰 Zaman çizelgesi': ['🕰 Timeline', '🕰 الخط الزمني'], 'Gruplama': ['Grouping', 'التجميع'],
+  'Mushaf': ['Mushaf order', 'ترتيب المصحف'], 'Nüzul': ['Revelation order', 'ترتيب النزول'], 'Cüz': ['Juz', 'الأجزاء'], 'A–Z': ['A–Z', 'أ–ي'],
+  'Mekkî / Medenî': ['Meccan / Medinan', 'مكية / مدنية'], 'Uzunluk': ['Length', 'الطول'], 'Durum': ['Status', 'الحالة'], 'Olaylar': ['Events', 'الأحداث'],
+  'Nüzul {a}–{b}': ['Revelation {a}–{b}', 'النزول {a}–{b}'], '{z}. Cüz': ['Juz {z}', 'الجزء {z}'], '{z}–{e}. Cüz': ['Juz {z}–{e}', 'الأجزاء {z}–{e}'],
+  'Mekkî {a}–{b}': ['Meccan {a}–{b}', 'مكية {a}–{b}'], 'Medenî {a}–{b}': ['Medinan {a}–{b}', 'مدنية {a}–{b}'],
+  'Kısa (1–20 ayet)': ['Short (1–20 ayahs)', 'قصيرة (1–20 آية)'], 'Orta (21–100 ayet)': ['Medium (21–100 ayahs)', 'متوسطة (21–100 آية)'], 'Uzun (100+ ayet)': ['Long (100+ ayahs)', 'طويلة (أكثر من 100 آية)'],
+  'Yeni {a}–{b}': ['New {a}–{b}', 'جديدة {a}–{b}'], 'Diğer Mekkî {a}–{b}': ['Other Meccan {a}–{b}', 'مكية أخرى {a}–{b}'], 'Diğer Medenî {a}–{b}': ['Other Medinan {a}–{b}', 'مدنية أخرى {a}–{b}'],
+  'Hoş geldin 👋': ['Welcome 👋', 'أهلاً بك 👋'],
+  'Her bina bir sure. ▶ İleri’ye bas, seni ilk binaya götüreyim. İstersen 🗺 Sureler’den seç.': ['Every building is a surah. Press ▶ Next and I will take you to the first one, or pick one in 🗺 Surahs.', 'كل مبنى سورة. اضغط ▶ التالي لأصحبك إلى أول مبنى، أو اختر من 🗺 السور.'],
+  '{n} ayet, {n} kat · ✅ {d} öğrenildi. ▶ İleri: binaya gir.': ['{n} ayahs, {n} floors · ✅ {d} learned. ▶ Next: enter the building.', '{n} آية، {n} طابقاً · ✅ {d} محفوظة. ▶ التالي: ادخل المبنى.'],
+  'ℹ️ Özellikler': ['ℹ️ Details', 'ℹ️ التفاصيل'], '{s} · Kat {a}/{n}': ['{s} · Floor {a}/{n}', '{s} · الطابق {a}/{n}'],
+  'Camdan salonu görüyorsun. ▲▼ ile kat değiştir. ▶ İleri: salona gir.': ['You see the hall through the glass. ▲▼ changes floor. ▶ Next: enter the hall.', 'ترى القاعة عبر الزجاج. ▲▼ لتغيير الطابق. ▶ التالي: ادخل القاعة.'],
+  '✂️ Kesit açık': ['✂️ Cutaway on', '✂️ المقطع مفعّل'], '🏢 Tam bina': ['🏢 Whole building', '🏢 المبنى كاملاً'], '📌 Sonraki pin': ['📌 Next pin', '📌 المثبّت التالي'],
+  'Çalış': ['Study', 'ادرس'], 'Gizle': ['Hide', 'إخفاء'], 'Test': ['Test', 'اختبار'],
+  'Kat {a} · {k}/{n}. kelime': ['Floor {a} · word {k}/{n}', 'الطابق {a} · الكلمة {k}/{n}'],
+  '1. adım: Oku. ▶ İleri ile sıradaki kelime. Kelimeye dokun: anlamı ve sesi.': ['Step 1: Read. ▶ Next goes to the next word. Tap a word for its meaning and sound.', 'الخطوة 1: اقرأ. ▶ التالي للكلمة التالية. المس الكلمة لترى معناها وتسمعها.'],
+  'Hepsini okudun! ▶ İleri: kendini dene.': ['You read them all! ▶ Next: test yourself.', 'قرأتها كلها! ▶ التالي: اختبر نفسك.'],
+  'Doğru hatırladın mı? ▶ İleri: sıradaki.': ['Did you remember it? ▶ Next: the next one.', 'هل تذكرتها؟ ▶ التالي: الكلمة التالية.'],
+  'Bitti! ▶ İleri: teste geç.': ['Done! ▶ Next: go to the test.', 'انتهيت! ▶ التالي: إلى الاختبار.'],
+  'Kelimeyi hatırlamaya çalış, sonra ▶ İleri ile aç.': ['Try to recall the word, then open it with ▶ Next.', 'حاول تذكّر الكلمة، ثم اكشفها بـ ▶ التالي.'],
+  'Test · Kat {a}': ['Test · Floor {a}', 'اختبار · الطابق {a}'], 'Test bitti. ▶ İleri: üst kata çık.': ['Test finished. ▶ Next: go up a floor.', 'انتهى الاختبار. ▶ التالي: اصعد طابقاً.'],
+  'Sıradaki kelimeyi aşağıdan seç.': ['Choose the next word below.', 'اختر الكلمة التالية من الأسفل.'],
+  ' · Serbest: çubukla gez, ekranı sürükleyerek bak.': [' · Free roam: move with the stick, drag the screen to look.', ' · التجوال الحر: تحرّك بالعصا واسحب الشاشة للنظر.'],
+  '◀▶ bina · ▲▼ mahalle · OK gir': ['◀▶ building · ▲▼ district · OK enter', '◀▶ مبنى · ▲▼ حيّ · OK دخول'],
+  '▲▼ kat · ◀▶ dön · OK salona gir': ['▲▼ floor · ◀▶ turn · OK enter hall', '▲▼ طابق · ◀▶ دوران · OK دخول القاعة'],
+  '◀ sıradaki · ▶ önceki · ▲▼ kat': ['◀ next · ▶ previous · ▲▼ floor', '◀ التالية · ▶ السابقة · ▲▼ طابق'], 'aç': ['reveal', 'اكشف'], 'anlam': ['meaning', 'المعنى'],
+  'Önce sıradaki kelimeyi seç': ['Choose the next word first', 'اختر الكلمة التالية أولاً'], '⬆️ Kat {a}': ['⬆️ Floor {a}', '⬆️ الطابق {a}'],
+  '🎉 {s} suresinin sonuna geldin!': ['🎉 You reached the end of {s}!', '🎉 وصلت إلى نهاية سورة {s}!'],
+  'Bu ayete renk ver:': ['Color this ayah:', 'لوّن هذه الآية:'], 'Surenin tamamına renk ver:': ['Color the whole surah:', 'لوّن السورة كاملة:'],
+  '{s} · {a}. ayet': ['{s} · ayah {a}', '{s} · الآية {a}'], '🏢 Binaya gir ▶': ['🏢 Enter building ▶', '🏢 ادخل المبنى ▶'], '🚪 Salona gir ▶': ['🚪 Enter hall ▶', '🚪 ادخل القاعة ▶'], '✓ Kapat': ['✓ Close', '✓ إغلاق'],
+  'Mekkî': ['Meccan', 'مكية'], 'Medenî': ['Medinan', 'مدنية'], '{n} ayet': ['{n} ayahs', '{n} آية'], 'iniş sırası {r}': ['revelation #{r}', 'ترتيب النزول {r}'],
+  '{z}. cüz': ['juz {z}', 'الجزء {z}'], '{z}–{e}. cüz': ['juz {z}–{e}', 'الأجزاء {z}–{e}'],
+  '✅ {d} · 📖 {c} · 🔴 {z} · 📌 {p} ayet': ['✅ {d} · 📖 {c} · 🔴 {z} · 📌 {p} ayahs', '✅ {d} · 📖 {c} · 🔴 {z} · 📌 {p} آية'],
+  ' · çevrimiçi yüklenir': [' · loads online', ' · يُحمَّل عبر الإنترنت'], '{n} ayet · ✅ {d}': ['{n} ayahs · ✅ {d}', '{n} آية · ✅ {d}'], 'Tüm şehir': ['Whole city', 'المدينة كاملة'],
+  '{s} {a}. ayet · {w}. kelime': ['{s} {a} · word {w}', '{s} {a} · الكلمة {w}'], 'Anlam yükleniyor…': ['Loading meaning…', 'جارٍ تحميل المعنى…'],
+  'Kelime bölümlemesi eşleşmedi': ["Word split didn't match", 'تقسيم الكلمات غير متطابق'], 'Kelime anlamı yüklenemedi': ['Could not load the meaning', 'تعذّر تحميل المعنى'],
+  'Kelime anlamları kendi sunucunda çalışır (önizleme dış bağlantıları engelliyor)': ['Word meanings work on your own server (the preview blocks outside links)', 'معاني الكلمات تعمل على خادمك الخاص (المعاينة تحجب الروابط الخارجية)'],
+  'Bu bina şu an yüklenemedi. Fatiha ve 105–114 her zaman açık.': ['This building could not load right now. Al-Fatihah and 105–114 are always available.', 'تعذّر تحميل هذا المبنى الآن. الفاتحة والسور 105–114 متاحة دائماً.'],
+  'Bu binada pinli kat yok': ['No pinned floor in this building', 'لا يوجد طابق مثبّت في هذا المبنى'],
+  'Bu cihazda bu dil için ses motoru yok': ['No voice for this language on this device', 'لا يوجد صوت لهذه اللغة على هذا الجهاز'],
+  'Bu içerik çevrimiçi kaynaktan gelir. Claude önizlemesi dış bağlantıları engelliyor; kendi sunucunda (hafiz.ortakofis.org) tam çalışır.': ['This content comes from an online source. The Claude preview blocks outside links; it works fully on your own server (hafiz.ortakofis.org).', 'يأتي هذا المحتوى من مصدر على الإنترنت. معاينة Claude تحجب الروابط الخارجية؛ ويعمل كاملاً على خادمك (hafiz.ortakofis.org).'],
+  'Yüklenemedi, bağlantını kontrol et.': ['Could not load, check your connection.', 'تعذّر التحميل، تحقّق من الاتصال.'],
+  'Ses yüklenemedi, bağlantını kontrol et': ['Audio failed to load, check your connection', 'تعذّر تحميل الصوت، تحقّق من الاتصال'],
+  'Tilavet sesi bu önizlemede engelli; kendi sunucunda (hafiz.ortakofis.org) çalışır': ['Recitation audio is blocked in this preview; it works on your own server (hafiz.ortakofis.org)', 'صوت التلاوة محجوب في هذه المعاينة؛ ويعمل على خادمك (hafiz.ortakofis.org)'],
+  'Kelimeler kapandı. Hatırla, ▶ İleri ile aç': ['Words are hidden. Recall them, open with ▶ Next', 'أُخفيت الكلمات. تذكّرها واكشفها بـ ▶ التالي'],
+  '{i}. kelime hangisi? ({k}/{n} · hata: {m})': ['Which is word {i}? ({k}/{n} · mistakes: {m})', 'ما الكلمة رقم {i}؟ ({k}/{n} · أخطاء: {m})'],
+  'Hatasız! Ayet öğrenildi (+{x} XP)': ['No mistakes! Ayah learned (+{x} XP)', 'بلا أخطاء! حُفظت الآية (+{x} XP)'],
+  'Pinli kelimeler hatasız (+{x} XP)': ['Pinned words, no mistakes (+{x} XP)', 'الكلمات المثبّتة بلا أخطاء (+{x} XP)'], '{m} hata (+{x} XP)': ['{m} mistakes (+{x} XP)', '{m} أخطاء (+{x} XP)'],
+  '↺ Tekrar': ['↺ Again', '↺ أعد'], '▶ İleri': ['▶ Next', '▶ التالي'], '🏆 Aferin! +{x} XP': ['🏆 Well done! +{x} XP', '🏆 أحسنت! +{x} XP'], '🎉 {s} binası tamamlandı!': ['🎉 The {s} building is complete!', '🎉 اكتمل مبنى {s}!'],
+  'Tur bitti. Şimdi Gizle ile dene.': ['Tour finished. Now try with Hide.', 'انتهت الجولة. جرّب الآن الإخفاء.'], 'Tur bitti (kelime sesi bu önizlemede kapalı).': ['Tour finished (word audio is off in this preview).', 'انتهت الجولة (صوت الكلمات مغلق في هذه المعاينة).'],
+  'Henüz kayıt yok. Salonda ayet düğmelerini, kelimeye dokununca açılan kartı kullan.': ['Nothing yet. Use the ayah buttons in the hall, or the card that opens when you tap a word.', 'لا شيء بعد. استخدم أزرار الآية في القاعة أو البطاقة التي تظهر عند لمس كلمة.'],
+  '{s} (tüm sure)': ['{s} (whole surah)', '{s} (السورة كاملة)'], '{s} {a}. ayet': ['{s} {a}', '{s} {a}'], 'ayet': ['ayah', 'آية'], 'kelime {w}': ['word {w}', 'الكلمة {w}'],
+  '✅ {s} {a}. ayet: öğrendim': ['✅ {s} {a}: learned', '✅ {s} {a}: حُفظت'], '📌 Ayet pinlendi': ['📌 Ayah pinned', '📌 ثُبّتت الآية'], 'Pin kaldırıldı': ['Pin removed', 'أُزيل التثبيت'],
+  'Dil': ['Language', 'اللغة'], 'Gezinme': ['Navigation', 'التنقل'], '🕹 Serbest gezinme (çubukla uç / yürü)': ['🕹 Free roam (fly / walk with the stick)', '🕹 التجوال الحر (طِر أو امشِ بالعصا)'],
+  '🎮 Kumanda (◀ ▶ ▲ ▼ OK)': ['🎮 Remote (◀ ▶ ▲ ▼ OK)', '🎮 جهاز التحكم (◀ ▶ ▲ ▼ OK)'], 'Görünüm': ['Display', 'العرض'], '🔤 Büyük yazı ve düğmeler': ['🔤 Large text and buttons', '🔤 خط وأزرار كبيرة'],
+  '🔊 Kelimeleri otomatik seslendir': ['🔊 Speak words automatically', '🔊 نطق الكلمات تلقائياً'], 'Katmanlar': ['Layers', 'الطبقات'], '🏷 Bina numaraları': ['🏷 Building numbers', '🏷 أرقام المباني'],
+  '🪧 Mahalle tabelaları': ['🪧 District signs', '🪧 لافتات الأحياء'], '📌 Pin bayrakları': ['📌 Pin flags', '📌 أعلام التثبيت'], '✂️ Binada kesit görünümü': ['✂️ Cutaway view in buildings', '✂️ عرض المقطع في المباني'],
+  'Veri': ['Data', 'البيانات'], '⚠️ Emin misin? Tüm renkler ve XP silinecek. Tekrar bas.': ['⚠️ Are you sure? All colors and XP will be erased. Press again.', '⚠️ هل أنت متأكد؟ ستُمحى كل الألوان والنقاط. اضغط مرة أخرى.'],
+  '🗑 İlerlemeyi sıfırla': ['🗑 Reset progress', '🗑 إعادة ضبط التقدم'], 'İlerleme sıfırlandı': ['Progress reset', 'أُعيد ضبط التقدم'], 'Açık': ['On', 'مفعّل'], 'Kapalı': ['Off', 'معطّل'],
+  '🕹 Serbest gezinme: sol çubukla gez': ['🕹 Free roam: move with the left stick', '🕹 التجوال الحر: تحرّك بالعصا اليسرى'],
+  '✂️ Kesit: üst katlar gizli': ['✂️ Cutaway: upper floors hidden', '✂️ المقطع: الطوابق العليا مخفية'], '🏢 Tam bina görünümü': ['🏢 Whole building view', '🏢 عرض المبنى كاملاً'],
+  '🏙 Şehir': ['🏙 City', '🏙 المدينة'], 'Kat {a}': ['Floor {a}', 'الطابق {a}'],
+  '▼ Alt kat': ['▼ Down', '▼ للأسفل'], '🏢 Salondan çık': ['🏢 Leave hall', '🏢 اخرج من القاعة'], '🏙 Şehre dön': ['🏙 To the city', '🏙 إلى المدينة'], 'Üst kat ▲': ['Up ▲', 'للأعلى ▲'],
+  'Yazı tipi ve sure listesi': ['Font and surah list', 'الخط وقائمة السور'], 'Veri yüklenemedi. Sayfayı yenile.': ['Data failed to load. Refresh the page.', 'تعذّر تحميل البيانات. حدّث الصفحة.'],
+  'Türkçe meal · quran-json': ['Turkish translation · quran-json', 'الترجمة التركية · quran-json'], 'English · Saheeh International': ['English · Saheeh International', 'الإنجليزية · Saheeh International'],
+  'El-Muhtasar fi’t-Tefsîr (TR) · QuranEnc': ['Al-Mukhtasar (Turkish) · QuranEnc', 'المختصر في التفسير (تركي) · QuranEnc'], 'Al-Mukhtasar (EN) · QuranEnc': ['Al-Mukhtasar (English) · QuranEnc', 'المختصر في التفسير (إنجليزي) · QuranEnc'],
+  'المختصر في التفسير · QuranEnc': ['Al-Mukhtasar (Arabic) · QuranEnc', 'المختصر في التفسير · QuranEnc'], 'Kelime kelime · Quran.com': ['Word by word · Quran.com', 'كلمة بكلمة · Quran.com'],
+  '🧩 Salon nesnesi': ['🧩 Hall object', '🧩 مجسّم القاعة'], 'Otomatik: {o}': ['Automatic: {o}', 'تلقائي: {o}'], 'mecazi': ['symbolic', 'رمزي'],
+  'Kaynak': ['Source', 'المصدر'], 'Yıllar yaklaşıktır. Ayet–olay bağlantıları siyer ve tefsir kaynaklarında yaygın kabul gören ilişkilerdir; ayrıntı için kaynağa bakın.': ['Years are approximate. Ayah–event links are the ones widely accepted in sira and tafsir works; see the source for details.', 'السنوات تقريبية. والربط بين الآيات والأحداث هو المشهور في كتب السيرة والتفسير؛ راجع المصدر للتفصيل.'],
+  'Gruplamaların kaynağı': ['Sources for the groupings', 'مصادر التجميع'],
+  'Dışa aktar': ['Export', 'تصدير'], 'İçe aktar': ['Import', 'استيراد'], '📋 Kopyala': ['📋 Copy', '📋 نسخ'], '⬇ İndir (.hfztdz)': ['⬇ Download (.hfztdz)', '⬇ تنزيل (.hfztdz)'],
+  '📂 Dosya seç (.hfztdz)': ['📂 Choose file (.hfztdz)', '📂 اختر ملفاً (.hfztdz)'], 'veya yedek metnini buraya yapıştır': ['or paste the backup text here', 'أو الصق نص النسخة الاحتياطية هنا'], '✔ İçe aktar': ['✔ Import', '✔ استيراد'],
+  'Kopyalandı': ['Copied', 'تم النسخ'], 'Kopyalanamadı; metni elle seç': ['Could not copy; select the text by hand', 'تعذّر النسخ؛ حدّد النص يدوياً'],
+  'İndirme bu önizlemede engelli; 📋 Kopyala’yı kullan': ['Downloads are blocked in this preview; use 📋 Copy', 'التنزيل محجوب في هذه المعاينة؛ استخدم 📋 نسخ'],
+  'Geçersiz yedek dosyası': ['Invalid backup file', 'ملف نسخ احتياطي غير صالح'], 'İçe aktarıldı: {n} kayıt': ['Imported: {n} records', 'تم الاستيراد: {n} سجلاً'],
+  'Bu cihazdaki ilerleme dosyadakiyle değiştirilecek. Emin misin? Tekrar bas.': ['Progress on this device will be replaced by the file. Sure? Press again.', 'سيُستبدل التقدم على هذا الجهاز بما في الملف. هل أنت متأكد؟ اضغط مرة أخرى.'],
+  'İlerleme, renkler, pinler, salon nesneleri ve ayarlar tek dosyada: .hfztdz (Hafız Sarayı · Teknodoz). Başka cihaza taşımak ya da yedeklemek için.': ['Progress, colors, pins, hall objects and settings in one file: .hfztdz (Hafiz Palace · Teknodoz). To back up or move to another device.', 'التقدم والألوان والمثبّتات ومجسّمات القاعات والإعدادات في ملف واحد: ‎.hfztdz (قصر الحافظ · تكنودوز). للنسخ الاحتياطي أو النقل إلى جهاز آخر.'],
+  'Zaman çizelgesi': ['Timeline', 'الخط الزمني'], 'Yedekle / Aktar': ['Backup / Transfer', 'نسخ احتياطي / نقل'],
+  '✉️ E-posta gönder': ['✉️ Send an e-mail', '✉️ أرسل بريداً'], '🕹 Serbest gezinme': ['🕹 Free roam', '🕹 التجوال الحر']
+};
+const LANGS = { tr: 'Türkçe', en: 'English', ar: 'العربية' };
+const LI = { tr: -1, en: 0, ar: 1 };
+function L(k, v){
+  const row = D[k]; let s = S.lang !== 'tr' && row ? row[LI[S.lang]] : k;
+  if (v) for (const n in v) s = s.split('{' + n + '}').join(v[n]);
+  return s;
+}
+const sName = m => S.lang === 'en' ? m.transliteration : S.lang === 'ar' ? m.name : m.translation;
+const thLabel = th => th.label[S.lang] || th.label.tr;
+const textOrig = new WeakMap();
+function applyLang(){
+  const html = document.documentElement; html.lang = S.lang; html.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('script,style,.ar,#tabBody,#gTitle,#gText,#crumb,#surahList,#listBody,#infoBody,#setBody,#tlBody') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  for (let n; (n = w.nextNode());){
+    if (!textOrig.has(n)) textOrig.set(n, n.nodeValue);
+    const o = textOrig.get(n), t = o.trim(); if (!t) continue;
+    n.nodeValue = D[t] ? o.replace(t, L(t)) : o;
+  }
+  document.querySelectorAll('[placeholder]').forEach(e => { e.dataset.ph ??= e.placeholder; e.placeholder = L(e.dataset.ph); });
+}
+function setLang(l){
+  S.lang = l; saveS(); state.tab = { tr: 'mtr', en: 'men', ar: 'tar' }[l];
+  applyLang(); layoutCity(true); crumb(); renderGuide(); renderChips();
+  if (state.view === 'room') buildRoom();
+  else if (state.view === 'building'){ for (const [, h] of detail){ disposeGroup(h.group); detailG.remove(h.group); } detail.clear(); updateDetail(); }
+  if (state.sheet === 'shSettings') renderSettings();
+}
+
+const hueOf = (s, a) => (s * 37 + a * 61) % 360;
+const col = (h, s, l) => new THREE.Color().setHSL(h / 360, s, l);
+function disposeGroup(g){
+  g.traverse(o => { if (o === g) return; o.geometry?.dispose?.(); const m = o.material; (Array.isArray(m) ? m : [m]).forEach(x => { x?.map?.dispose?.(); x?.dispose?.(); }); });
+  g.clear();
+}
+function textTexture(draw, w = 512, h = 256){
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+let fly = null;                                                             // yumuşak kamera uçuşu
+function flyTo(target, pos){
+  if (S.free){ controls.target.copy(target); camera.position.copy(pos); aimFree(); return; }
+  fly = { target: target.clone(), pos: pos.clone() };
+}
+/* ================= CITY: gruplanmış mahalleler ================= */
+const cityMeshes = [];
+const trUp = s => s.replace(/^[ÂA]/, 'A').replace(/^[Îİ]/, 'İ').replace(/^Û/, 'U').charAt(0).toLocaleUpperCase('tr');
+let groups = [], blocks = [];
+const winTex = (() => { const t = textTexture((g, w, h) => {                   // pencereli cephe dokusu
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = '#2f86c9'; g.fillRect(10, 12, w - 20, h - 26);
+  g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(12, 14, (w - 24) / 3, h - 30); }, 64, 64);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
+const domeGeo = new THREE.SphereGeometry(1.05, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+const domeMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: .6, roughness: .35 });
+function buildCity(){
+  disposeGroup(cityG); cityG.add(plateG); cityMeshes.length = 0;
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), new THREE.MeshLambertMaterial({ color: 0x3f9a52 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; cityG.add(ground);
+  META.forEach(m => {
+    const h = 1.6 + Math.sqrt(m.total_verses) * 1.15;
+    const geo = new THREE.BoxGeometry(2.6, h, 2.6); geo.translate(0, h / 2, 0);
+    const map = winTex.clone(); map.needsUpdate = true; map.repeat.set(2, Math.max(1, Math.round(h / 1.1)));
+    const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map }));
+    const dome = new THREE.Mesh(domeGeo, domeMat); dome.position.y = h; mesh.add(dome);
+    mesh.userData = { id: m.id, h, tx: 0, tz: 0 };
+    const lbl = new THREE.Sprite(new THREE.SpriteMaterial({ map: textTexture((g, w, hh) => {
+      g.fillStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.arc(w / 2, hh / 2, hh / 2 - 4, 0, 7); g.fill();
+      g.fillStyle = '#fff'; g.font = 'bold 60px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(m.id, w / 2, hh / 2 + 3);
+    }, 128, 128), depthTest: false }));
+    lbl.scale.set(1.8, 1.8, 1); lbl.position.y = h + 2.3; mesh.add(lbl); mesh.userData.lbl = lbl;
+    const flag = new THREE.Mesh(new THREE.ConeGeometry(.45, 1.1, 4), new THREE.MeshLambertMaterial({ color: PIN_HEX, emissive: 0x2a1040 }));
+    flag.position.y = h + 3.6; flag.rotation.x = Math.PI; flag.visible = false; mesh.add(flag); mesh.userData.flag = flag;
+    cityG.add(mesh); cityMeshes.push(mesh);
+  });
+  layoutCity(true);
+}
+function layoutCity(instant){
+  disposeGroup(plateG);
+  groups = groupsFor(state.layout); blocks = [];
+  const CELL = 4.6, PAD = 2, STREET = 5, LABEL = 3.2, MAXW = innerWidth < innerHeight ? 70 : 120;
+  let x = 0, z = 0, rowD = 0; const placed = [];
+  groups.forEach(g => {
+    const cols = Math.ceil(Math.sqrt(g.ids.length * 1.4)), rows = Math.ceil(g.ids.length / cols);
+    const w = cols * CELL + PAD * 2, d = rows * CELL + PAD * 2 + LABEL;
+    if (x > 0 && x + w > MAXW){ x = 0; z += rowD + STREET; rowD = 0; }
+    placed.push({ g, x, z, w, d, cols }); x += w + STREET; rowD = Math.max(rowD, d);
+  });
+  const W = Math.max(...placed.map(p => p.x + p.w)), D = z + rowD;
+  placed.forEach(p => {
+    const ox = p.x - W / 2, oz = p.z - D / 2;
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(p.w, .3, p.d), new THREE.MeshLambertMaterial({ color: 0x67a85e }));
+    plate.position.set(ox + p.w / 2, .15, oz + p.d / 2); plateG.add(plate);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(p.w - 1, LABEL - .6), new THREE.MeshBasicMaterial({ map: textTexture((g, w, h) => {
+      g.fillStyle = '#e2b857'; g.fillRect(0, 0, w, h); g.fillStyle = '#1a1405'; g.font = 'bold 120px system-ui';
+      g.textAlign = 'center'; g.textBaseline = 'middle'; let fs = 120; while (g.measureText(p.g.label).width > w - 40 && fs > 40){ fs -= 8; g.font = `bold ${fs}px system-ui`; } g.fillText(p.g.label, w / 2, h / 2 + 6);
+    }, 1024, 200) }));
+    sign.userData.sign = true; sign.rotation.x = -Math.PI / 2; sign.position.set(ox + p.w / 2, .32, oz + p.d - LABEL / 2); plateG.add(sign);
+    p.g.ids.forEach((id, i) => {
+      const r = Math.floor(i / p.cols), c = i % p.cols, m = cityMeshes[id - 1];
+      m.userData.tx = ox + PAD + CELL / 2 + c * CELL; m.userData.tz = oz + PAD + CELL / 2 + r * CELL;
+      if (instant) m.position.set(m.userData.tx, .3, m.userData.tz);
+    });
+    blocks.push({ label: p.g.label, cx: ox + p.w / 2, cz: oz + p.d / 2, size: Math.max(p.w, p.d) });
+  });
+  state.cityR = Math.max(W, D) / 2;
+  renderGroupChips(); paintCity(); applyLayers();
+}
+function renderGroupChips(){
+  const box = $('groupChips'); box.innerHTML = '';
+  const add = (label, fn) => { const el = document.createElement('button'); el.textContent = label; el.onclick = fn; box.appendChild(el); };
+  add(L('Tüm şehir'), () => { closeSheets(); if (state.view !== 'city') showCity(); frameCity(); });
+  blocks.forEach(b => add(b.label, () => {
+    closeSheets(); if (state.view !== 'city') showCity();
+    const k = innerWidth < innerHeight ? 1.6 : 1; flyTo(new THREE.Vector3(b.cx, 0, b.cz), new THREE.Vector3(b.cx, b.size * 1.1 * k + 12, b.cz + b.size * 1.2 * k + 10));
+  }));
+}
+function frameCity(){
+  const R = state.cityR || 60, k = innerWidth < innerHeight ? 1.7 : 1;
+  flyTo(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, R * 1.15 * k, R * 1.25 * k));
+}
+function paintCity(){
+  cityMeshes.forEach(mesh => {
+    const m = META[mesh.userData.id - 1];
+    const own = mk(m.id, 0).st, n = m.total_verses;
+    const base = m.type === 'meccan' ? new THREE.Color(0xffc94d) : new THREE.Color(0x4fa8ff);
+    if (own) mesh.material.color.setHex(ST[own].hex);
+    else {
+      const e = surahDone(m.id, n) / n, c = surahCount(m.id, n, x => x.st === 'c') / n, z = surahCount(m.id, n, x => x.st === 'z') / n;
+      mesh.material.color.copy(base).lerp(new THREE.Color(ST.e.hex), e).lerp(new THREE.Color(ST.c.hex), Math.min(.6, c * 2)).lerp(new THREE.Color(ST.z.hex), Math.min(.7, z * 3));
+    }
+    mesh.material.emissive = new THREE.Color(state.sel === m.id ? 0x5a4410 : 0x000000);
+    mesh.userData.flag.visible = S.flags && surahCount(m.id, m.total_verses, x => x.pin || x.wp) > 0;
+  });
+}
+function setLayout(g){
+  state.layout = g; store.set('layout', g);
+  layoutCity(false); frameCity(); renderLayoutChips(); renderSurahs();
+}
+function showCity(){
+  state.view = 'city'; stopTour(); stopAudio(); closeWord();
+  cityG.visible = true; bldG.visible = false; roomG.visible = false;
+  scene.background = new THREE.Color(0x74c4f5); scene.fog = new THREE.Fog(0x74c4f5, 260, 700);
+  controls.enabled = !S.free; controls.minDistance = 8; controls.maxDistance = 400;
+  paintCity(); crumb(); renderGuide();
+  const R0 = state.cityR || 60, k = innerWidth < innerHeight ? 1.7 : 1;
+  if (state.sel){ const m = cityMeshes[state.sel - 1]; controls.target.set(m.position.x, m.userData.h / 2, m.position.z); camera.position.copy(controls.target).add(new THREE.Vector3(0, 14 * k, 20 * k)); }
+  else { controls.target.set(0, 0, 0); camera.position.set(0, R0 * 1.15 * k, R0 * 1.25 * k); }
+  fly = null; if (S.free) aimFree();
+}
+function selectSurah(id){
+  state.sel = id; paintCity(); renderGuide();
+  const mesh = cityMeshes[id - 1], k = innerWidth < innerHeight ? 1.6 : 1;
+  const t = new THREE.Vector3(mesh.userData.tx, mesh.userData.h / 2, mesh.userData.tz);
+  flyTo(t, t.clone().add(new THREE.Vector3(0, 17 * k, 25 * k)));
+}
+/* ================= BUILDING: gerçek bina, cam cephe, içi görünen salonlar ================= */
+const FH = 6.2, SLAB = .8, LOBBY = 6, BW = 12.6, DETAIL = 2;          // kat yüksekliği, giriş katı, bina genişliği, odak ±kat
+const floorY = a => LOBBY + (a - 1) * FH;                  // ayet katının taban kotu
+let glassMesh = null, coreMesh = null, slabMesh = null, frameG = null, roofG = null, detailG = null;
+const detail = new Map();
+async function enterBuilding(id, ayah = 1){
+  $('loading').classList.remove('hidden'); $('loadMsg').textContent = META[id - 1].transliteration;
+  try { state.surah = await loadSurah(id); await Promise.race([ensureEN(state.surah).catch(() => {}), new Promise(r => setTimeout(r, 1500))]); }
+  catch { $('loading').classList.add('hidden'); toast(L('Bu bina şu an yüklenemedi. Fatiha ve 105–114 her zaman açık.')); return false; }
+  $('loading').classList.add('hidden');
+  state.sel = id; state.ayah = Math.min(Math.max(1, ayah), state.surah.total_verses);
+  buildTower(); showBuilding(); return true;
+}
+function buildTower(){
+  disposeGroup(bldG); detail.clear();
+  const s = state.surah, n = s.total_verses, top = floorY(n + 1);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshLambertMaterial({ color: 0x3f9a52 }));
+  ground.rotation.x = -Math.PI / 2; bldG.add(ground);
+  const plaza = new THREE.Mesh(new THREE.BoxGeometry(BW + 14, .2, BW + 14), new THREE.MeshLambertMaterial({ color: 0xbdb5a3 })); plaza.position.y = .1; bldG.add(plaza);
+  // Giriş katı: taş lobi, kapı, iki dilli tabela
+  const lobby = new THREE.Mesh(new THREE.BoxGeometry(BW, LOBBY - .3, BW), new THREE.MeshLambertMaterial({ color: 0xf3e3c3 })); lobby.position.y = (LOBBY - .3) / 2 + .2; bldG.add(lobby);
+  const door = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.6), new THREE.MeshLambertMaterial({ color: 0x3b2f22 })); door.position.set(0, 2, BW / 2 + .02); bldG.add(door);
+  const arch = new THREE.Mesh(new THREE.CircleGeometry(1.6, 24, 0, Math.PI), new THREE.MeshLambertMaterial({ color: 0x3b2f22 })); arch.position.set(0, 3.8, BW / 2 + .02); bldG.add(arch);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(BW - 1.4, 1.3), new THREE.MeshBasicMaterial({ map: textTexture((g, w, h) => {
+    g.fillStyle = '#14324a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#e2b857'; g.lineWidth = 8; g.strokeRect(6, 6, w - 12, h - 12);
+    g.fillStyle = '#e2b857'; g.textBaseline = 'middle'; g.font = '96px QuranFont, serif'; g.textAlign = 'right'; g.direction = 'rtl'; g.fillText(s.name, w - 40, h / 2 + 8);
+    g.direction = 'ltr'; g.textAlign = 'left'; g.font = 'bold 56px system-ui'; g.fillText(`${s.id}. ${s.translation}`, 40, h / 2 + 4);
+  }, 1024, 140) }));
+  sign.position.set(0, LOBBY - 1.3, BW / 2 + .03); bldG.add(sign);
+  // Katlar: döşeme, opak iç (uzak katlar), cam cephe
+  slabMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(BW + .8, SLAB, BW + .8), new THREE.MeshLambertMaterial(), n + 1);
+  coreMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(BW - .6, FH - SLAB - .3, BW - .6), new THREE.MeshLambertMaterial(), n);
+  glassMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(BW, FH - SLAB - .1, BW), new THREE.MeshStandardMaterial({ transparent: true, opacity: .26, roughness: .05, metalness: .3, depthWrite: false }), n);
+  bldG.add(slabMesh, coreMesh, glassMesh);
+  // Taşıyıcı çerçeve: köşe kolonları ve dikmeler (kesitte boyu kısalır)
+  frameG = new THREE.Group(); bldG.add(frameG);
+  const colM = new THREE.MeshLambertMaterial({ color: 0xc9c1b0 }), mulM = new THREE.MeshLambertMaterial({ color: 0x5b6770 });
+  const H = top - LOBBY, colG = new THREE.BoxGeometry(.7, H, .7), mulG = new THREE.BoxGeometry(.12, H, .12);
+  colG.translate(0, H / 2, 0); mulG.translate(0, H / 2, 0);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]){ const c = new THREE.Mesh(colG, colM); c.position.set(sx * BW / 2, 0, sz * BW / 2); frameG.add(c); }
+  for (const t of [-BW / 4, BW / 4]) for (const [x, z] of [[t, BW / 2 + .02], [t, -BW / 2 - .02], [BW / 2 + .02, t], [-BW / 2 - .02, t]]){ const m = new THREE.Mesh(mulG, mulM); m.position.set(x, 0, z); frameG.add(m); }
+  frameG.position.y = LOBBY; frameG.userData.H = H;
+  // Çatı: döşeme + altın kubbe + alem
+  roofG = new THREE.Group(); roofG.position.y = top + SLAB - .3; bldG.add(roofG);
+  const gold = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: .7, roughness: .3 });
+  const drum = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 1.2, 32), colM); drum.position.y = .8; roofG.add(drum);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(4.2, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), gold); dome.position.y = 1.4; roofG.add(dome);
+  const spire = new THREE.Mesh(new THREE.ConeGeometry(.25, 2.2, 12), gold); spire.position.y = 6.6; roofG.add(spire);
+  detailG = new THREE.Group(); bldG.add(detailG);
+  updateDetail(); paintTower();
+}
+const _m = new THREE.Matrix4(), _zero = new THREE.Matrix4().makeScale(0, 0, 0);
+function layoutInstances(){
+  const s = state.surah, n = s.total_verses, cut = state.cut, cur = state.ayah;
+  for (let a = 1; a <= n; a++){
+    const above = cut && a > cur, near = Math.abs(a - cur) <= DETAIL;
+    const y0 = floorY(a);
+    const mid = y0 + SLAB + (FH - SLAB) / 2;
+    slabMesh.setMatrixAt(a - 1, above ? _zero : _m.makeTranslation(0, y0 + SLAB / 2, 0).clone());
+    glassMesh.setMatrixAt(a - 1, above ? _zero : _m.makeTranslation(0, mid, 0).clone());
+    coreMesh.setMatrixAt(a - 1, above || near ? _zero : _m.makeTranslation(0, mid, 0).clone());
+  }
+  slabMesh.setMatrixAt(n, cut && cur < n ? _zero : _m.makeTranslation(0, floorY(n + 1) + SLAB / 2, 0).clone());
+  [slabMesh, coreMesh, glassMesh].forEach(m => { m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); });
+  const visTop = cut ? floorY(cur + 1) : floorY(n + 1);
+  frameG.scale.y = (visTop - LOBBY) / frameG.userData.H;
+  roofG.visible = !cut || cur >= n;
+}
+function updateDetail(){
+  const s = state.surah, n = s.total_verses, want = new Set();
+  for (let a = state.ayah - DETAIL; a <= state.ayah + DETAIL; a++) if (a >= 1 && a <= n && !(state.cut && a > state.ayah)) want.add(a);
+  for (const [a, h] of detail) if (!want.has(a)){ disposeGroup(h.group); detailG.remove(h.group); detail.delete(a); }
+  for (const a of want) if (!detail.has(a)){
+    const h = makeHall(s, a, 256, 'building'); h.group.position.y = floorY(a) + SLAB + .05;
+    detailG.add(h.group); detail.set(a, h); h.plaques.forEach(drawPlaque);
+  }
+  plaques = detail.get(state.ayah)?.plaques || [];
+  layoutInstances();
+}
+function paintTower(){
+  const s = state.surah; if (!glassMesh) return;
+  for (let a = 1; a <= s.total_verses; a++){
+    const m = mk(s.id, a);
+    const g = a === state.ayah ? new THREE.Color(0xffd36a) : m.st ? new THREE.Color(ST[m.st].hex) : (m.pin || m.wp) ? new THREE.Color(PIN_HEX) : new THREE.Color(0x8fdcff);
+    const c = m.st ? new THREE.Color(ST[m.st].hex).lerp(new THREE.Color(0xffffff), .25) : (m.pin || m.wp) ? new THREE.Color(PIN_HEX) : col(hueOf(s.id, a), .75, .62);
+    glassMesh.setColorAt(a - 1, g); coreMesh.setColorAt(a - 1, c);
+    slabMesh.setColorAt(a - 1, a === state.ayah ? new THREE.Color(0xffb300) : m.st ? new THREE.Color(ST[m.st].hex) : (m.pin || m.wp) ? new THREE.Color(PIN_HEX) : new THREE.Color(0xeae3d6));
+  }
+  slabMesh.setColorAt(s.total_verses, new THREE.Color(0xeae3d6));
+  glassMesh.instanceColor.needsUpdate = true; coreMesh.instanceColor.needsUpdate = true; slabMesh.instanceColor.needsUpdate = true;
+}
+function showBuilding(){
+  state.view = 'building'; stopTour(); stopAudio(); closeWord();
+  cityG.visible = false; bldG.visible = true; roomG.visible = false;
+  scene.background = new THREE.Color(0x74c4f5); scene.fog = new THREE.Fog(0x74c4f5, 120, 600);
+  controls.enabled = !S.free; controls.minDistance = 4; controls.maxDistance = 260; fly = null;
+  updateDetail(); focusFloor(true); crumb();
+}
+function focusFloor(jump){
+  const y = floorY(state.ayah) + SLAB + 2.6;
+  if (state.view === 'building'){
+    controls.target.set(0, y, 0);
+    if (jump){ const f = innerWidth < innerHeight ? 1.55 : 1; camera.position.set(10.5 * f, y + (state.cut ? 10 : 3) * f, 14.5 * f); if (S.free) aimFree(); }
+  }
+  paintTower(); renderMarks(); crumb(); renderGuide(); store.set('last', { s: state.surah.id, a: state.ayah });
+  if (state.sheet === 'shDetail') renderDetail();
+}
+function gotoFloor(a){
+  const n = state.surah.total_verses; a = Math.min(Math.max(1, a | 0), n);
+  const dy = (a - state.ayah) * FH; state.ayah = a; closeWord();
+  if (state.view === 'building'){ camera.position.y += dy; updateDetail(); focusFloor(false); }
+  else { focusFloor(false); if (state.view === 'room'){ stopAudio(); buildRoom(); } }
+}
+function toggleCut(){
+  state.cut = !state.cut; store.set('cut', state.cut);
+  if (state.view === 'building'){ updateDetail(); focusFloor(true); }
+  toast(L(state.cut ? '✂️ Kesit: üst katlar gizli' : '🏢 Tam bina görünümü'));
+}
+function nextPinned(){
+  const s = state.surah, n = s.total_verses;
+  for (let i = 1; i <= n; i++){ const a = (state.ayah - 1 + i) % n + 1; const m = mk(s.id, a); if (m.pin || m.wp) return gotoFloor(a); }
+  toast(L('Bu binada pinli kat yok'));
+}
+
+/* ================= TEMSİLİ NESNELER: ayetin anlattığı şey, lowpoly =================
+   Kural: Allah, peygamberler ve insanlar tasvir edilmez. Soyut/manevi anlamlar sembolle gösterilir. */
+const FMc = new Map();
+const FM = (c, e) => { const k = c + ':' + (e || 0); if (!FMc.has(k)) FMc.set(k, new THREE.MeshStandardMaterial({ color: c, flatShading: true, roughness: .55, metalness: .05, emissive: e || 0, emissiveIntensity: e ? .8 : 0 })); return FMc.get(k); };
+function P(g, geo, c, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1, e){
+  const m = new THREE.Mesh(geo, FM(c, e)); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.scale.set(sx, sy, sz); g.add(m); return m;
+}
+const BX = (w, h, d) => new THREE.BoxGeometry(w, h, d), SP = (r, a = 7, b = 5) => new THREE.SphereGeometry(r, a, b),
+  CY = (t, b, h, s = 7) => new THREE.CylinderGeometry(t, b, h, s), CO = (r, h, s = 6) => new THREE.ConeGeometry(r, h, s),
+  IC = (r, d = 0) => new THREE.IcosahedronGeometry(r, d), DO = r => new THREE.DodecahedronGeometry(r, 0),
+  TO = (r, t, arc = Math.PI * 2, n = 14) => new THREE.TorusGeometry(r, t, 5, n, arc);
+function quad(g, c, o = {}){                                             // dört ayaklı hayvan iskeleti
+  const L = o.len || 1, H = o.h || .5, leg = o.leg || .5;
+  P(g, BX(L, H, H * .9), c, 0, leg + H / 2);
+  for (const [x, z] of [[-L * .38, -H * .3], [-L * .38, H * .3], [L * .38, -H * .3], [L * .38, H * .3]]) P(g, CY(.07, .06, leg, 5), c, x, leg / 2, z);
+  const nx = L / 2 + (o.neck || .15);
+  if (o.neck) P(g, CY(.08, .11, o.neck * 1.6, 5), c, L / 2 + o.neck * .4, leg + H + o.neck * .5, 0, 0, 0, -.6);
+  P(g, BX(o.head || .32, .26, .24), o.hc || c, nx + .1, leg + H + (o.neck ? o.neck * 1.1 : 0), 0);
+  return { L, H, leg, nx };
+}
+const OBJ = {
+  fil: g => { const q = quad(g, 0x8f96a3, { len: 1.3, h: .75, leg: .55, head: .45 });
+    P(g, CY(.07, .12, .6, 6), 0x8f96a3, q.nx + .32, .75, 0); P(g, BX(.05, .4, .35), 0x7d8490, q.nx, 1.15, .3); P(g, BX(.05, .4, .35), 0x7d8490, q.nx, 1.15, -.3);
+    P(g, CO(.04, .3, 5), 0xfffdf0, q.nx + .3, .95, .1, 0, 0, -1.9); },
+  deve: g => { const q = quad(g, 0xd99a4e, { len: 1, h: .4, leg: .75, neck: .35 }); P(g, SP(.28), 0xc9893f, 0, q.leg + q.H + .12, 0, 0, 0, 0, 1, .8, 1); },
+  at: g => { quad(g, 0x8a4b22, { len: 1, h: .4, leg: .62, neck: .3, hc: 0x6e3a18 }); P(g, CO(.08, .45, 5), 0x3b1f0c, -.55, .85, 0, 0, 0, -2.2); },
+  inek: g => { const q = quad(g, 0xf4f4f4, { len: 1.05, h: .5, leg: .5, hc: 0xf4f4f4 }); P(g, BX(.3, .3, .02), 0x222222, 0, q.leg + .3, .23);
+    P(g, CO(.03, .14, 4), 0xfff2c8, q.nx + .1, q.leg + q.H + .2, .1); P(g, CO(.03, .14, 4), 0xfff2c8, q.nx + .1, q.leg + q.H + .2, -.1); },
+  koyun: g => { P(g, IC(.45, 1), 0xfffaf0, 0, .78, 0, 0, 0, 0, 1.3, .9, 1); for (const [x, z] of [[-.3, -.18], [-.3, .18], [.3, -.18], [.3, .18]]) P(g, CY(.05, .05, .45, 5), 0x333333, x, .22, z);
+    P(g, BX(.25, .25, .2), 0x333333, .62, .95, 0); P(g, TO(.09, .03, Math.PI * 1.5), 0xd8c08a, .62, 1.08, .13); },
+  kopek: g => { quad(g, 0xb07a3c, { len: .8, h: .32, leg: .4, head: .3 }); P(g, CO(.05, .35, 4), 0xb07a3c, -.45, .75, 0, 0, 0, 1.2); },
+  esek: g => { const q = quad(g, 0x9b9b9b, { len: .9, h: .4, leg: .5, neck: .2 }); P(g, CO(.05, .3, 4), 0x9b9b9b, q.nx + .05, q.leg + q.H + .55, .07); P(g, CO(.05, .3, 4), 0x9b9b9b, q.nx + .05, q.leg + q.H + .55, -.07); },
+  kus: g => { [[0, .9, 0, 0xff8a00], [-.6, 1.3, .3, 0x00b4ff], [.6, 1.4, -.3, 0xff2d6f]].forEach(([x, y, z, c]) => {
+    P(g, SP(.16), c, x, y, z, 0, 0, 0, 1.6, 1, 1); P(g, BX(.05, .02, .5), c, x, y + .04, z + .22, .5, 0, 0); P(g, BX(.05, .02, .5), c, x, y + .04, z - .22, -.5, 0, 0);
+    P(g, CO(.05, .14, 4), 0xffd400, x + .3, y, z, 0, 0, -Math.PI / 2); }); },
+  balik: g => { P(g, SP(.4, 8, 6), 0xff7a1a, 0, .7, 0, 0, 0, 0, 1.4, .7, .4); P(g, CO(.25, .35, 4), 0xff4d00, -.7, .7, 0, 0, 0, Math.PI / 2, 1, 1, .3); P(g, SP(.05), 0x111111, .4, .8, .12); },
+  orumcek: g => { P(g, SP(.25), 0x1a1a1a, 0, .5, 0); P(g, SP(.16), 0x1a1a1a, .32, .5, 0); for (let i = 0; i < 8; i++){ const s = i < 4 ? 1 : -1, k = i % 4; P(g, CY(.02, .02, .7, 4), 0x2a2a2a, .05 + k * .08 - .1, .45, s * .35, s * .9, 0, (k - 1.5) * .35); }
+    P(g, TO(.9, .01, Math.PI * 2, 24), 0xe8e8e8, 0, 1.1, -.4, 0, 0, 0); P(g, TO(.55, .01, Math.PI * 2, 24), 0xe8e8e8, 0, 1.1, -.4); },
+  ari: g => { P(g, SP(.35, 8, 6), 0xffcc00, 0, .8, 0, 0, 0, 0, 1.5, 1, 1); for (const x of [-.18, .12]) P(g, TO(.3, .06), 0x111111, x, .8, 0, 0, Math.PI / 2, 0);
+    P(g, BX(.3, .02, .5), 0xe6f6ff, 0, 1.15, .25, .4, 0, 0); P(g, BX(.3, .02, .5), 0xe6f6ff, 0, 1.15, -.25, -.4, 0, 0); },
+  karinca: g => { [[-.35, .2], [0, .17], [.32, .15]].forEach(([x, r]) => P(g, SP(r), 0xb3261e, x, .35, 0)); for (let i = 0; i < 6; i++) P(g, CY(.015, .015, .4, 4), 0x5a120e, (i % 3 - 1) * .15, .22, (i < 3 ? 1 : -1) * .15, (i < 3 ? 1 : -1) * 1.1, 0, 0); },
+  tas: g => { [[0, .25, 0, .3], [.45, .18, .2, .2], [-.4, .2, .3, .22], [.2, .15, -.4, .17], [-.3, .5, -.2, .16]].forEach(([x, y, z, r], i) => P(g, DO(r), [0x8b6b4a, 0xa0522d, 0x7a5c3d, 0x9c7a54, 0x6b4f35][i], x, y, z, i, i * 2, 0)); },
+  odun: g => { for (let i = 0; i < 6; i++){ const row = i < 3 ? 0 : 1; P(g, CY(.13, .13, 1.2, 7), 0x8b5a2b, 0, .15 + row * .24, (i % 3 - 1) * .28 + row * .14, Math.PI / 2, 0, 0); }
+    P(g, TO(.42, .03), 0xd2b48c, 0, .3, 0, 0, Math.PI / 2, 0, 1, 1.4, 1); },
+  ip: g => { P(g, new THREE.TorusKnotGeometry(.4, .06, 64, 6), 0xd2a060, 0, .8, 0); },
+  gemi: g => { P(g, BX(1.4, .3, .5), 0x8b4513, 0, .45, 0); P(g, CO(.25, .5, 4), 0x8b4513, .85, .45, 0, 0, Math.PI / 4, -Math.PI / 2, 1, 1, 1);
+    P(g, CY(.03, .03, 1.2, 5), 0x5a3a1a, 0, 1.2, 0); P(g, CO(.5, .9, 3), 0xffffff, .2, 1.25, 0, 0, Math.PI / 2, 0, 1, 1, .08);
+    for (const x of [-.8, 0, .8]) P(g, TO(.2, .05, Math.PI), 0x1e90ff, x, .2, .4, 0, 0, 0); },
+  dag: g => { [[0, .7, 0, .7, 1.4], [-.6, .45, .2, .5, .9], [.55, .5, -.1, .5, 1]].forEach(([x, y, z, r, h]) => { P(g, CO(r, h, 6), 0x7c7f85, x, y, z); P(g, CO(r * .35, h * .3, 6), 0xffffff, x, y + h * .36, z); }); },
+  deniz: g => { P(g, CY(.9, .9, .15, 12), 0x0a84ff, 0, .1, 0); for (const [x, z] of [[-.4, 0], [.2, .3], [.35, -.35]]) P(g, TO(.2, .05, Math.PI), 0x7fd4ff, x, .2, z, 0, Math.random() * 3, 0); },
+  yagmur: g => { [[0, 1.3, 0, .35], [-.35, 1.25, 0, .28], [.35, 1.25, 0, .28], [0, 1.45, 0, .3]].forEach(([x, y, z, r]) => P(g, IC(r, 1), 0xffffff, x, y, z));
+    for (let i = 0; i < 7; i++) P(g, CO(.05, .15, 4), 0x1e90ff, (i - 3) * .14, .7 - (i % 2) * .25, (i % 3 - 1) * .12, Math.PI, 0, 0); },
+  ruzgar: g => { [[.7, 1], [.5, .7], [.32, .45]].forEach(([r, y], i) => P(g, TO(r, .04, Math.PI * 1.4, 18), [0x9fe8ff, 0x63c7ff, 0x2fa8ff][i], 0, y, 0, Math.PI / 2, 0, i)); },
+  gunes: g => { P(g, IC(.45, 1), 0xffc400, 0, .9, 0, 0, 0, 0, 1, 1, 1, 0xff9a00); for (let i = 0; i < 10; i++){ const a = i / 10 * Math.PI * 2; P(g, CO(.08, .35, 4), 0xffde3b, Math.cos(a) * .7, .9 + Math.sin(a) * .7, 0, 0, 0, a - Math.PI / 2, 1, 1, 1, 0xffa000); } },
+  ay: g => { P(g, TO(.45, .14, Math.PI * 1.25, 16), 0xfff3b0, 0, .9, 0, 0, 0, -.6, 1, 1, 1, 0xffe27a); P(g, new THREE.OctahedronGeometry(.08), 0xffffff, .5, 1.4, 0, 0, 0, 0, 1, 1, 1, 0xffffff); },
+  yildiz: g => { [[0, .9, 0, .35], [-.55, 1.3, .2, .15], [.5, 1.4, -.2, .18]].forEach(([x, y, z, r]) => P(g, new THREE.OctahedronGeometry(r), 0xffe066, x, y, z, 0, .7, 0, 1, 1.6, .5, 0xffc400)); },
+  gece: g => { P(g, SP(.55, 10, 8), 0x1b1f5c, 0, .9, 0); P(g, TO(.25, .07, Math.PI * 1.25), 0xfff3b0, .1, 1.05, .5, 0, 0, -.6, 1, 1, 1, 0xffe27a);
+    for (let i = 0; i < 6; i++) P(g, new THREE.OctahedronGeometry(.05), 0xffffff, Math.cos(i) * .75, .6 + i * .15, Math.sin(i) * .3, 0, 0, 0, 1, 1, 1, 0xffffff); },
+  agac: g => { P(g, CY(.1, .15, .8, 6), 0x7a4a22, 0, .4, 0); P(g, IC(.5, 0), 0x2ecc40, 0, 1.05, 0); P(g, IC(.35, 0), 0x3ee86a, .2, 1.4, .1); },
+  hurma: g => { for (let i = 0; i < 4; i++) P(g, CY(.08, .1, .3, 6), 0x8b6b3d, 0, .15 + i * .3, 0, 0, i * .4, 0); for (let i = 0; i < 7; i++){ const a = i / 7 * Math.PI * 2; P(g, CO(.1, .8, 4), 0x24b24a, Math.cos(a) * .35, 1.25, Math.sin(a) * .35, Math.sin(a) * 1.2, 0, -Math.cos(a) * 1.2, 1, 1, .3); }
+    P(g, IC(.12, 1), 0x8b2e0f, .12, 1.05, 0); P(g, IC(.1, 1), 0x8b2e0f, -.1, 1.02, .08); },
+  uzum: g => { for (let r = 0; r < 4; r++) for (let i = 0; i <= 3 - r; i++) P(g, SP(.11, 6, 5), 0x7b1fa2, (i - (3 - r) / 2) * .2, 1.1 - r * .18, (r % 2) * .05); P(g, BX(.5, .02, .35), 0x2ecc40, 0, 1.3, 0, 0, 0, .3); P(g, CY(.02, .02, .3, 4), 0x6b4a2a, 0, 1.45, 0); },
+  incir: g => { P(g, CY(.03, .03, 1.2, 5), 0x6b4a2a, 0, .8, 0, 0, 0, 1.2); for (let i = 0; i < 4; i++) P(g, SP(.09, 6, 5), 0x6b8e23, -.35 + i * .2, .8 + i * .1, .1, 0, 0, 0, 1, 1.4, 1);
+    for (let i = 0; i < 3; i++) P(g, SP(.16, 7, 5), 0x7d2c6b, .1 + i * .18, .45, -.1 + i * .1); },
+  nar: g => { P(g, IC(.4, 1), 0xd90429, 0, .7, 0); P(g, CO(.12, .2, 6), 0xa3001c, 0, 1.15, 0); },
+  su: g => { P(g, CY(.6, .7, .3, 10), 0x6d7b8a, 0, .15, 0); P(g, CY(.55, .55, .05, 10), 0x00a8ff, 0, .3, 0); P(g, CY(.06, .1, .7, 6), 0x6d7b8a, 0, .6, 0);
+    for (let i = 0; i < 6; i++){ const a = i / 6 * Math.PI * 2; P(g, SP(.06), 0x7fd4ff, Math.cos(a) * .25, 1 - (i % 2) * .15, Math.sin(a) * .25, 0, 0, 0, 1, 1, 1, 0x0066aa); } },
+  kuyu: g => { P(g, new THREE.CylinderGeometry(.55, .55, .5, 10, 1, true), 0x9e9e9e, 0, .25, 0); P(g, CY(.6, .6, .1, 10), 0x7a7a7a, 0, .5, 0); for (const x of [-.55, .55]) P(g, CY(.04, .04, 1.1, 5), 0x6b4a2a, x, 1, 0); P(g, CY(.03, .03, 1.2, 5), 0x6b4a2a, 0, 1.5, 0, 0, 0, Math.PI / 2); P(g, CY(.12, .1, .18, 7), 0x8b5a2b, 0, 1.05, 0); },
+  ates: g => { [[0, .55, 0, .4, 1.1, 0xff3d00], [-.2, .4, .1, .28, .75, 0xff7a00], [.2, .42, -.1, .3, .8, 0xffc400]].forEach(([x, y, z, r, h, c]) => P(g, CO(r, h, 6), c, x, y, z, 0, 0, 0, 1, 1, 1, c));
+    for (let i = 0; i < 4; i++) P(g, CY(.06, .06, .7, 5), 0x5a3a1a, 0, .06, 0, Math.PI / 2, i * .8, 0); },
+  bahce: g => { P(g, CY(.95, .95, .1, 14), 0x34c759, 0, .05, 0); P(g, BX(1.8, .02, .25), 0x0a84ff, 0, .11, .1, 0, .3, 0); OBJ.agac(g);
+    [[.6, .4, 0xff2d55], [-.6, -.3, 0xffcc00], [.4, -.6, 0xaf52de], [-.5, .5, 0xff9500]].forEach(([x, z, c]) => P(g, SP(.08), c, x, .2, z)); },
+  kitap: g => { P(g, BX(.08, .8, .08), 0x8b5a2b, .3, .4, 0, 0, 0, .5); P(g, BX(.08, .8, .08), 0x8b5a2b, -.3, .4, 0, 0, 0, -.5);
+    P(g, BX(.5, .04, .7), 0x0b6e4f, -.24, .82, 0, 0, 0, .25); P(g, BX(.5, .04, .7), 0x0b6e4f, .24, .82, 0, 0, 0, -.25);
+    P(g, BX(.46, .02, .64), 0xfff8e1, -.23, .85, 0, 0, 0, .25); P(g, BX(.46, .02, .64), 0xfff8e1, .23, .85, 0, 0, 0, -.25); },
+  kalem: g => { P(g, CY(.25, .3, .3, 8), 0x1a237e, 0, .15, 0); P(g, CY(.04, .04, 1.1, 6), 0xffb300, .15, .85, 0, 0, 0, -.25); P(g, CO(.04, .12, 6), 0x222222, .02, .28, 0, Math.PI, 0, -.25); },
+  kabe: g => { P(g, BX(1, 1.1, .9), 0x141414, 0, .55, 0); P(g, BX(1.02, .1, .92), 0xd4af37, 0, .85, 0, 0, 0, 0, 1, 1, 1, 0x4a3500); P(g, BX(.2, .4, .02), 0xd4af37, .2, .35, .46); },
+  ev: g => { P(g, BX(1, .7, .8), 0xffe0b2, 0, .35, 0); P(g, CO(.8, .5, 4), 0xd84315, 0, .95, 0, 0, Math.PI / 4, 0); P(g, BX(.22, .38, .02), 0x6d4c41, 0, .19, .41); P(g, BX(.18, .18, .02), 0x64b5f6, .3, .45, .41); },
+  terazi: g => { P(g, CY(.25, .3, .1, 8), 0x8d6e63, 0, .05, 0); P(g, CY(.04, .04, 1.2, 6), 0xd4af37, 0, .65, 0); P(g, BX(1.3, .05, .05), 0xd4af37, 0, 1.25, 0);
+    for (const x of [-.6, .6]){ P(g, CY(.01, .01, .5, 4), 0x999999, x, 1, 0); P(g, CY(.25, .15, .08, 10), 0xd4af37, x, .73, 0); } },
+  altin: g => { P(g, BX(.8, .45, .5), 0x8b4513, 0, .23, 0); P(g, BX(.84, .05, .54), 0xd4af37, 0, .46, 0); for (let i = 0; i < 6; i++) P(g, CY(.12, .12, .04, 10), 0xffd700, (i % 3 - 1) * .26, .5 + Math.floor(i / 3) * .05, (Math.floor(i / 3) - .5) * .15, 0, 0, 0, 1, 1, 1, 0x7a5c00);
+    for (let i = 0; i < 5; i++) P(g, CY(.12, .12, .04, 10), 0xffd700, .65, .02 + i * .045, .2, 0, 0, 0, 1, 1, 1, 0x7a5c00); },
+  yer: g => { P(g, IC(.6, 1), 0x1e88e5, 0, .8, 0); P(g, IC(.62, 0), 0x43a047, 0, .8, 0, .4, .8, .2, .9, .7, 1); },
+  gok: g => { for (let i = 0; i < 7; i++) P(g, TO(.25 + i * .1, .015, Math.PI * 2, 24), [0x40c4ff, 0x448aff, 0x7c4dff, 0x00e5ff, 0x18ffff, 0x536dfe, 0xb388ff][i], 0, .4 + i * .14, 0, Math.PI / 2, 0, 0); P(g, SP(.12), 0xffffff, 0, 1.5, 0, 0, 0, 0, 1, 1, 1, 0xffffff); },
+  asa: g => { P(g, CY(.05, .05, 1.6, 6), 0x6d4c41, 0, .8, 0); P(g, TO(.15, .05, Math.PI), 0x6d4c41, -.15, 1.6, 0); },
+  kapi: g => { for (const x of [-.45, .45]) P(g, BX(.12, 1.2, .15), 0xd4af37, x, .6, 0); P(g, TO(.45, .07, Math.PI, 12), 0xd4af37, 0, 1.2, 0);
+    P(g, BX(.8, 1.15, .04), 0xfff7cc, 0, .58, -.05, 0, 0, 0, 1, 1, 1, 0xffe680); P(g, BX(.4, 1.1, .05), 0x8d5524, .2, .57, .3, 0, -1.1, 0); },
+  dugum: g => { P(g, new THREE.TorusKnotGeometry(.35, .07, 64, 6, 3, 5), 0xc2185b, 0, .8, 0); },
+  ekin: g => { for (let i = 0; i < 9; i++){ const x = (i % 3 - 1) * .2, z = (Math.floor(i / 3) - 1) * .2; P(g, CY(.015, .015, 1, 4), 0xc8a951, x, .5, z, 0, 0, (i % 2 - .5) * .15); P(g, CO(.05, .22, 5), 0xf2c14e, x, 1.08, z); } },
+  yemek: g => { P(g, CY(.7, .7, .06, 12), 0xb5651d, 0, .4, 0); for (let i = 0; i < 4; i++) P(g, CY(.04, .04, .4, 5), 0x8b4513, Math.cos(i * 1.57) * .5, .2, Math.sin(i * 1.57) * .5);
+    P(g, CY(.25, .15, .15, 10), 0xffffff, 0, .5, 0); for (let i = 0; i < 4; i++) P(g, SP(.07), 0x7b3f00, (i - 1.5) * .08, .6, 0); P(g, SP(.18, 8, 5), 0xf0c27b, .4, .48, .2, 0, 0, 0, 1, .4, 1); },
+  namaz: g => { P(g, BX(.7, .03, 1.2), 0xc62828, 0, .02, .2); P(g, BX(.56, .035, 1.06), 0x1565c0, 0, .025, .2); for (const x of [-.4, .4]) P(g, BX(.1, 1, .1), 0x2e7d32, x, .5, -.5);
+    P(g, TO(.4, .06, Math.PI, 12), 0x2e7d32, 0, 1, -.5); P(g, BX(.7, 1, .04), 0xffe082, 0, .5, -.55, 0, 0, 0, 1, 1, 1, 0x8a6d00); },
+  tesbih: g => { for (let i = 0; i < 33; i++){ const a = i / 33 * Math.PI * 2; P(g, SP(.055, 6, 4), 0x00897b, Math.cos(a) * .5, .8 + Math.sin(a) * .5, 0); } P(g, CO(.08, .3, 6), 0xd4af37, 0, .15, 0); P(g, SP(.09), 0xd4af37, 0, .32, 0); },
+  dua: g => { for (const s of [-1, 1]){ const h = new THREE.Group(); P(h, BX(.32, .42, .08), 0xe0a96d); for (let f = 0; f < 4; f++) P(h, BX(.06, .22, .06), 0xe0a96d, -.11 + f * .075, .31, 0);
+    P(h, BX(.07, .16, .06), 0xe0a96d, s * .2, .02, 0, 0, 0, s * -.6); h.position.set(s * .2, .9, 0); h.rotation.set(-.5, 0, s * -.15); g.add(h); }
+    P(g, SP(.08), 0xfff59d, 0, 1.5, 0, 0, 0, 0, 1, 1, 1, 0xffee58); },
+  nur: g => { P(g, CY(.02, .02, .6, 4), 0x9e9e9e, 0, 1.55, 0); P(g, CY(.25, .3, .5, 8), 0xd4af37, 0, 1.05, 0, 0, 0, 0, 1, 1, 1, 0x3a2a00); P(g, SP(.22, 10, 8), 0xfffde7, 0, 1.05, 0, 0, 0, 0, 1, 1, 1, 0xffffff);
+    for (let i = 0; i < 12; i++){ const a = i / 12 * Math.PI * 2; P(g, SP(.04), 0xfff59d, Math.cos(a) * .6, .3 + (i % 4) * .15, Math.sin(a) * .6, 0, 0, 0, 1, 1, 1, 0xffee58); } },
+  yol: g => { for (let i = 0; i < 6; i++) P(g, BX(.45, .05, .3), 0xc8b08a, Math.sin(i * .7) * .3, .03, .9 - i * .35); P(g, CY(.03, .03, .9, 5), 0x333333, Math.sin(5 * .7) * .3, .45, -1); P(g, SP(.12), 0xfff59d, Math.sin(5 * .7) * .3, .95, -1, 0, 0, 0, 1, 1, 1, 0xffeb3b); },
+  kalp: g => { const r = 0xe91e63; P(g, SP(.28, 10, 8), r, -.2, 1, 0, 0, 0, 0, 1, 1, 1, 0x5a0020); P(g, SP(.28, 10, 8), r, .2, 1, 0, 0, 0, 0, 1, 1, 1, 0x5a0020); P(g, CO(.47, .6, 8), r, 0, .62, 0, Math.PI, 0, 0, 1, 1, .6, 0x5a0020); },
+  kum_saati: g => { P(g, CO(.35, .55, 8), 0xbbdefb, 0, .95, 0, Math.PI, 0, 0); P(g, CO(.35, .55, 8), 0xbbdefb, 0, .4, 0); P(g, CO(.25, .25, 8), 0xffca28, 0, .25, 0);
+    for (const y of [.1, 1.25]) P(g, CY(.45, .45, .08, 8), 0x6d4c41, 0, y, 0); for (const a of [0, 2.1, 4.2]) P(g, CY(.03, .03, 1.15, 5), 0x6d4c41, Math.cos(a) * .4, .68, Math.sin(a) * .4); },
+  kalkan: g => { P(g, CY(.6, .6, .1, 10), 0x1565c0, 0, .85, 0, Math.PI / 2, 0, 0); P(g, TO(.6, .05, Math.PI * 2, 20), 0xd4af37, 0, .85, 0); P(g, SP(.14), 0xd4af37, 0, .85, .07); },
+  dag_sabir: g => { P(g, DO(.55), 0x8d8d8d, 0, .5, 0, .3, .5, 0); P(g, CY(.02, .02, .3, 4), 0x2e7d32, .3, 1, .1); P(g, SP(.07), 0xff4081, .3, 1.17, .1); },
+  hat: g => { const t = textTexture((c, w, h) => { c.fillStyle = '#0b6e4f'; c.beginPath(); c.arc(w / 2, h / 2, w / 2 - 4, 0, 7); c.fill(); c.strokeStyle = '#ffd54f'; c.lineWidth = 14; c.stroke();
+      c.fillStyle = '#ffd54f'; c.font = '150px QuranFont, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl'; c.fillText('ٱللَّهُ', w / 2, h / 2 + 20); }, 256, 256);
+    const m = new THREE.Mesh(new THREE.CircleGeometry(.6, 32), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide })); m.position.y = .95; g.add(m);
+    P(g, TO(.62, .05, Math.PI * 2, 28), 0xd4af37, 0, .95, 0); P(g, CY(.04, .04, .35, 5), 0xd4af37, 0, .18, 0); },
+  yildiz8: g => { P(g, BX(.8, .8, .08), 0x00a884, 0, .9, 0); P(g, BX(.8, .8, .08), 0xffb300, 0, .9, 0, 0, 0, Math.PI / 4); P(g, CY(.18, .18, .1, 8), 0xffffff, 0, .9, 0, Math.PI / 2, 0, 0); P(g, CY(.04, .04, .5, 5), 0xd4af37, 0, .25, 0); }
+};
+/* Anahtar kelime kuralları: önce İngilizce (ayet ayet daha kesin), sonra Türkçe meal. Sıra önemli: somut → mecazi. */
+const Lx = '[a-zçğıöşüâîû]*', Bx = '(?:^|[^a-zçğıöşüâîû])';
+const TH = [
+  ['kabe', 'Kâbe', 'Kaaba', 'الكعبة', 'kâbe|kabe|beyt' + Lx + '|bu ev' + Lx + '|mescid-i haram', /kaaba|sacred house|this house|masjid al-haram/],
+  ['fil', 'Fil', 'Elephant', 'فيل', 'fil(?:i|in|ler)?(?![a-zçğıöşü])', /elephant/],
+  ['odun', 'Odun', 'Firewood', 'حطب', 'odun' + Lx, /firewood/],
+  ['ip', 'İp', 'Rope', 'حبل', 'ip(?:i|le|ler)?(?![a-zçğıöşü])|halat' + Lx, /\brope\b/],
+  ['kus', 'Kuşlar', 'Birds', 'طيور', 'kuş' + Lx + '|ebabil|hüdhüd', /\bbirds?\b|hoopoe/],
+  ['tas', 'Taşlar', 'Stones', 'حجارة', 'taşlar' + Lx + '|kaya' + Lx, /\bstones?\b|\brocks?\b/],
+  ['deve', 'Deve', 'Camel', 'جمل', 'deve' + Lx + '|kervan' + Lx + '|yolculuk' + Lx, /camels?\b|caravan/],
+  ['at', 'At', 'Horse', 'خيل', 'atlar' + Lx + '|küheylan', /\bhorses?\b|steeds?\b|chargers\b|racers\b/],
+  ['inek', 'Sığır', 'Cow', 'بقرة', 'inek' + Lx + '|sığır' + Lx + '|buzağı' + Lx, /\bcows?\b|\bcalf\b|cattle/],
+  ['koyun', 'Kurbanlık koyun', 'Sacrificial sheep', 'أضحية', 'koyun(?:lar|u|a)?(?![a-zçğıöşü])|kurban' + Lx, /\bsheep\b|sacrifice|\bram\b/],
+  ['balik', 'Balık', 'Fish', 'سمك', 'balık' + Lx, /\bfish\b|whale/],
+  ['orumcek', 'Örümcek', 'Spider', 'عنكبوت', 'örümcek' + Lx, /spider/],
+  ['ari', 'Arı', 'Bee', 'نحل', 'arı(?:ya|lar|nın)?(?![a-zçğıöşü])', /\bbees?\b/],
+  ['karinca', 'Karınca', 'Ant', 'نمل', 'karınca' + Lx, /\bants?\b/],
+  ['kopek', 'Köpek', 'Dog', 'كلب', 'köpe(?:k|ğ)' + Lx, /\bdogs?\b/],
+  ['esek', 'Eşek', 'Donkey', 'حمار', 'eşe(?:k|ğ)' + Lx + '|katır' + Lx, /donkeys?|\bmules?\b/],
+  ['yemek', 'Sofra (rızık)', 'Food (provision)', 'مائدة', 'rızık' + Lx + '|yedir' + Lx + '|doyur' + Lx + '|yemek' + Lx + '|açlık' + Lx + '|açken', /\bfed\b|\bfeed|food|provision|hunger/],
+  ['gemi', 'Gemi', 'Ship', 'سفينة', 'gemi' + Lx, /\bships?\b|\bark\b/],
+  ['dag', 'Dağlar', 'Mountains', 'جبال', 'dağ(?:lar|ı|a|ın)' + Lx + '|dağ(?![a-zçğıöşü])', /mountains?\b/],
+  ['deniz', 'Deniz', 'Sea', 'بحر', 'deniz' + Lx, /\bseas?\b|ocean/],
+  ['yagmur', 'Yağmur ve bulut', 'Rain and clouds', 'مطر', 'yağmur' + Lx + '|bulut' + Lx, /\brain\b|clouds?\b/],
+  ['ruzgar', 'Rüzgâr', 'Wind', 'ريح', 'rüzgâr' + Lx + '|rüzgar' + Lx + '|fırtına' + Lx, /\bwinds?\b/],
+  ['gunes', 'Güneş (sabah)', 'Sun (dawn)', 'شمس', 'güneş' + Lx + '|sabah' + Lx + '|tan yeri|fecr' + Lx + '|kuşluk', /\bsun\b|dawn|daybreak|morning/],
+  ['ay', 'Ay', 'Moon', 'قمر', 'kamer' + Lx, /\bmoon\b/],
+  ['yildiz', 'Yıldızlar', 'Stars', 'نجوم', 'yıldız' + Lx, /\bstars?\b/],
+  ['gece', 'Gece', 'Night', 'ليل', 'gece' + Lx + '|karanlık' + Lx, /\bnight\b|darkness/],
+  ['hurma', 'Hurma ağacı', 'Date palm', 'نخلة', 'hurma' + Lx, /date[- ]palms?|palm trees?|\bdates\b/],
+  ['uzum', 'Üzüm', 'Grapes', 'عنب', 'üzüm' + Lx + '|bağlar' + Lx, /grapes?|vineyards?/],
+  ['incir', 'İncir ve zeytin', 'Fig and olive', 'التين والزيتون', 'incir' + Lx + '|zeytin' + Lx, /\bfigs?\b|olives?/],
+  ['nar', 'Nar', 'Pomegranate', 'رمان', 'nar(?:lar)?(?![a-zçğıöşü])', /pomegranates?/],
+  ['ekin', 'Ekin ve tohum', 'Crops and seeds', 'زرع', 'ekin' + Lx + '|saman' + Lx + '|tohum' + Lx + '|bitki' + Lx, /straw|crops?|grain|seeds?|plants?|vegetation/],
+  ['agac', 'Ağaç', 'Tree', 'شجرة', 'ağaç' + Lx + '|ağac' + Lx, /\btrees?\b/],
+  ['su', 'Su ve kaynak', 'Water and spring', 'ماء', 'su(?:yu|lar|dan|ya)?(?![a-zçğıöşü])|ırmak' + Lx + '|nehir' + Lx + '|pınar' + Lx + '|kevser', /\bwater\b|rivers?\b|springs?\b|kawthar/],
+  ['kuyu', 'Kuyu', 'Well', 'بئر', 'kuyu' + Lx, /\ba well\b|the well\b/],
+  ['ates', 'Ateş', 'Fire', 'نار', 'ateş' + Lx + '|alev' + Lx + '|cehennem' + Lx, /\bfire\b|flames?\b|\bhell/],
+  ['bahce', 'Cennet bahçesi', 'Garden of Paradise', 'جنة', 'cennet' + Lx + '|bahçe' + Lx, /paradise|gardens?\b/],
+  ['kitap', 'Kitap ve rahle', 'Book on a stand', 'كتاب', 'kitap' + Lx + '|kitab' + Lx + '|sahife' + Lx, /\bbook\b|scripture|qur'an|\bpages\b/],
+  ['kalem', 'Kalem', 'Pen', 'قلم', 'kalem' + Lx, /\bpen\b/],
+  ['terazi', 'Terazi', 'Scales', 'ميزان', 'terazi' + Lx + '|ölç' + Lx + '|tart' + Lx, /scales?\b|measure|weigh/],
+  ['altin', 'Mal ve servet', 'Wealth', 'مال', 'mal(?:ı|lar|ını|ları)?(?![a-zçğıöşü])|servet' + Lx + '|altın' + Lx + '|gümüş' + Lx + '|hazine' + Lx, /\bwealth\b|\bgold\b|silver|treasures?/],
+  ['ev', 'Ev ve şehir', 'House and town', 'بيت', 'ev(?:ler|leri|in|e|i)?(?![a-zçğıöşü])|yurt' + Lx + '|şehir' + Lx + '|belde' + Lx, /\bhouses?\b|\bhomes?\b|\bcity\b|\btowns?\b/],
+  ['asa', 'Asa', 'Staff', 'عصا', 'asa(?:sı|yı|nı)?(?![a-zçğıöşü])|değnek' + Lx, /\bstaff\b/],
+  ['dugum', 'Düğümler', 'Knots', 'عقد', 'düğüm' + Lx, /\bknots\b/],
+  ['kapi', 'Kapı', 'Gate', 'باب', 'kapı' + Lx + '|gir(?:dik|er|me)' + Lx, /\bgates?\b|\bdoors?\b|\benter/],
+  ['yer', 'Yeryüzü', 'The earth', 'الأرض', 'yeryüzü' + Lx + '|arz' + Lx + '|toprak' + Lx, /\bearth\b|\bland\b/],
+  ['gok', 'Yedi kat gök', 'The heavens', 'السماوات', 'gök' + Lx + '|sema' + Lx, /heavens?\b|\bsky\b/],
+  // ---- mecazi / manevi anlamlar: sembol
+  ['namaz', 'Seccade ve mihrap (ibadet)', 'Prayer rug and mihrab (worship)', 'سجادة ومحراب', 'namaz' + Lx + '|secde' + Lx + '|rükû' + Lx + '|kulluk' + Lx + '|ibadet' + Lx + '|tap(?:ar|tı|ma|ıyor)' + Lx, /\bpray|prostrat|\bbow\b|worship/, 1],
+  ['tesbih', 'Tesbih (zikir, hamd)', 'Prayer beads (remembrance, praise)', 'مسبحة', 'tesbih' + Lx + '|zikr' + Lx + '|hamd' + Lx + '|şükr' + Lx + '|şükür' + Lx + '|övg' + Lx, /exalt|glorif|praise|remember|grateful|thank/, 1],
+  ['kapi_tovbe', 'Açık kapı (tövbe, bağışlanma)', 'Open door (repentance)', 'باب التوبة', 'tevbe' + Lx + '|tövbe' + Lx + '|bağışla' + Lx + '|mağfiret' + Lx, /forgiv|repent/, 1],
+  ['dua', 'Açık eller (dua)', 'Open hands (supplication)', 'يدان مرفوعتان', 'dua' + Lx + '|sığın' + Lx + '|yalvar' + Lx + '|dile' + Lx + '|yardım' + Lx, /seek refuge|supplicat|invoke|\bask\b|\bhelp\b/, 1],
+  ['nur', 'Işık (nur, rahmet)', 'Light (mercy)', 'نور', 'nur' + Lx + '|ışık' + Lx + '|rahmet' + Lx + '|merhamet' + Lx + '|rahman' + Lx + '|rahim' + Lx, /\blight\b|mercy|merciful/, 1],
+  ['yol', 'Yol ve fener (hidayet)', 'Path and lantern (guidance)', 'طريق ومصباح', 'yol' + Lx + '|hidayet' + Lx + '|doğru' + Lx, /\bpath\b|\bway\b|\bguid/, 1],
+  ['kalp', 'Kalp (iman, gönül)', 'Heart (faith)', 'قلب', 'kalp' + Lx + '|kalb' + Lx + '|gönül' + Lx + '|gönl' + Lx + '|göğüs' + Lx + '|iman' + Lx + '|inan' + Lx, /hearts?\b|breasts?\b|believ|faith/, 1],
+  ['kum_saati', 'Kum saati (zaman, ahiret)', 'Hourglass (time, hereafter)', 'ساعة رملية', 'gün' + Lx + '|kıyamet' + Lx + '|ahiret' + Lx + '|zaman' + Lx + '|asr' + Lx + '|vakit' + Lx + '|ölüm' + Lx, /\bday\b|\bhour\b|\btime\b|hereafter|death|\bdie/, 1],
+  ['kalkan', 'Kalkan (takva, korunma)', 'Shield (piety, protection)', 'درع', 'takva' + Lx + '|sakın' + Lx + '|kork' + Lx + '|koru' + Lx, /\bfear|righteous|protect|guard/, 1],
+  ['dag_sabir', 'Kaya (sabır, sebat)', 'Rock (patience)', 'صخرة', 'sabr' + Lx + '|sabır' + Lx + '|sebat' + Lx, /patien|steadfast/, 1],
+  ['hat', 'Hat madalyonu (tevhid)', 'Calligraphy medallion (oneness)', 'لوحة خطية', 'allah' + Lx + '|rabb' + Lx + '|ilah' + Lx + '|tektir', /\ballah\b|\blord\b|\bgod\b/, 1],
+  ['yildiz8', 'Sekiz köşeli yıldız (İslami motif)', 'Eight-pointed star (Islamic motif)', 'نجمة ثمانية', null, null, 1]
+].map(([id, tr, en, ar, trx, enx, abs]) => ({ id, label: { tr, en, ar }, tr: trx ? new RegExp(Bx + '(?:' + trx + ')', 'i') : null, en: enx, abs: !!abs }));
+const THEME = Object.fromEntries(TH.map(t => [t.id, t]));
+const objOv = store.get('objs', {}), themeCache = new Map();
+function themeOf(s, a){
+  const k = s.id + ':' + a; if (objOv[k] && THEME[objOv[k]]) return { ...THEME[objOv[k]], manual: true };
+  if (themeCache.has(k)) return themeCache.get(k);
+  const v = s.verses[a - 1], tr = (v.translation || '').toLocaleLowerCase('tr'), en = (v.en || '').toLowerCase();
+  let th = en && TH.find(t => t.en && t.en.test(en));
+  if (!th) th = TH.find(t => t.tr && t.tr.test(tr));
+  th = th || THEME.yildiz8;
+  if (v.en !== undefined || !en) themeCache.set(k, th);
+  return th;
+}
+function buildObj(id){ const g = new THREE.Group(); (OBJ[id] || OBJ.yildiz8)(g); return g; }
+function fitObj(g, size){
+  const b = new THREE.Box3().setFromObject(g), sz = b.getSize(new THREE.Vector3()), k = size / Math.max(sz.x, sz.y, sz.z, .01);
+  g.scale.setScalar(k); const c = b.getCenter(new THREE.Vector3());
+  g.position.set(-c.x * k, -b.min.y * k, -c.z * k);
+}
+
+/* ================= SALON (oda ve bina içinde ortak) ================= */
+const R = { W: 12, H: 5, eye: 1.7, cz: 3 };
+let plaques = [], navBtns = [], yaw = 0, pitch = 0, tYaw = 0, tPitch = 0;
+function roundRect(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function isHidden(p){
+  if (p.kind !== 'room') return false;
+  if (state.mode === 'hide') return !p.revealed;
+  if (state.mode === 'test' && state.test) return !state.test.done && state.test.order.includes(p.i) && state.test.order.indexOf(p.i) >= state.test.k;
+  return false;
+}
+function drawPlaque(p){
+  const { ctx, cvs, i, word } = p, w = 512, h = 256, k = cvs.width / 512;
+  const am = mk(p.s, p.a), hidden = isHidden(p), focused = p.kind === state.view && p.a === state.ayah && i === state.focus;
+  const pinned = (am.wp || []).includes(i), wst = am.ws?.[i];
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cvs.width, cvs.height); ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.fillStyle = hidden ? '#2a3238' : wst ? ST[wst].bg : '#fbf6ea'; roundRect(ctx, 6, 6, w - 12, h - 12, 26); ctx.fill();
+  ctx.lineWidth = focused ? 14 : wst ? 12 : pinned ? 10 : 5; ctx.strokeStyle = focused ? '#e2b857' : wst ? ST[wst].css : pinned ? '#b24dff' : '#8a7a55'; ctx.stroke();
+  ctx.fillStyle = hidden ? '#9aa7b0' : '#6b5c3a'; ctx.font = 'bold 34px system-ui'; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+  ctx.fillText(String(i + 1), w - 28, 20);
+  if (pinned){ ctx.textAlign = 'left'; ctx.fillText('📌', 24, 18); }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (hidden){ ctx.fillStyle = '#e2b857'; ctx.font = 'bold 110px system-ui'; ctx.fillText('؟', w / 2, h / 2 + 6); }
+  else {
+    ctx.direction = 'rtl'; ctx.fillStyle = '#1b2a22';
+    let fs = 150; do { ctx.font = `${fs}px QuranFont, serif`; fs -= 6; } while (ctx.measureText(word).width > w - 60 && fs > 40);
+    ctx.fillText(word, w / 2, h / 2 + 18); ctx.direction = 'ltr';
+  }
+  p.tex.needsUpdate = true;
+}
+const redrawAll = () => plaques.forEach(drawPlaque);
+function makeHall(s, a, res, kind){
+  const group = new THREE.Group(), list = [];
+  const v = s.verses[a - 1], ws = words(v.text), h = hueOf(s.id, a), W = R.W, H = R.H, half = W / 2;
+  const wallM = new THREE.MeshLambertMaterial({ color: col(h, .62, .74), side: THREE.BackSide });
+  const floorTex = textTexture((g, w, hh) => {
+    g.fillStyle = `hsl(${h},55%,34%)`; g.fillRect(0, 0, w, hh);
+    g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 4; for (let i = 0; i <= 8; i++){ g.beginPath(); g.moveTo(i * w / 8, 0); g.lineTo(i * w / 8, hh); g.stroke(); g.beginPath(); g.moveTo(0, i * hh / 8); g.lineTo(w, i * hh / 8); g.stroke(); }
+    g.fillStyle = 'rgba(226,184,87,.9)'; g.font = 'bold 120px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(a, w / 2, hh / 2);
+    g.font = '42px system-ui'; g.direction = S.lang === 'ar' ? 'rtl' : 'ltr'; g.fillText(sName(s), w / 2, hh / 2 + 110);
+  }, kind === 'room' ? 512 : 256, kind === 'room' ? 512 : 256);
+  floorTex.wrapS = THREE.RepeatWrapping; floorTex.repeat.x = -1;
+  // BackSide kutu: dışarıdan bakınca yakın duvar ve tavan kaybolur, salonun içi görünür
+  const mats = [wallM, wallM, new THREE.MeshLambertMaterial({ color: col(h, .5, .88), side: THREE.BackSide }), new THREE.MeshLambertMaterial({ map: floorTex, side: THREE.BackSide }), wallM, wallM];
+  const box = new THREE.Mesh(new THREE.BoxGeometry(W, H, W), mats); box.position.y = H / 2; group.add(box);
+  const pl = new THREE.PointLight(0xfff2d8, kind === 'room' ? 30 : 14, 18); pl.position.set(0, H - 0.4, 0); group.add(pl);
+  const th = themeOf(s, a);
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(.8, .9, .3, 8), new THREE.MeshStandardMaterial({ color: col((h + 180) % 360, .7, .45), flatShading: true })); ped.position.y = .15; group.add(ped);
+  const obj = buildObj(th.id); fitObj(obj, kind === 'room' ? 1.05 : 1.3); obj.position.y += .3;
+  const spin = new THREE.Group(); spin.add(obj); spin.userData.spin = true; group.add(spin); group.userData.theme = th;
+  const walls = [
+    { c: new THREE.Vector3(0, 0, -half + .06), r: new THREE.Vector3(1, 0, 0) }, { c: new THREE.Vector3(-half + .06, 0, 0), r: new THREE.Vector3(0, 0, -1) },
+    { c: new THREE.Vector3(0, 0, half - .06), r: new THREE.Vector3(-1, 0, 0) }, { c: new THREE.Vector3(half - .06, 0, 0), r: new THREE.Vector3(0, 0, 1) }];
+  const n = ws.length, useWalls = n <= 6 ? 1 : 4, per = Math.ceil(n / useWalls);
+  const cols = Math.min(per, 4), rows = Math.ceil(per / cols), usableW = W - 1.2, usableH = H - 1.45;
+  const pw = Math.min(2.6, usableW / cols - 0.15), ph = Math.min(pw / 2, usableH / rows - 0.12), pW = ph * 2;
+  ws.forEach((word, i) => {
+    const wi = Math.floor(i / per), k = i % per, row = Math.floor(k / cols), cIdx = k % cols, inRow = Math.min(cols, per - row * cols), wall = walls[wi];
+    const x = ((inRow - 1) / 2 - cIdx) * (pW + 0.15);
+    const y = 0.95 + usableH - (row + 0.5) * (ph + 0.12) - (usableH - rows * (ph + 0.12)) / 2;
+    const cvs = document.createElement('canvas'); cvs.width = res; cvs.height = res / 2;
+    const tex = new THREE.CanvasTexture(cvs); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(pW, ph), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+    mesh.position.copy(wall.c).addScaledVector(wall.r, x); mesh.position.y = y;
+    mesh.lookAt(mesh.position.clone().add(wall.c.clone().setY(0).normalize().negate()));
+    const p = { i, word, mesh, tex, cvs, ctx: cvs.getContext('2d'), revealed: false, s: s.id, a, kind };
+    mesh.userData.plaque = p; list.push(p); group.add(mesh);
+  });
+  return { group, plaques: list, walls };
+}
+function buildRoom(){
+  disposeGroup(roomG); closeWord();
+  const s = state.surah, a = state.ayah, hall = makeHall(s, a, 512, 'room');
+  roomG.add(hall.group, new THREE.AmbientLight(0xffffff, 0.55)); plaques = hall.plaques;
+  // Her duvarın altında tıklanabilir gezinme düğmeleri
+  navBtns = [];
+  const NAV = [['down', L('▼ Alt kat')], ['bldg', L('🏢 Salondan çık')], ['city', L('🏙 Şehre dön')], ['up', L('Üst kat ▲')]];
+  hall.walls.forEach(wall => NAV.forEach(([act, label], j) => {
+    const dis = (act === 'down' && a <= 1) || (act === 'up' && a >= s.total_verses);
+    const t = textTexture((g, w, hh) => {
+      g.fillStyle = dis ? '#3a3f44' : act === 'city' ? '#2f6f78' : act === 'bldg' ? '#6b5a2a' : '#2c3a46'; roundRect(g, 4, 4, w - 8, hh - 8, 30); g.fill();
+      g.strokeStyle = dis ? '#555' : '#e2b857'; g.lineWidth = 6; g.stroke();
+      g.fillStyle = dis ? '#777' : '#fff'; g.font = 'bold 54px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, w / 2, hh / 2 + 3);
+    }, 512, 128);
+    const b = new THREE.Mesh(new THREE.PlaneGeometry(2.35, .7), new THREE.MeshBasicMaterial({ map: t, transparent: true }));
+    b.position.copy(wall.c).addScaledVector(wall.r, (1.5 - j) * -2.45); b.position.y = .5;
+    b.lookAt(b.position.clone().add(wall.c.clone().setY(0).normalize().negate()));
+    b.userData.nav = dis ? null : act; navBtns.push(b); roomG.add(b);
+  }));
+  state.focus = 0; if (state.mode === 'test') startTest(); else state.test = null;
+  redrawAll(); lookAtPlaque(0, true); renderMarks(); if (state.sheet === 'shDetail') renderDetail(); renderGuide();
+  crumb(); store.set('last', { s: s.id, a });
+}
+function showRoom(){
+  state.view = 'room'; closeWord();
+  cityG.visible = false; bldG.visible = false; roomG.visible = true;
+  scene.background = new THREE.Color(0x000000); scene.fog = null;
+  controls.enabled = false; camera.position.set(0, R.eye, R.cz);
+  buildRoom();
+}
+function lookAtPlaque(i, instant){
+  const p = plaques[i]; if (!p || state.view !== 'room') return;
+  const d = p.mesh.position.clone().sub(new THREE.Vector3(0, R.eye, R.cz));
+  let ty = Math.atan2(-d.x, -d.z); const tp = Math.atan2(d.y, Math.hypot(d.x, d.z));
+  while (ty - yaw > Math.PI) ty -= Math.PI * 2; while (ty - yaw < -Math.PI) ty += Math.PI * 2;
+  tYaw = ty; tPitch = tp; if (instant){ yaw = ty; pitch = tp; }
+}
+function setFocus(i){
+  const old = state.focus; state.focus = Math.max(0, Math.min(plaques.length - 1, i));
+  if (plaques[old]) drawPlaque(plaques[old]); if (plaques[state.focus]) drawPlaque(plaques[state.focus]); lookAtPlaque(state.focus);
+}
+
+/* ---------- işaretler: çalışıyorum / ezberledim / pin ---------- */
+function renderMarks(){
+  const city = state.view === 'city', m = city ? (state.sel ? mk(state.sel, 0) : {}) : (state.surah ? mk(state.surah.id, state.ayah) : {});
+  document.querySelectorAll('[data-mark]').forEach(b => b.classList.toggle('on', b.dataset.mark === 'pin' ? !!m.pin : m.st === b.dataset.mark));
+  document.querySelector('#dMarks [data-mark=pin]').classList.toggle('hidden', city);
+}
+function toggleSt(st){
+  const s = state.surah.id, a = state.ayah, cur = mk(s, a).st;
+  setMark(s, a, { st: cur === st ? undefined : st });
+  if (st === 'e' && cur !== 'e'){ addXP(5); toast(L('✅ {s} {a}. ayet: öğrendim', { s: sName(state.surah), a })); }
+  renderMarks(); paintTower();
+}
+function togglePin(){ const s = state.surah.id, a = state.ayah; setMark(s, a, { pin: !mk(s, a).pin }); renderMarks(); paintTower(); toast(L(mk(s, a).pin ? '📌 Ayet pinlendi' : 'Pin kaldırıldı')); }
+function setWordSt(i, st){
+  const s = state.surah.id, a = state.ayah, ws = { ...(mk(s, a).ws || {}) };
+  ws[i] === st ? delete ws[i] : ws[i] = st; setMark(s, a, { ws });
+  drawPlaque(plaques[i]); renderWordSt(i);
+}
+function renderWordSt(i){ const st = mk(state.surah.id, state.ayah).ws?.[i]; document.querySelectorAll('#wcSt button').forEach(b => b.classList.toggle('on', b.dataset.s === st)); }
+function renderSurahSt(){ renderMarks(); }
+function toggleWordPin(i){
+  const s = state.surah.id, a = state.ayah, wp = new Set(mk(s, a).wp || []);
+  wp.has(i) ? wp.delete(i) : wp.add(i); setMark(s, a, { wp: [...wp].sort((x, y) => x - y) });
+  drawPlaque(plaques[i]); paintTower(); renderWordCardPin(i);
+}
+
+/* ---------- kelime kartı ---------- */
+let wcIndex = -1;
+async function openWord(i){
+  if (!plaques[i]) return;
+  wcIndex = i; const p = plaques[i];
+  $('wcTitle').textContent = L('{s} {a}. ayet · {w}. kelime', { s: sName(state.surah), a: state.ayah, w: i + 1 }); $('wcAr').textContent = p.word;
+  $('wcTr').textContent = L('Anlam yükleniyor…'); $('wcEn').textContent = ''; renderWordCardPin(i); renderWordSt(i);
+  openSheet('shWord');
+  try {
+    const wm = await wordMeanings(state.surah.id, state.ayah), w = wm.length === plaques.length ? wm[i] : null;
+    if (wcIndex !== i) return;
+    $('wcTr').textContent = w ? (S.lang === 'en' ? `EN: ${w.en}` : `🇹🇷 ${w.tr}`) : L('Kelime bölümlemesi eşleşmedi'); $('wcEn').textContent = w ? (S.lang === 'en' ? `TR: ${w.tr}` : `EN: ${w.en}`) : '';
+  } catch { if (wcIndex === i) $('wcTr').textContent = L(SELF ? 'Kelime anlamı yüklenemedi' : 'Kelime anlamları kendi sunucunda çalışır (önizleme dış bağlantıları engelliyor)'); }
+}
+function renderWordCardPin(i){ const on = (mk(state.surah.id, state.ayah).wp || []).includes(i); $('wcPin').classList.toggle('on', on); $('wcPin').textContent = L(on ? '📌 Pinli' : '📌 Pinle'); }
+function closeWord(){ wcIndex = -1; if (state.sheet === 'shWord') closeSheets(); }
+function playWord(i){ stopAudio(); return playUrl(WORD_AUDIO(state.surah.id, state.ayah, i + 1)); }
+
+/* ---------- sekmeler: meal / tefsir / kelimeler ---------- */
+const TAB_INFO = {
+  mtr: { src: 'Türkçe meal · quran-json', lang: 'tr' }, men: { src: 'English · Saheeh International', lang: 'en' },
+  ttr: { src: 'El-Muhtasar fi’t-Tefsîr (TR) · QuranEnc', lang: 'tr' }, ten: { src: 'Al-Mukhtasar (EN) · QuranEnc', lang: 'en' },
+  tar: { src: 'المختصر في التفسير · QuranEnc', lang: 'ar' }, wbw: { src: 'Kelime kelime · Quran.com', lang: null }
+};
+let tabText = '';
+async function renderTab(){
+  const t = state.tab, s = state.surah, a = state.ayah, v = s.verses[a - 1], body = $('tabBody');
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  $('tabSrc').textContent = L(TAB_INFO[t].src); $('speakBtn').classList.toggle('hidden', !TAB_INFO[t].lang);
+  body.classList.toggle('ar', t === 'tar'); body.dir = t === 'tar' ? 'rtl' : 'ltr';
+  const set = txt => { if (state.tab === t && state.ayah === a){ tabText = txt; body.textContent = txt; } };
+  body.textContent = '…'; tabText = '';
+  try {
+    if (t === 'mtr') set(`${a}. ${v.translation}`);
+    else if (t === 'men'){ await ensureEN(s); set(`${a}. ${v.en}`); }
+    else if (TAFSIR[t]) set(await tafsir(TAFSIR[t], s.id, a));
+    else {
+      const wm = await wordMeanings(s.id, a); if (state.tab !== 'wbw' || state.ayah !== a) return;
+      body.textContent = ''; const grid = document.createElement('div'); grid.className = 'wlist';
+      wm.forEach((w, i) => { const b = document.createElement('button'); const ar = document.createElement('span'); ar.className = 'ar'; ar.textContent = w.ar;
+        const sm = document.createElement('small'); sm.textContent = `${i + 1}. ${w.tr} · ${w.en}`; b.append(ar, sm);
+        b.onclick = () => { setFocus(i); playWord(i).catch(() => toast(L(AUDIO_HELP))); }; grid.appendChild(b); });
+      body.appendChild(grid);
+    }
+  } catch { set(L(SELF ? 'Yüklenemedi, bağlantını kontrol et.' : 'Bu içerik çevrimiçi kaynaktan gelir. Claude önizlemesi dış bağlantıları engelliyor; kendi sunucunda (hafiz.ortakofis.org) tam çalışır.')); }
+}
+
+/* ---------- modlar ---------- */
+function setMode(m, quiet){
+  state.mode = m; stopTour();
+  plaques.forEach(p => p.revealed = false);
+  if (m === 'test') startTest(); else state.test = null;
+  if (m === 'hide' && !quiet) toast(L('Kelimeler kapandı. Hatırla, ▶ İleri ile aç'));
+  redrawAll(); setFocus(0); renderGuide();
+}
+function startTest(){
+  const wp = mk(state.surah.id, state.ayah).wp || [];
+  const order = $('pinOnly').checked && wp.length ? [...wp] : plaques.map(p => p.i);
+  state.test = { k: 0, miss: 0, order, done: false }; redrawAll(); renderTest(); renderGuide();
+}
+function renderTest(){
+  const t = state.test, ws = plaques.map(p => p.word);
+  if (t.k >= t.order.length){ finishTest(); return; }
+  const idx = t.order[t.k]; setFocus(idx);
+  $('testInfo').textContent = L('{i}. kelime hangisi? ({k}/{n} · hata: {m})', { i: idx + 1, k: t.k + 1, n: t.order.length, m: t.miss });
+  const pool = [...new Set(state.surah.verses.flatMap(v => words(v.text)))].filter(w => w !== ws[idx]);
+  const opts = [ws[idx]];
+  while (opts.length < 4 && pool.length){ const w = pool.splice(Math.floor(Math.random() * pool.length), 1)[0]; if (!opts.includes(w)) opts.push(w); }
+  opts.sort(() => Math.random() - .5);
+  const box = $('opts'); box.innerHTML = '';
+  opts.forEach(w => {
+    const b = document.createElement('button'); b.textContent = w;
+    b.onclick = () => {
+      if (w === ws[idx]){ b.classList.add('ok'); t.k++; drawPlaque(plaques[idx]); setTimeout(renderTest, 250); }
+      else { b.classList.add('bad'); t.miss++; b.disabled = true; $('testInfo').textContent = L('{i}. kelime hangisi? ({k}/{n} · hata: {m})', { i: idx + 1, k: t.k + 1, n: t.order.length, m: t.miss }); }
+    };
+    box.appendChild(b);
+  });
+}
+function finishTest(){
+  const t = state.test, s = state.surah.id, a = state.ayah, full = t.order.length === plaques.length;
+  t.done = true;
+  if (full) setMark(s, a, { st: t.miss === 0 ? 'e' : t.miss >= 3 ? 'z' : 'c' });
+  const xp = t.order.length * (t.miss === 0 ? 3 : 1); addXP(xp);
+  redrawAll(); renderMarks(); paintTower();
+  $('testInfo').textContent = t.miss === 0 ? L(full ? 'Hatasız! Ayet öğrenildi (+{x} XP)' : 'Pinli kelimeler hatasız (+{x} XP)', { x: xp }) : L('{m} hata (+{x} XP)', { m: t.miss, x: xp });
+  const box = $('opts'); box.innerHTML = '';
+  const mkb = (txt, fn) => { const b = document.createElement('button'); b.textContent = txt; b.style.fontFamily = 'inherit'; b.style.fontSize = '1em'; b.onclick = fn; return b; };
+  box.append(mkb(L('↺ Tekrar'), startTest), mkb(L('▶ İleri'), next));
+  toast(t.miss === 0 ? L('🏆 Aferin! +{x} XP', { x: xp }) : `+${xp} XP`);
+  if (surahDone(s, state.surah.total_verses) === state.surah.total_verses) toast(L('🎉 {s} binası tamamlandı!', { s: sName(state.surah) }));
+  renderGuide();
+}
+/* ---------- sesli yürüyüş turu: her kelimede kelime sesi ---------- */
+function stopTour(){ if (state.tour){ state.tour = 0; $('tourBtn').classList.remove('on'); $('tourBtn').textContent = L('🚶 Sesli tur'); stopAudio(); } }
+async function toggleTour(){
+  if (state.tour){ stopTour(); return; }
+  if (state.mode === 'test') setMode('study');
+  const tok = state.tour = Date.now(); $('tourBtn').classList.add('on'); $('tourBtn').textContent = L('Turu durdur');
+  let audioOk = true;
+  for (let i = 0; i < plaques.length; i++){
+    if (state.tour !== tok) return;
+    if (state.mode === 'hide'){ plaques[i].revealed = true; }
+    setFocus(i);
+    const wait = new Promise(r => setTimeout(r, 1300));
+    if (audioOk){ try { await Promise.all([playWord(i), wait]); } catch { audioOk = false; await wait; } } else await wait;
+  }
+  if (state.tour === tok){ stopTour(); toast(L(audioOk ? 'Tur bitti. Şimdi Gizle ile dene.' : 'Tur bitti (kelime sesi bu önizlemede kapalı).')); }
+}
+async function recite(){ stopAudio(); try { await playUrl(RECITE(state.surah.id, state.ayah)); } catch { toast(L(AUDIO_HELP)); } }
+async function arThenTr(){
+  stopAudio(); const tok = playToken, v = state.surah.verses[state.ayah - 1];
+  try { await playUrl(RECITE(state.surah.id, state.ayah)); } catch { toast(L(AUDIO_HELP)); }
+  if (tok !== playToken) return;
+  try {
+    let txt = v.translation, lang = 'tr';
+    if (S.lang === 'en'){ await ensureEN(state.surah); txt = v.en; lang = 'en'; }
+    else if (S.lang === 'ar'){ txt = await tafsir(TAFSIR.tar, state.surah.id, state.ayah); lang = 'ar'; }
+    if (tok === playToken) await speak(txt, lang);
+  } catch { toast(L('Bu cihazda bu dil için ses motoru yok')); }
+}
+
+/* ---------- listelerim ---------- */
+function openLists(){ renderLists(); openSheet('shLists'); }
+function renderLists(){
+  document.querySelectorAll('#listSeg button').forEach(b => b.classList.toggle('on', b.dataset.l === state.list));
+  const body = $('listBody'); body.innerHTML = ''; const LS = state.list;
+  const keys = Object.keys(marks).map(k => k.split(':').map(Number)).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
+  const rows = [];
+  keys.forEach(([s, a]) => {
+    const m = mk(s, a), name = sName(META[s - 1]);
+    if (a === 0){ if (m.st === LS) rows.push({ s, a: 1, t: L('{s} (tüm sure)', { s: name }), d: ST[LS].i }); return; }
+    if (LS === 'pin'){ if (m.pin || m.wp) rows.push({ s, a, t: L('{s} {a}. ayet', { s: name, a }), d: [m.pin ? L('ayet') : '', m.wp ? L('kelime {w}', { w: m.wp.map(i => i + 1).join(', ') }) : ''].filter(Boolean).join(' · '), w: m.wp?.[0] }); return; }
+    if (m.st === LS) rows.push({ s, a, t: L('{s} {a}. ayet', { s: name, a }), d: L('ayet') });
+    const wl = Object.entries(m.ws || {}).filter(([, v]) => v === LS).map(([k]) => +k);
+    if (wl.length) rows.push({ s, a, t: L('{s} {a}. ayet', { s: name, a }), d: L('kelime {w}', { w: wl.map(i => i + 1).join(', ') }), w: wl[0] });
+  });
+  if (!rows.length){ const d = document.createElement('div'); d.className = 'mut'; d.textContent = L('Henüz kayıt yok. Salonda ayet düğmelerini, kelimeye dokununca açılan kartı kullan.'); body.appendChild(d); return; }
+  rows.forEach(x => {
+    const b = document.createElement('button'), l = document.createElement('span'), rr = document.createElement('span');
+    l.textContent = x.t; rr.className = 'mut'; rr.textContent = x.d; b.append(l, rr);
+    if (LS !== 'pin') b.style.borderInlineStart = `4px solid ${ST[LS].css}`;
+    b.onclick = async () => { closeSheets(); if (await enterBuilding(x.s, x.a)){ showRoom(); if (x.w !== undefined) setFocus(x.w); } };
+    body.appendChild(b);
+  });
+}
+
+/* ---------- bilgi menüsü ---------- */
+const INFO = {
+  about: [
+    ['h', 'Bismillâhirrahmânirrahîm'],
+    ['p', 'Hafız Sarayı; çocuklara, hafız adaylarına ve yaşlılarımıza Kur’an-ı Kerîm’i, Allah’ı ve İslâm’ı daha kolay anlatabilmek için yola çıkmış, hayır amaçlı bir çalışmadır. Bir kitap yazar gibi, bu sefer son teknolojiyle: her sure bir bina, her ayet bir kat, her kelime o kattaki salonun duvarında.'],
+    ['p', 'Şirk koşmaktan, bilerek ya da bilmeyerek hata yapmaktan Allah’a sığınırız. Bu uygulama bir öğrenme ve tekrar aracıdır; bir hocanın, bir hafızın yerini tutmaz. Ezberinizi mutlaka bir hocaya dinletin.'],
+    ['p', 'Bir hata görürseniz lütfen bize bildirin; düzeltmek bizim için bir borçtur.'],
+    ['p', 'İletişim: izmgamestudios@gmail.com · IZM Game Studios / Ortak Ofis']
+  ],
+  use: [
+    ['h', 'En kolay yol: hep ▶ İleri'],
+    ['p', 'Alttaki büyük ▶ İleri düğmesi seni adım adım götürür: sure seç → binaya gir → salona gir → kelimeleri tek tek oku → kendini dene → üst kata çık.'],
+    ['h', 'Kumanda'],
+    ['p', 'Sağ alttaki ◀ ▶ ▲ ▼ ve OK her yerde çalışır. Şehirde ◀▶ bina, ▲▼ mahalle seçer. Binada ▲▼ kat değiştirir, ◀▶ binanın etrafında döndürür. Salonda ◀ sıradaki kelime (Arapça sağdan sola okunur), ▲▼ kat. ⬅ Geri bir önceki yere döner. Bilgisayarda ok tuşları, Enter ve Esc aynı işi yapar.'],
+    ['h', 'Serbest gezinme'],
+    ['p', 'Menü → Ayarlar → Serbest gezinme. Sol alttaki çubukla yürü ya da uç, ⤒ ⤓ ile yüksel ve alçal, ekranı sürükleyerek etrafa bak. Bilgisayarda W A S D.'],
+    ['h', 'Renkler'],
+    ['p', '✅ Yeşil: öğrendim · 📖 Turkuaz: çalışıyorum · 🔴 Kırmızı: zorlanıyorum · 📌 Mor: pinli. Sureye, ayete ve tek tek kelimeye renk verebilirsin; tekrar dokununca kalkar. Testte 3 ve üzeri hata ayeti kırmızı yapar.'],
+    ['h', 'Salon nesneleri'],
+    ['p', 'Ayet somut bir şeyden bahsediyorsa (fil, gemi, dağ, yağmur…) salonda onun basit, lowpoly bir modeli durur. Soyut ve manevi anlamlar sembolle gösterilir: rahmet için ışık, hidayet için yol ve fener, zaman ve ahiret için kum saati, zikir için tesbih, tövbe için açık kapı, tevhid için hat madalyonu. Allah, peygamberler ve insanlar tasvir edilmez. Nesneyi Özellikler’den değiştirebilirsin.'],
+    ['h', 'Sesler'],
+    ['p', 'Tilavet Mishary Alafasy (erkek kâri). Meal ve tefsir, cihazın erkek sesiyle okunur. Kur’an metni yapay sesle okutulmaz.']
+  ],
+  open: [
+    ['h', 'Açık kaynak'],
+    ['p', 'Hafız Sarayı açık kaynak olarak geliştirilecek; kod herkesin incelemesine, düzeltmesine ve katkısına açık olacak. Amaç ticari değil, hayırdır.'],
+    ['h', 'Kaynaklar ve lisanslar'],
+    ['p', 'Arapça metin, Türkçe ve İngilizce meal: quran-json (CC BY 4.0), metin King Fahd/QuranEnc Uthmani.'],
+    ['p', 'Nüzul sırası ve cüz bilgisi: quran-meta (MIT).'],
+    ['p', 'Tefsir: El-Muhtasar fi’t-Tefsîr, Türkçe/İngilizce/Arapça, QuranEnc.com.'],
+    ['p', 'Kelime anlamları ve kelime sesleri: Quran.com. Tilavet: EveryAyah.com, Mishary Alafasy.'],
+    ['p', 'Hat: Scheherazade New (SIL Open Font License). 3D: three.js (MIT).'],
+    ['p', 'İlerleme kayıtların yalnızca bu cihazda, tarayıcında tutulur.']
+  ],
+  call: [
+    ['h', 'Değerli ilahiyatçılarımıza davet'],
+    ['c', 'Bu hayırlı işi sağlam bir temele oturtmak istiyoruz. İlahiyat fakültesi mezunu hocalarımızdan, hafızlarımızdan ve din eğitimcilerimizden; meal ve tefsir seçimi, çocuklara ve yaşlılara uygun anlatım, ezber yöntemi ve içerik denetimi konularında danışmanlık vermek isteyenleri saygıyla aramıza bekliyoruz.'],
+    ['p', 'Katkınız; bir hatayı bildirmek, bir sureyi gözden geçirmek ya da düzenli danışmanlık olabilir. Bu çalışmayı sadaka-i câriye niyetiyle yürütüyoruz; katkınız da bu niyete ortaktır.'],
+    ['p', 'Bize yazın: izmgamestudios@gmail.com (konu: Hafız Sarayı danışmanlık)']
+  ]
+};
+function renderInfo(){
+  document.querySelectorAll('#infoSeg button').forEach(b => b.classList.toggle('on', b.dataset.i === state.info));
+  const body = $('infoBody'); body.innerHTML = '';
+  ({ tr: INFO, en: INFO_EN, ar: INFO_AR }[S.lang] || INFO)[state.info].forEach(([k, t]) => { const el = document.createElement(k === 'h' ? 'h3' : 'p'); if (k === 'c') el.className = 'call'; el.textContent = t; body.appendChild(el); });
+  if (state.info === 'about' || state.info === 'call'){
+    const a = document.createElement('a'); a.href = 'mailto:izmgamestudios@gmail.com?subject=Haf%C4%B1z%20Saray%C4%B1'; a.textContent = L('✉️ E-posta gönder'); a.style.color = 'var(--acc)'; body.appendChild(a);
+  }
+}
+
+/* ================= ZAMAN ÇİZELGESİ: olay ve yıl bazlı ayet atıfları (kaynaklı) ================= */
+const TDV = 'https://islamansiklopedisi.org.tr/';
+const EVENTS = [
+  { y: '570', h: '—', n: ['Fil Vak‘ası', 'Year of the Elephant', 'عام الفيل'], r: [[105, 1]], src: ['TDV İslâm Ansiklopedisi: Ashâbü’l-fîl', TDV + 'arama/ashabul-fil'] },
+  { y: '610', h: '—', n: ['İlk vahiy', 'First revelation', 'أول الوحي'], r: [[96, 1]], src: ['TDV İslâm Ansiklopedisi: Vahiy', TDV + 'arama/vahiy'] },
+  { y: '~621', h: '—', n: ['İsrâ ve Mi‘rac', 'The Night Journey', 'الإسراء والمعراج'], r: [[17, 1], [53, 13]], src: ['TDV İslâm Ansiklopedisi: İsrâ', TDV + 'arama/isra'] },
+  { y: '622', h: '1', n: ['Hicret', 'The Hijra', 'الهجرة'], r: [[9, 40]], src: ['TDV İslâm Ansiklopedisi: Hicret', TDV + 'arama/hicret'] },
+  { y: '624', h: '2', n: ['Kıblenin değişmesi', 'Change of the qibla', 'تحويل القبلة'], r: [[2, 144]], src: ['TDV İslâm Ansiklopedisi: Kıble', TDV + 'arama/kible'] },
+  { y: '624', h: '2', n: ['Bedir Gazvesi', 'Battle of Badr', 'غزوة بدر'], r: [[3, 123], [8, 9]], src: ['TDV İslâm Ansiklopedisi: Bedir Gazvesi (M. Fayda)', TDV + 'bedir-gazvesi'] },
+  { y: '625', h: '3', n: ['Uhud Gazvesi', 'Battle of Uhud', 'غزوة أحد'], r: [[3, 121], [3, 152]], src: ['TDV İslâm Ansiklopedisi: Uhud Gazvesi', TDV + 'arama/uhud'] },
+  { y: '627', h: '5', n: ['Hendek Gazvesi', 'Battle of the Trench', 'غزوة الخندق'], r: [[33, 9]], src: ['TDV İslâm Ansiklopedisi: Hendek Gazvesi (M. Hamîdullah)', TDV + 'hendek-gazvesi'] },
+  { y: '628', h: '6', n: ['Hudeybiye Antlaşması', 'Treaty of Hudaybiyyah', 'صلح الحديبية'], r: [[48, 1], [48, 18], [48, 27]], src: ['TDV İslâm Ansiklopedisi: Hudeybiye Antlaşması (M. Hamîdullah)', TDV + 'hudeybiye-antlasmasi'] },
+  { y: '630', h: '8', n: ['Mekke’nin fethi', 'Conquest of Mecca', 'فتح مكة'], r: [[110, 1]], src: ['TDV İslâm Ansiklopedisi: Mekke', TDV + 'arama/mekke'] },
+  { y: '630', h: '8', n: ['Huneyn Gazvesi', 'Battle of Hunayn', 'غزوة حنين'], r: [[9, 25]], src: ['TDV İslâm Ansiklopedisi: Huneyn Gazvesi', TDV + 'arama/huneyn'] },
+  { y: '630', h: '9', n: ['Tebük Gazvesi', 'Expedition of Tabuk', 'غزوة تبوك'], r: [[9, 117]], src: ['TDV İslâm Ansiklopedisi: Tebük Gazvesi (İ. Yiğit)', TDV + 'tebuk-gazvesi'] },
+  { y: '632', h: '10', n: ['Veda Haccı', 'Farewell Pilgrimage', 'حجة الوداع'], r: [[5, 3]], src: ['TDV İslâm Ansiklopedisi: Veda Haccı', TDV + 'arama/veda'] }
+];
+const GROUP_SRC = [
+  ['Nüzul sırası: Kahire (Kral Fuad) Mushafı, 1924 · quran-meta (MIT)', 'https://www.npmjs.com/package/quran-meta'],
+  ['Cüz, Mekkî/Medenî: quran-meta · quran-json (CC BY 4.0)', 'https://github.com/risan/quran-json'],
+  ['Olay–yıl bilgileri: TDV İslâm Ansiklopedisi', 'https://islamansiklopedisi.org.tr/']
+];
+const evName = e => e.n[{ tr: 0, en: 1, ar: 2 }[S.lang]];
+const yearLabel = e => e.h === '—' ? `${e.y}` : `${e.y} · ${S.lang === 'ar' ? e.h + ' هـ' : S.lang === 'en' ? 'AH ' + e.h : 'H. ' + e.h}`;
+function openTimeline(){ renderTimeline(); openSheet('shTime'); }
+function renderTimeline(){
+  const box = $('tlBody'); box.innerHTML = '';
+  const note = document.createElement('div'); note.className = 'mut'; note.textContent = L('Yıllar yaklaşıktır. Ayet–olay bağlantıları siyer ve tefsir kaynaklarında yaygın kabul gören ilişkilerdir; ayrıntı için kaynağa bakın.'); box.appendChild(note);
+  EVENTS.forEach(e => {
+    const card = document.createElement('div'); card.className = 'tl';
+    const yr = document.createElement('div'); yr.className = 'yr'; yr.textContent = yearLabel(e);
+    const t = document.createElement('b'); t.textContent = evName(e);
+    const refs = document.createElement('div'); refs.className = 'row';
+    e.r.forEach(([s, a]) => { const b = document.createElement('button'); b.textContent = `📍 ${sName(META[s - 1])} ${s}:${a}`;
+      b.onclick = async () => { closeSheets(); if (await enterBuilding(s, a)) showRoom(); }; refs.appendChild(b); });
+    const src = document.createElement('a'); src.href = e.src[1]; src.target = '_blank'; src.rel = 'noopener'; src.textContent = `${L('Kaynak')}: ${e.src[0]}`; src.className = 'mut';
+    card.append(yr, t, refs, src); box.appendChild(card);
+  });
+  const h = document.createElement('div'); h.className = 'mut'; h.style.cssText = 'font-weight:800;margin-top:8px'; h.textContent = L('Gruplamaların kaynağı'); box.appendChild(h);
+  GROUP_SRC.forEach(([t, u]) => { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t; a.className = 'mut'; box.appendChild(a); });
+}
+
+/* ================= GRUPLAMALAR ================= */
+const LAYOUTS = [['mushaf', 'Mushaf'], ['nuzul', 'Nüzul'], ['cuz', 'Cüz'], ['az', 'A–Z'], ['mekke', 'Mekkî / Medenî'], ['uzunluk', 'Uzunluk'], ['durum', 'Durum'], ['olay', 'Olaylar']];
+function surahStatus(m){
+  const own = mk(m.id, 0).st; if (own) return own;
+  const n = m.total_verses, e = surahDone(m.id, n);
+  if (e === n) return 'e'; if (surahCount(m.id, n, x => x.st === 'z')) return 'z'; if (e || surahCount(m.id, n, x => x.st === 'c')) return 'c'; return null;
+}
+function groupsFor(mode){
+  const chunk = (list, f, size = 10) => { const g = []; for (let i = 0; i < list.length; i += size) g.push({ label: f(i + 1, Math.min(i + size, list.length)), ids: list.slice(i, i + size).map(m => m.id) }); return g; };
+  if (mode === 'mushaf') return chunk(META, (a, b) => `${a}–${b}`);
+  if (mode === 'nuzul') return chunk([...META].sort((x, y) => x.rev - y.rev), (a, b) => L('Nüzul {a}–{b}', { a, b }));
+  if (mode === 'cuz'){
+    const starts = [...new Set(META.map(m => m.juz))].sort((a, b) => a - b);
+    return starts.map((z, i) => { const e = (starts[i + 1] || 31) - 1; return { label: z === e ? L('{z}. Cüz', { z }) : L('{z}–{e}. Cüz', { z, e }), ids: META.filter(m => m.juz === z).map(m => m.id) }; });
+  }
+  if (mode === 'mekke'){
+    const byRev = [...META].sort((x, y) => x.rev - y.rev);
+    return [...chunk(byRev.filter(m => m.type === 'meccan'), (a, b) => L('Mekkî {a}–{b}', { a, b }), 12), ...chunk(byRev.filter(m => m.type !== 'meccan'), (a, b) => L('Medenî {a}–{b}', { a, b }), 12)];
+  }
+  if (mode === 'uzunluk') return [['Kısa (1–20 ayet)', m => m.total_verses <= 20], ['Orta (21–100 ayet)', m => m.total_verses > 20 && m.total_verses <= 100], ['Uzun (100+ ayet)', m => m.total_verses > 100]]
+    .map(([l, f]) => ({ label: L(l), ids: META.filter(f).map(m => m.id) }));
+  if (mode === 'durum'){
+    const g = ['z', 'c', 'e'].map(k => ({ label: L(['🔴 Zorlanıyorum', '📖 Çalışıyorum', '✅ Öğrendim'][['z', 'c', 'e'].indexOf(k)]), ids: META.filter(m => surahStatus(m) === k).map(m => m.id) })).filter(x => x.ids.length);
+    return [...g, ...chunk(META.filter(m => !surahStatus(m)), (a, b) => L('Yeni {a}–{b}', { a, b }), 20)];
+  }
+  if (mode === 'olay'){
+    const used = new Set(), g = [];
+    EVENTS.forEach(e => { const ids = [...new Set(e.r.map(([s]) => s))].filter(s => !used.has(s)); ids.forEach(s => used.add(s)); if (ids.length) g.push({ label: `${e.y} · ${evName(e)}`, ids }); });
+    const rest = [...META].sort((x, y) => x.rev - y.rev).filter(m => !used.has(m.id));
+    return [...g, ...chunk(rest.filter(m => m.type === 'meccan'), (a, b) => L('Diğer Mekkî {a}–{b}', { a, b }), 15), ...chunk(rest.filter(m => m.type !== 'meccan'), (a, b) => L('Diğer Medenî {a}–{b}', { a, b }), 15)];
+  }
+  const key = m => S.lang === 'en' ? m.transliteration.replace(/^(Al|An|Ar|As|At|Ad|Adh|Ash|Az)-/, '').replace(/^'/, '') : S.lang === 'ar' ? m.name.replace(/^ال/, '') : m.translation;
+  const sorted = [...META].sort((x, y) => key(x).localeCompare(key(y), S.lang));
+  const first = m => { const k = key(m); return S.lang === 'tr' ? trUp(k) : k.charAt(0).toLocaleUpperCase(S.lang); };
+  const g = new Map(); sorted.forEach(m => { const c = first(m); if (!g.has(c)) g.set(c, []); g.get(c).push(m.id); });
+  return [...g].map(([label, ids]) => ({ label, ids }));
+}
+function renderLayoutChips(){
+  const box = $('layoutSeg'); box.innerHTML = '';
+  LAYOUTS.forEach(([k, l]) => { const b = document.createElement('button'); b.textContent = L(l); b.classList.toggle('on', state.layout === k); b.onclick = () => setLayout(k); box.appendChild(b); });
+}
+
+/* ================= YEDEK: .hfztdz dışa / içe aktar ================= */
+function backupObj(){
+  return { format: 'hfztdz', app: 'Hafız Sarayı', maker: 'IZM Game Studios · Teknodoz', version: 1, exported: new Date().toISOString(),
+    marks, stats, objs: objOv, settings: S, last: store.get('last', null), layout: state.layout, cut: state.cut };
+}
+let importArm = false;
+function openData(){ $('dataOut').value = JSON.stringify(backupObj(), null, 1); importArm = false; $('dataIn').value = ''; $('doImport').textContent = L('✔ İçe aktar'); openSheet('shData'); }
+async function copyBackup(){
+  try { await navigator.clipboard.writeText($('dataOut').value); toast(L('Kopyalandı')); }
+  catch { $('dataOut').select(); toast(L('Kopyalanamadı; metni elle seç')); }
+}
+async function downloadBackup(){
+  const filename = `hafiz-sarayi-${todayStr(new Date())}.hfztdz`, data = $('dataOut').value;
+  try {
+    const dl = window.claude?.use ? await window.claude.use('downloads') : null;     // Claude artifact: izinli indirme
+    if (dl){ await dl.save({ filename, data }); return; }
+    if (SELF){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); return; }
+    toast(L('İndirme bu önizlemede engelli; 📋 Kopyala’yı kullan'));
+  } catch { toast(L('İndirme bu önizlemede engelli; 📋 Kopyala’yı kullan')); }
+}
+function doImport(){
+  let j; try { j = JSON.parse($('dataIn').value); } catch { toast(L('Geçersiz yedek dosyası')); return; }
+  if (!j || j.format !== 'hfztdz' || typeof j.marks !== 'object'){ toast(L('Geçersiz yedek dosyası')); return; }
+  if (!importArm){ importArm = true; $('doImport').textContent = L('Bu cihazdaki ilerleme dosyadakiyle değiştirilecek. Emin misin? Tekrar bas.'); return; }
+  importArm = false;
+  for (const k in marks) delete marks[k];
+  for (const [k, v] of Object.entries(j.marks)) if (/^\d+:\d+$/.test(k) && v && typeof v === 'object'){
+    const m = {}; if (['e', 'c', 'z'].includes(v.st)) m.st = v.st; if (v.pin) m.pin = true;
+    if (Array.isArray(v.wp)) m.wp = v.wp.filter(Number.isInteger); if (v.ws && typeof v.ws === 'object') m.ws = Object.fromEntries(Object.entries(v.ws).filter(([, x]) => ['e', 'c', 'z'].includes(x)));
+    marks[k] = m;
+  }
+  saveMarks();
+  if (j.stats && typeof j.stats === 'object'){ stats.xp = +j.stats.xp || 0; stats.streak = +j.stats.streak || 0; stats.lastDay = typeof j.stats.lastDay === 'string' ? j.stats.lastDay : null; store.set('stats', stats); }
+  if (j.objs && typeof j.objs === 'object'){ for (const k in objOv) delete objOv[k]; for (const [k, v] of Object.entries(j.objs)) if (THEME[v]) objOv[k] = v; store.set('objs', objOv); themeCache.clear(); }
+  if (j.settings && typeof j.settings === 'object') for (const k of ['free', 'big', 'autoAudio', 'pad', 'labels', 'signs', 'flags', 'lang']) if (k in j.settings) S[k] = k === 'lang' ? (LANGS[j.settings.lang] ? j.settings.lang : S.lang) : !!j.settings[k];
+  saveS(); if (j.last) store.set('last', j.last);
+  renderChips(); applySettings(); setLang(S.lang); paintCity(); if (glassMesh && state.surah) paintTower();
+  toast(L('İçe aktarıldı: {n} kayıt', { n: Object.keys(marks).length })); closeSheets();
+}
+{
+  const f = document.getElementById('dataFile');
+  f.onchange = () => { const file = f.files[0]; if (!file) return; const r = new FileReader(); r.onload = () => { $('dataIn').value = r.result; importArm = false; }; r.readAsText(file); };
+}
+
+/* ================= salon nesnesini elle seçme ================= */
+function renderObjSelect(){
+  const sel = $('dObj'), s = state.surah, a = state.ayah, k = s.id + ':' + a; sel.innerHTML = '';
+  themeCache.delete(k); const auto = (() => { const o = objOv[k]; delete objOv[k]; const t = themeOf(s, a); if (o) objOv[k] = o; return t; })();
+  const o0 = document.createElement('option'); o0.value = ''; o0.textContent = L('Otomatik: {o}', { o: thLabel(auto) }); sel.appendChild(o0);
+  TH.forEach(t => { const o = document.createElement('option'); o.value = t.id; o.textContent = (t.abs ? '✦ ' : '◆ ') + thLabel(t); sel.appendChild(o); });
+  sel.value = objOv[k] || '';
+}
+function setObj(id){
+  const k = state.surah.id + ':' + state.ayah;
+  if (id) objOv[k] = id; else delete objOv[k];
+  store.set('objs', objOv); themeCache.delete(k);
+  if (state.view === 'room') buildRoom();
+  else if (state.view === 'building'){ const h = detail.get(state.ayah); if (h){ disposeGroup(h.group); detailG.remove(h.group); detail.delete(state.ayah); } updateDetail(); }
+  renderGuide();
+}
+
+/* ================= bilgi ve tanıtım: üç dil ================= */
+const INFO_EN = {
+  about: [['h', 'In the name of Allah, the Most Gracious, the Most Merciful'],
+    ['p', 'Hafiz Palace is a charitable project that sets out to make the Holy Qur’an, Allah and Islam easier to explain to children, aspiring hafiz students and the elderly. Like writing a book, but with today’s technology: every surah is a building, every ayah a floor, every word written on the walls of that floor’s hall.'],
+    ['p', 'We seek refuge in Allah from associating partners with Him and from any mistake, knowingly or unknowingly. This app is a tool for learning and review; it does not replace a teacher or a hafiz. Always recite your memorization to a teacher.'],
+    ['p', 'If you notice a mistake, please tell us; correcting it is a duty for us.'],
+    ['p', 'Contact: izmgamestudios@gmail.com · IZM Game Studios / Ortak Ofis']],
+  use: [['h', 'The easiest way: always ▶ Next'],
+    ['p', 'The big ▶ Next button takes you step by step: choose a surah → enter the building → enter the hall → read the words one by one → test yourself → go up a floor.'],
+    ['h', 'Remote'], ['p', '◀ ▶ ▲ ▼ and OK work everywhere. In the city ◀▶ picks a building, ▲▼ a district. In a building ▲▼ changes floor, ◀▶ turns around it. In a hall ◀ is the next word (Arabic reads right to left), ▲▼ the floor. ⬅ Back returns one step. On a computer the arrow keys, Enter and Esc do the same.'],
+    ['h', 'Free roam'], ['p', 'Menu → Settings → Free roam. Walk or fly with the stick at the bottom left, rise and sink with ⤒ ⤓, drag the screen to look around. W A S D on a computer.'],
+    ['h', 'Colors'], ['p', '✅ Green: learned · 📖 Turquoise: studying · 🔴 Red: struggling · 📌 Purple: pinned. You can color a surah, an ayah or a single word; tap again to remove.'],
+    ['h', 'Hall objects'], ['p', 'If an ayah tells of something physical (an elephant, a ship, a mountain, rain…) the hall shows a simple low-poly model of it. Abstract and spiritual meanings are shown with symbols: light for mercy, a path with a lantern for guidance, an hourglass for time and the hereafter, prayer beads for remembrance, an open door for repentance, a calligraphy medallion for oneness. Allah, the prophets and people are never depicted. You can change the object in Details.'],
+    ['h', 'Sounds'], ['p', 'Recitation by Mishary Alafasy (male reciter). Translation and tafsir are read in the app language with the device’s male voice. The Qur’an text itself is never read by a synthetic voice.']],
+  open: [['h', 'Open source'], ['p', 'Hafiz Palace will be developed as open source; the code will be open for everyone to review, correct and contribute to. The aim is charity, not profit.'],
+    ['h', 'Sources and licences'], ['p', 'Arabic text, Turkish and English translation: quran-json (CC BY 4.0), Uthmani text from King Fahd / QuranEnc.'], ['p', 'Revelation order and juz: quran-meta (MIT), Cairo (King Fuad) Mushaf order, 1924.'],
+    ['p', 'Tafsir: Al-Mukhtasar fi al-Tafsir, Turkish / English / Arabic, QuranEnc.com.'], ['p', 'Word meanings and word audio: Quran.com. Recitation: EveryAyah.com, Mishary Alafasy.'],
+    ['p', 'Events and years: TDV İslâm Ansiklopedisi.'], ['p', 'Script: Scheherazade New (SIL Open Font License). 3D: three.js (MIT).'], ['p', 'Your progress is stored only in this browser, on this device. Use 💾 Backup to move it.']],
+  call: [['h', 'An invitation to theologians'],
+    ['c', 'We want to set this good work on solid ground. We respectfully invite graduates of faculties of theology, hafizes and religious educators who would like to advise us on the choice of translation and tafsir, wording suited to children and the elderly, memorization methods and content review.'],
+    ['p', 'Your contribution can be reporting a mistake, reviewing a surah or regular advice. We carry out this work with the intention of sadaqa jariya, and your contribution shares in that intention.'],
+    ['p', 'Write to us: izmgamestudios@gmail.com (subject: Hafiz Palace advisory)']]
+};
+const INFO_AR = {
+  about: [['h', 'بسم الله الرحمن الرحيم'],
+    ['p', 'قصر الحافظ عمل خيري يهدف إلى تيسير تعليم القرآن الكريم والتعريف بالله تعالى وبالإسلام للأطفال وطلاب الحفظ وكبار السن. كأنه كتاب يُكتب، ولكن بأحدث التقنيات: كل سورة مبنى، وكل آية طابق، وكل كلمة مكتوبة على جدران قاعة ذلك الطابق.'],
+    ['p', 'نعوذ بالله من الشرك ومن الخطأ عن علم أو عن غير علم. هذا التطبيق أداة للتعلم والمراجعة، ولا يغني عن المعلّم أو الحافظ. اعرض حفظك دائماً على معلّم.'],
+    ['p', 'إن وجدت خطأً فأخبرنا به، فتصحيحه دَين علينا.'],
+    ['p', 'للتواصل: izmgamestudios@gmail.com · IZM Game Studios / Ortak Ofis']],
+  use: [['h', 'أسهل طريقة: اضغط دائماً ▶ التالي'],
+    ['p', 'زر ▶ التالي الكبير يأخذك خطوة بخطوة: اختر سورة ← ادخل المبنى ← ادخل القاعة ← اقرأ الكلمات واحدة واحدة ← اختبر نفسك ← اصعد طابقاً.'],
+    ['h', 'جهاز التحكم'], ['p', 'أزرار ◀ ▶ ▲ ▼ و OK تعمل في كل مكان. في المدينة ◀▶ لاختيار مبنى و▲▼ لاختيار حيّ. في المبنى ▲▼ لتغيير الطابق و◀▶ للدوران حوله. في القاعة ◀ للكلمة التالية (فالعربية تُقرأ من اليمين إلى اليسار) و▲▼ للطابق. ⬅ رجوع يعيدك خطوة. وعلى الحاسوب تؤدي مفاتيح الأسهم وEnter وEsc العمل نفسه.'],
+    ['h', 'التجوال الحر'], ['p', 'القائمة ← الإعدادات ← التجوال الحر. امشِ أو طِر بالعصا في أسفل اليسار، واصعد وانزل بـ ⤒ ⤓، واسحب الشاشة للنظر حولك. وعلى الحاسوب W A S D.'],
+    ['h', 'الألوان'], ['p', '✅ الأخضر: حفظتُ · 📖 الفيروزي: أراجع · 🔴 الأحمر: أجد صعوبة · 📌 البنفسجي: مثبّت. يمكنك تلوين سورة أو آية أو كلمة واحدة، والضغط مرة أخرى يزيل اللون.'],
+    ['h', 'مجسّمات القاعات'], ['p', 'إذا تحدثت الآية عن شيء محسوس (فيل، سفينة، جبل، مطر…) تعرض القاعة مجسّماً بسيطاً له. أما المعاني المجردة والروحية فتُعرض برموز: النور للرحمة، والطريق والمصباح للهداية، والساعة الرملية للزمن والآخرة، والمسبحة للذكر، والباب المفتوح للتوبة، ولوحة الخط للتوحيد. ولا يُصوَّر الله تعالى ولا الأنبياء ولا البشر. ويمكنك تغيير المجسّم من التفاصيل.'],
+    ['h', 'الأصوات'], ['p', 'التلاوة بصوت مشاري العفاسي. ويُقرأ التفسير بلغة التطبيق وبصوت الجهاز. ولا يُقرأ نص القرآن بصوت اصطناعي أبداً.']],
+  open: [['h', 'مفتوح المصدر'], ['p', 'سيُطوَّر قصر الحافظ بوصفه مشروعاً مفتوح المصدر، ليكون الكود متاحاً للجميع للمراجعة والتصحيح والمساهمة. والغاية الخير لا الربح.'],
+    ['h', 'المصادر والتراخيص'], ['p', 'النص العربي والترجمتان التركية والإنجليزية: quran-json (CC BY 4.0)، والنص العثماني من مجمع الملك فهد / QuranEnc.'], ['p', 'ترتيب النزول والأجزاء: quran-meta (MIT)، وفق مصحف القاهرة (الملك فؤاد) 1924.'],
+    ['p', 'التفسير: المختصر في التفسير، بالتركية والإنجليزية والعربية، QuranEnc.com.'], ['p', 'معاني الكلمات وأصواتها: Quran.com. التلاوة: EveryAyah.com، مشاري العفاسي.'],
+    ['p', 'الأحداث والسنوات: موسوعة وقف الديانة التركي الإسلامية (TDV).'], ['p', 'الخط: Scheherazade New (SIL OFL). الرسوم ثلاثية الأبعاد: three.js (MIT).'], ['p', 'يُحفظ تقدّمك في هذا المتصفح على هذا الجهاز فقط. استخدم 💾 النسخ الاحتياطي لنقله.']],
+  call: [['h', 'دعوة إلى أهل العلم الشرعي'],
+    ['c', 'نريد أن نُقيم هذا العمل الخيري على أساس متين. لذا ندعو بكل تقدير خريجي كليات الإلهيات والشريعة والحفاظ ومعلّمي التربية الدينية الراغبين في تقديم المشورة في اختيار الترجمة والتفسير، وفي الأسلوب المناسب للأطفال وكبار السن، وفي طرق الحفظ ومراجعة المحتوى، إلى الانضمام إلينا.'],
+    ['p', 'قد تكون مساهمتك تنبيهاً على خطأ، أو مراجعة سورة، أو استشارة منتظمة. نقوم بهذا العمل بنيّة الصدقة الجارية، ومساهمتك شريكة في هذه النية.'],
+    ['p', 'راسلنا: izmgamestudios@gmail.com (الموضوع: استشارة قصر الحافظ)']]
+};
+const INTRO_EN = [
+  ['🏙', 'Welcome to Hafiz Palace', 'Every surah is a building, every ayah a floor. The words of the ayah are written on the walls of that floor’s hall.'],
+  ['▶', 'Just press Next', 'The big ▶ Next button at the bottom guides you step by step: enter the building, enter the hall, read the words one by one, then test yourself.'],
+  ['🎮', 'Remote', 'With ◀ ▶ ▲ ▼ and OK at the bottom right you can move anywhere. ⬅ Back takes you one step back.'],
+  ['🎨', 'Colors', 'Green learned, turquoise studying, red struggling, purple pinned. Tap a word to give it a color.'],
+  ['🕹', 'Free roam', 'If you like, turn on free roam in ☰ Menu → Settings: fly, walk and look around on your own. Bismillah, let’s begin!']
+];
+const INTRO_AR = [
+  ['🏙', 'أهلاً بك في قصر الحافظ', 'كل سورة مبنى، وكل آية طابق. وكلمات الآية مكتوبة على جدران قاعة ذلك الطابق.'],
+  ['▶', 'اضغط التالي دائماً', 'زر ▶ التالي الكبير في الأسفل يرشدك خطوة بخطوة: ادخل المبنى، ادخل القاعة، اقرأ الكلمات واحدة واحدة، ثم اختبر نفسك.'],
+  ['🎮', 'جهاز التحكم', 'بأزرار ◀ ▶ ▲ ▼ و OK في أسفل اليمين تتنقّل في كل مكان. و⬅ رجوع يعيدك خطوة.'],
+  ['🎨', 'الألوان', 'الأخضر حفظتُ، والفيروزي أراجع، والأحمر أجد صعوبة، والبنفسجي مثبّت. المس كلمة لتمنحها لوناً.'],
+  ['🕹', 'التجوال الحر', 'إن شئت ففعّل التجوال الحر من ☰ القائمة ← الإعدادات: طِر وامشِ وانظر حولك بنفسك. بسم الله، لنبدأ!']
+];
+
+/* ================= açılır pencereler ================= */
+function openSheet(id){
+  document.querySelectorAll('.sheet').forEach(s => s.classList.add('hidden'));
+  $(id).classList.remove('hidden'); $('backdrop').classList.remove('hidden'); state.sheet = id;
+}
+function closeSheets(){
+  document.querySelectorAll('.sheet').forEach(s => s.classList.add('hidden'));
+  $('backdrop').classList.add('hidden'); if (state.sheet === 'shWord') wcIndex = -1; state.sheet = null;
+}
+function openInfo(sec){ state.info = sec; renderInfo(); openSheet('shInfo'); }
+
+/* ================= rehber kartı (adım adım ilerleme) ================= */
+function setGuide(title, text, actions = []){
+  $('gTitle').textContent = title; $('gText').textContent = text;
+  const box = $('gActions'); box.innerHTML = '';
+  actions.forEach(([label, fn, cls]) => { const b = document.createElement('button'); b.textContent = label; if (cls) b.className = cls; b.onclick = fn; box.appendChild(b); });
+  box.classList.toggle('hidden', !actions.length);
+}
+function renderGuide(){
+  const v = state.view;
+  $('gTest').classList.toggle('hidden', !(v === 'room' && state.mode === 'test'));
+  if (v === 'city'){
+    if (!state.sel) setGuide(L('Hoş geldin 👋'), L('Her bina bir sure. ▶ İleri’ye bas, seni ilk binaya götüreyim. İstersen 🗺 Sureler’den seç.'), [[L('🗺 Sureler'), openSurahs], [L('🕰 Zaman çizelgesi'), openTimeline]]);
+    else {
+      const m = META[state.sel - 1], d = surahDone(m.id, m.total_verses);
+      setGuide(`${m.id}. ${sName(m)}${S.lang === 'ar' ? '' : ' · ' + m.name}`, L('{n} ayet, {n} kat · ✅ {d} öğrenildi. ▶ İleri: binaya gir.', { n: m.total_verses, d }), [[L('ℹ️ Özellikler'), openDetail], [L('🗺 Sureler'), openSurahs]]);
+    }
+  } else if (v === 'building'){
+    const s = state.surah, a = state.ayah;
+    const th = themeOf(s, a);
+    setGuide(L('{s} · Kat {a}/{n}', { s: sName(s), a, n: s.total_verses }), L('Camdan salonu görüyorsun. ▲▼ ile kat değiştir. ▶ İleri: salona gir.') + ` · 🧩 ${thLabel(th)}`,
+      [[L(state.cut ? '✂️ Kesit açık' : '🏢 Tam bina'), () => { toggleCut(); }, state.cut ? 'on' : ''], [L('ℹ️ Özellikler'), openDetail], [L('📌 Sonraki pin'), nextPinned]]);
+  } else if (v === 'room' && state.surah){
+    const n = plaques.length, k = state.focus, a = state.ayah, md = state.mode;
+    const acts = [[L('Çalış'), () => setMode('study'), md === 'study' ? 'on' : ''], [L('Gizle'), () => setMode('hide'), md === 'hide' ? 'on' : ''], [L('Test'), () => setMode('test'), md === 'test' ? 'on' : ''],
+      ['🔊', () => playWord(state.focus).catch(audioFail)], ['ℹ️', openDetail]];
+    let title = L('Kat {a} · {k}/{n}. kelime', { a, k: k + 1, n }), text;
+    if (md === 'study') text = L(k < n - 1 ? '1. adım: Oku. ▶ İleri ile sıradaki kelime. Kelimeye dokun: anlamı ve sesi.' : 'Hepsini okudun! ▶ İleri: kendini dene.');
+    else if (md === 'hide') text = L(plaques[k]?.revealed ? (k < n - 1 ? 'Doğru hatırladın mı? ▶ İleri: sıradaki.' : 'Bitti! ▶ İleri: teste geç.') : 'Kelimeyi hatırlamaya çalış, sonra ▶ İleri ile aç.');
+    else { title = L('Test · Kat {a}', { a }); text = L(state.test?.done ? 'Test bitti. ▶ İleri: üst kata çık.' : 'Sıradaki kelimeyi aşağıdan seç.'); }
+    const th = themeOf(state.surah, a); text += ` · 🧩 ${thLabel(th)}${th.abs ? ' (' + L('mecazi') + ')' : ''}`;
+    setGuide(title, text, acts);
+  }
+  if (S.free) $('gText').textContent += L(' · Serbest: çubukla gez, ekranı sürükleyerek bak.');
+  $('gBody').classList.toggle('hidden', state.fold); $('gText').classList.toggle('hidden', state.fold); $('gFold').textContent = state.fold ? '▾' : '▴';
+  renderPadHint(); resize();
+}
+function renderPadHint(){
+  const v = state.view, h = $('padHint');
+  h.textContent = v === 'city' ? L('◀▶ bina · ▲▼ mahalle · OK gir') : v === 'building' ? L('▲▼ kat · ◀▶ dön · OK salona gir')
+    : L('◀ sıradaki · ▶ önceki · ▲▼ kat') + (state.mode === 'test' ? '' : ' · OK ' + L(state.mode === 'hide' ? 'aç' : 'anlam'));
+}
+
+/* ================= İleri / Geri / Kumanda ================= */
+let audioBlocked = false;
+function audioFail(){ if (!audioBlocked){ audioBlocked = true; toast(L(AUDIO_HELP)); } }
+const resumeAyah = s => { const l = store.get('last'); return l && l.s === s ? l.a : 1; };
+function focusWord(i){
+  if (!plaques.length) return;
+  setFocus(i);
+  if (state.mode === 'hide') drawPlaque(plaques[state.focus]);
+  if (S.autoAudio && !(state.mode === 'hide' && !plaques[state.focus].revealed)) playWord(state.focus).catch(audioFail);
+  renderGuide();
+}
+function reveal(i){ const p = plaques[i]; if (!p) return; p.revealed = !p.revealed; drawPlaque(p); if (p.revealed && S.autoAudio) playWord(i).catch(audioFail); renderGuide(); }
+function next(){
+  if (state.sheet) closeSheets();
+  if (state.view === 'city'){ if (!state.sel){ const l = store.get('last'); selectSurah(l?.s || 1); } else enterBuilding(state.sel, resumeAyah(state.sel)); return; }
+  if (state.view === 'building'){ showRoom(); return; }
+  const n = plaques.length;
+  if (state.mode === 'test'){
+    if (!state.test?.done){ toast(L('Önce sıradaki kelimeyi seç')); return; }
+    if (state.ayah < state.surah.total_verses){ setMode('study', true); gotoFloor(state.ayah + 1); toast(L('⬆️ Kat {a}', { a: state.ayah })); }
+    else { toast(L('🎉 {s} suresinin sonuna geldin!', { s: sName(state.surah) })); showBuilding(); }
+    return;
+  }
+  if (state.mode === 'hide' && !plaques[state.focus].revealed){ reveal(state.focus); return; }
+  if (state.focus < n - 1) focusWord(state.focus + 1); else setMode('test');
+}
+function back(){
+  if (state.sheet){ closeSheets(); return; }
+  if (state.view === 'room') showBuilding();
+  else if (state.view === 'building') showCity();
+  else if (state.sel){ state.sel = null; paintCity(); frameCity(); renderGuide(); }
+}
+function orbit(dir){
+  const off = camera.position.clone().sub(controls.target).applyAxisAngle(new THREE.Vector3(0, 1, 0), dir * Math.PI / 4);
+  flyTo(controls.target.clone(), controls.target.clone().add(off));
+}
+function okPress(){
+  if (state.view !== 'room') return next();
+  if (state.mode === 'study') openWord(state.focus);
+  else if (state.mode === 'hide') reveal(state.focus);
+}
+function remote(d){
+  if (state.sheet) return;
+  if (d === 'ok') return okPress();
+  const v = state.view;
+  if (v === 'city'){
+    const order = groups.flatMap(g => g.ids);
+    if (d === 'left' || d === 'right'){ const i = state.sel ? order.indexOf(state.sel) : -1; selectSurah(i < 0 ? order[0] : order[(i + (d === 'right' ? 1 : -1) + order.length) % order.length]); }
+    else { const gi = state.sel ? groups.findIndex(g => g.ids.includes(state.sel)) : -1; const gj = gi < 0 ? 0 : Math.max(0, Math.min(groups.length - 1, gi + (d === 'down' ? 1 : -1))); selectSurah(groups[gj].ids[0]); }
+  } else if (v === 'building'){
+    if (d === 'up') gotoFloor(state.ayah + 1); else if (d === 'down') gotoFloor(state.ayah - 1); else orbit(d === 'left' ? 1 : -1);
+  } else {
+    if (d === 'up') gotoFloor(state.ayah + 1); else if (d === 'down') gotoFloor(state.ayah - 1);
+    else if (state.mode !== 'test') focusWord(state.focus + (d === 'left' ? 1 : -1));        // ◀ sıradaki: Arapça sağdan sola
+  }
+}
+
+/* ================= özellikler penceresi ================= */
+function openDetail(){ renderDetail(); openSheet('shDetail'); }
+function renderDetail(){
+  const city = state.view === 'city', meta = $('dMeta'); meta.innerHTML = '';
+  const add = (tag, txt, cls) => { const e = document.createElement(tag); e.textContent = txt; if (cls) e.className = cls; meta.appendChild(e); return e; };
+  $('dAyah').classList.toggle('hidden', city);
+  if (city){
+    if (!state.sel) return;
+    const m = META[state.sel - 1], n = m.total_verses, d = surahDone(m.id, n);
+    $('dTitle').textContent = `${m.id}. ${sName(m)}`;
+    add('div', m.name, 'ar').style.fontSize = '2em';
+    add('div', [m.transliteration, L('{n} ayet', { n }), L(m.type === 'meccan' ? 'Mekkî' : 'Medenî'), L('iniş sırası {r}', { r: m.rev }), m.juz === m.juzEnd ? L('{z}. cüz', { z: m.juz }) : L('{z}–{e}. cüz', { z: m.juz, e: m.juzEnd })].join(' · '), 'mut');
+    const bar = add('div', '', 'meter'); const i = document.createElement('i'); i.style.width = (100 * d / n) + '%'; bar.appendChild(i);
+    add('div', L('✅ {d} · 📖 {c} · 🔴 {z} · 📌 {p} ayet', { d, c: surahCount(m.id, n, x => x.st === 'c'), z: surahCount(m.id, n, x => x.st === 'z'), p: surahCount(m.id, n, x => x.pin || x.wp) }) + (LOCAL[m.id] ? '' : L(' · çevrimiçi yüklenir')), 'mut');
+    add('div', L('Surenin tamamına renk ver:'), 'mut');
+    $('dGo').textContent = L('🏢 Binaya gir ▶');
+  } else {
+    const s = state.surah, a = state.ayah, v = s.verses[a - 1];
+    $('dTitle').textContent = L('{s} · {a}. ayet', { s: sName(s), a });
+    add('div', v.text, 'ar').style.cssText = 'font-size:1.7em;line-height:1.9';
+    add('div', L('Bu ayete renk ver:'), 'mut');
+    $('dGo').textContent = L(state.view === 'building' ? '🚪 Salona gir ▶' : '✓ Kapat');
+    renderObjSelect(); renderTab();
+  }
+  renderMarks();
+}
+
+/* ================= sureler penceresi ================= */
+function openSurahs(){ renderSurahs(); openSheet('shSurahs'); }
+function renderSurahs(){
+  renderLayoutChips();
+  const q = $('search').value.trim().toLocaleLowerCase('tr'), box = $('surahList'); box.innerHTML = '';
+  groups.forEach(g => {
+    const list = g.ids.map(id => META[id - 1]).filter(m => !q || String(m.id) === q || m.translation.toLocaleLowerCase('tr').includes(q) || sName(m).toLocaleLowerCase(S.lang).includes(q) || m.transliteration.toLowerCase().includes(q) || m.name.includes(q));
+    if (!list.length) return;
+    const h = document.createElement('div'); h.className = 'mut'; h.style.cssText = 'font-weight:800;margin-top:6px'; h.textContent = g.label; box.appendChild(h);
+    list.forEach(m => {
+      const n = m.total_verses, d = surahDone(m.id, n), own = mk(m.id, 0).st, z = surahCount(m.id, n, x => x.st === 'z');
+      const b = document.createElement('button'); b.className = 'srow';
+      const num = document.createElement('span'); num.className = 'n'; num.textContent = m.id;
+      if (own) num.style.background = ST[own].css; else if (d === n) num.style.background = ST.e.css; else if (z) num.style.background = ST.z.css; else if (d) num.style.background = ST.c.css;
+      const t = document.createElement('span'); t.className = 't';
+      const nm = document.createElement('b'); nm.textContent = `${sName(m)}${LOCAL[m.id] ? '' : ' ☁'}`;
+      const mt = document.createElement('span'); mt.className = 'mut'; mt.textContent = L('{n} ayet · ✅ {d}', { n, d });
+      const bar = document.createElement('span'); bar.className = 'meter'; const i = document.createElement('i'); i.style.width = (100 * d / n) + '%'; bar.appendChild(i);
+      t.append(nm, mt, bar);
+      const ar = document.createElement('span'); ar.className = 'ar'; ar.textContent = m.name;
+      b.append(num, t, ar);
+      b.onclick = () => { closeSheets(); if (state.view !== 'city') showCity(); selectSurah(m.id); };
+      box.appendChild(b);
+    });
+  });
+}
+
+/* ================= ayarlar ve katmanlar ================= */
+let resetArm = false;
+function renderSettings(){
+  const body = $('setBody'); body.innerHTML = '';
+  const head = t => { const h = document.createElement('div'); h.className = 'mut'; h.style.cssText = 'font-weight:800;margin-top:6px'; h.textContent = t; body.appendChild(h); };
+  const tog = (label, get, set) => {
+    const b = document.createElement('button'); b.className = 'tog' + (get() ? ' on' : '');
+    const l = document.createElement('span'); l.textContent = L(label); const r = document.createElement('span'); r.textContent = L(get() ? 'Açık' : 'Kapalı');
+    b.append(l, r); b.onclick = () => { set(!get()); saveS(); applySettings(); renderSettings(); }; body.appendChild(b);
+  };
+  head(L('Dil'));
+  const lr = document.createElement('div'); lr.className = 'seg';
+  for (const [k, n] of Object.entries(LANGS)){ const b = document.createElement('button'); b.className = 'grow' + (S.lang === k ? ' on' : ''); b.textContent = n; b.onclick = () => setLang(k); lr.appendChild(b); }
+  body.appendChild(lr);
+  head(L('Gezinme'));
+  tog('🕹 Serbest gezinme (çubukla uç / yürü)', () => S.free, v => setFree(v));
+  tog('🎮 Kumanda (◀ ▶ ▲ ▼ OK)', () => S.pad, v => S.pad = v);
+  head(L('Görünüm'));
+  tog('🔤 Büyük yazı ve düğmeler', () => S.big, v => S.big = v);
+  tog('🔊 Kelimeleri otomatik seslendir', () => S.autoAudio, v => S.autoAudio = v);
+  head(L('Katmanlar'));
+  tog('🏷 Bina numaraları', () => S.labels, v => S.labels = v);
+  tog('🪧 Mahalle tabelaları', () => S.signs, v => S.signs = v);
+  tog('📌 Pin bayrakları', () => S.flags, v => S.flags = v);
+  tog('✂️ Binada kesit görünümü', () => state.cut, () => toggleCut());
+  head(L('Veri'));
+  const r = document.createElement('button'); r.textContent = L(resetArm ? '⚠️ Emin misin? Tüm renkler ve XP silinecek. Tekrar bas.' : '🗑 İlerlemeyi sıfırla');
+  if (resetArm) r.style.background = 'var(--bad)';
+  r.onclick = () => {
+    if (!resetArm){ resetArm = true; renderSettings(); return; }
+    resetArm = false; for (const k in marks) delete marks[k]; saveMarks(); stats.xp = 0; stats.streak = 0; stats.lastDay = null; store.set('stats', stats);
+    renderChips(); paintCity(); if (state.surah && glassMesh) paintTower(); toast(L('İlerleme sıfırlandı')); renderSettings();
+  };
+  body.appendChild(r);
+}
+function applyLayers(){
+  cityMeshes.forEach(m => { if (m.userData.lbl) m.userData.lbl.visible = S.labels; });
+  plateG.children.forEach(o => { if (o.userData.sign) o.visible = S.signs; });
+  paintCityFlags();
+}
+function paintCityFlags(){ cityMeshes.forEach(mesh => { const m = META[mesh.userData.id - 1]; mesh.userData.flag.visible = S.flags && surahCount(m.id, m.total_verses, x => x.pin || x.wp) > 0; }); }
+function applySettings(){
+  document.documentElement.classList.toggle('big', S.big);
+  $('pad').classList.toggle('hidden', !S.pad || S.free); $('padHint').classList.toggle('hidden', !S.pad || S.free);
+  $('joy').classList.toggle('hidden', !S.free); $('flyBtns').classList.toggle('hidden', !S.free);
+  applyLayers(); renderGuide();
+}
+
+/* ================= serbest gezinme: joystick + uçuş ================= */
+const joy = { x: 0, y: 0 }; let flyV = 0;
+function aimFree(){
+  if (state.view === 'room') return;
+  const d = controls.target.clone().sub(camera.position);
+  yaw = tYaw = Math.atan2(-d.x, -d.z); pitch = tPitch = Math.atan2(d.y, Math.hypot(d.x, d.z));
+}
+function setFree(on){
+  S.free = on; saveS(); fly = null;
+  if (on){ controls.enabled = false; aimFree(); toast(L('🕹 Serbest gezinme: sol çubukla gez')); }
+  else if (state.view !== 'room'){
+    const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+    controls.target.copy(camera.position).addScaledVector(dir, 25); controls.target.y = Math.max(0, controls.target.y);
+    controls.enabled = true;
+  } else { camera.position.set(0, R.eye, R.cz); }
+  applySettings();
+}
+function moveFree(dt){
+  const sp = state.view === 'city' ? 40 : state.view === 'building' ? 14 : 3;
+  if (!joy.x && !joy.y && !flyV) return;
+  camera.position.x += (-Math.sin(yaw) * -joy.y + Math.cos(yaw) * joy.x) * sp * dt;
+  camera.position.z += (-Math.cos(yaw) * -joy.y - Math.sin(yaw) * joy.x) * sp * dt;
+  camera.position.y += flyV * sp * 0.6 * dt;
+  if (state.view === 'room'){ camera.position.x = Math.max(-5.4, Math.min(5.4, camera.position.x)); camera.position.z = Math.max(-5.4, Math.min(5.4, camera.position.z)); camera.position.y = Math.max(.6, Math.min(4.6, camera.position.y)); }
+  else camera.position.y = Math.max(.8, camera.position.y);
+}
+{
+  const el = $('joy'), knob = $('knob'); let pid = null;
+  const upd = e => {
+    const r = el.getBoundingClientRect(), R0 = r.width / 2;
+    let dx = (e.clientX - r.left - R0) / R0, dy = (e.clientY - r.top - R0) / R0; const L = Math.hypot(dx, dy); if (L > 1){ dx /= L; dy /= L; }
+    joy.x = dx; joy.y = dy; knob.style.transform = `translate(${dx * 43}px,${dy * 43}px)`;
+  };
+  el.addEventListener('pointerdown', e => { pid = e.pointerId; el.setPointerCapture(pid); upd(e); e.stopPropagation(); });
+  el.addEventListener('pointermove', e => { if (e.pointerId === pid) upd(e); });
+  const end = e => { if (e.pointerId !== pid) return; pid = null; joy.x = joy.y = 0; knob.style.transform = ''; };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  for (const [id, v] of [['flyUp', 1], ['flyDown', -1]]){
+    const b = $(id);
+    b.addEventListener('pointerdown', e => { flyV = v; b.setPointerCapture(e.pointerId); });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => flyV = 0);
+  }
+}
+
+/* ================= tanıtım (ilk açılış) ================= */
+const INTRO = [
+  ['🏙', 'Hafız Sarayı’na hoş geldin', 'Her sure bir bina, her ayet bir kat. Ayetin kelimeleri o kattaki salonun duvarlarında yazılı.'],
+  ['▶', 'Hep İleri’ye bas', 'Alttaki büyük ▶ İleri düğmesi seni adım adım götürür: binaya gir, salona gir, kelimeleri tek tek oku, sonra kendini dene.'],
+  ['🎮', 'Kumanda', 'Sağ alttaki ◀ ▶ ▲ ▼ ve OK ile her yerde gezebilirsin. ⬅ Geri bir önceki yere döndürür.'],
+  ['🎨', 'Renkler', 'Yeşil öğrendim, turkuaz çalışıyorum, kırmızı zorlanıyorum, mor pinli. Bir kelimeye dokunup ona renk verebilirsin.'],
+  ['🕹', 'Serbest gezinme', 'İstersen ☰ Menü → Ayarlar’dan serbest modu aç: çubukla uç, yürü, her yere kendin bak. Bismillah, başlayalım!']
+];
+let introI = 0;
+const curIntro = () => ({ tr: INTRO, en: INTRO_EN, ar: INTRO_AR })[S.lang] || INTRO;
+function showIntro(){ introI = 0; renderIntro(); $('intro').classList.remove('hidden'); }
+function renderIntro(){
+  const [ic, t, x] = curIntro()[introI]; $('inIcon').textContent = ic; $('inTitle').textContent = t; $('inText').textContent = x;
+  $('inDots').innerHTML = curIntro().map((_, i) => `<i class="${i === introI ? 'on' : ''}"></i>`).join('');
+  $('inNext').textContent = L(introI === curIntro().length - 1 ? 'Başla ▶' : 'İleri ▶');
+}
+function endIntro(){ $('intro').classList.add('hidden'); store.set('intro', 1); }
+
+/* ================= yol göstergesi ================= */
+function crumb(){
+  const c = $('crumb'); c.innerHTML = '';
+  const add = (txt, fn) => { const el = document.createElement(fn ? 'a' : 'span'); el.textContent = txt; if (fn) el.onclick = fn; c.appendChild(el); };
+  const sep = S.lang === 'ar' ? '‹' : '›';
+  add(L('🏙 Şehir'), state.view !== 'city' ? showCity : null);
+  if (state.view !== 'city'){ add(sep); add(sName(state.surah), state.view === 'room' ? showBuilding : null); add(sep); add(L('Kat {a}', { a: state.ayah })); }
+}
+
+/* ================= bağlantılar ================= */
+$('nBack').onclick = back; $('nNext').onclick = next; $('nSurahs').onclick = openSurahs; $('nLists').onclick = openLists; $('nMenu').onclick = () => openSheet('shMenu');
+document.querySelectorAll('#pad button').forEach(b => b.onclick = () => remote(b.dataset.d));
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheets);
+$('backdrop').onclick = closeSheets;
+$('gFold').onclick = () => { state.fold = !state.fold; renderGuide(); };
+$('search').oninput = renderSurahs;
+document.querySelectorAll('#listSeg button').forEach(b => b.onclick = () => { state.list = b.dataset.l; renderLists(); });
+document.querySelectorAll('#infoSeg button').forEach(b => b.onclick = () => { state.info = b.dataset.i; renderInfo(); });
+document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => { if (b.dataset.open === 'shSettings') renderSettings(); openSheet(b.dataset.open); });
+document.querySelectorAll('[data-info]').forEach(b => b.onclick = () => openInfo(b.dataset.info));
+$('mIntro').onclick = () => { closeSheets(); showIntro(); };
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { state.tab = b.dataset.t; renderTab(); });
+$('speakBtn').onclick = () => { stopAudio(); speak(tabText, TAB_INFO[state.tab].lang).catch(() => toast(L('Bu cihazda bu dil için ses motoru yok'))); };
+$('reciteBtn').onclick = recite; $('arTrBtn').onclick = arThenTr;
+$('tourBtn').onclick = () => { closeSheets(); if (state.view !== 'room') showRoom(); toggleTour(); };
+$('dGo').onclick = () => { closeSheets(); if (state.view === 'city') next(); else if (state.view === 'building') showRoom(); };
+document.querySelectorAll('[data-mark]').forEach(b => b.onclick = () => {
+  const k = b.dataset.mark;
+  if (state.view === 'city'){ if (!state.sel || k === 'pin') return; const cur = mk(state.sel, 0).st; setMark(state.sel, 0, { st: cur === k ? undefined : k }); paintCity(); renderMarks(); if (state.sheet === 'shDetail') renderDetail(); return; }
+  k === 'pin' ? togglePin() : toggleSt(k);
+});
+$('wcClose') && ($('wcClose').onclick = closeSheets);
+$('wcPlay').onclick = () => playWord(wcIndex).catch(audioFail);
+$('wcPin').onclick = () => toggleWordPin(wcIndex);
+document.querySelectorAll('#wcSt button').forEach(b => b.onclick = () => setWordSt(wcIndex, b.dataset.s));
+$('pinOnly').onchange = () => state.mode === 'test' && startTest();
+$('inNext').onclick = () => { if (introI < curIntro().length - 1){ introI++; renderIntro(); } else endIntro(); };
+$('inSkip').onclick = endIntro;
+$('mTime').onclick = openTimeline; $('mData').onclick = openData;
+$('copyData').onclick = copyBackup; $('dlData').onclick = downloadBackup; $('doImport').onclick = doImport;
+$('pickFile').onclick = () => $('dataFile').click();
+$('dObj').onchange = e => setObj(e.target.value);
+
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  const k = e.key, map = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+  if (S.free && 'wasdWASD'.includes(k) && k.length === 1){ const l = k.toLowerCase(); if (l === 'w') joy.y = -1; if (l === 's') joy.y = 1; if (l === 'a') joy.x = -1; if (l === 'd') joy.x = 1; return; }
+  if (!$('intro').classList.contains('hidden')){ if (k === 'Enter' || k === ' ') $('inNext').click(); if (k === 'Escape') endIntro(); return; }
+  if (map[k]){ e.preventDefault(); remote(map[k]); }
+  else if (k === 'Enter' || k === ' '){ e.preventDefault(); okPress(); }
+  else if (k === 'Escape' || k === 'Backspace'){ e.preventDefault(); back(); }
+  else if (k === 'n' || k === 'N') next();
+});
+addEventListener('keyup', e => { const l = e.key.toLowerCase(); if (l === 'w' || l === 's') joy.y = 0; if (l === 'a' || l === 'd') joy.x = 0; });
+
+/* ================= dokunma: seç / bak ================= */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let down = null;
+canvas.addEventListener('pointerdown', e => { if (down) return; down = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw, pitch, moved: false }; fly = null; });
+canvas.addEventListener('pointermove', e => {
+  if (!down || e.pointerId !== down.id) return;
+  const dx = e.clientX - down.x, dy = e.clientY - down.y;
+  if (Math.hypot(dx, dy) > 8) down.moved = true;
+  if ((state.view === 'room' || S.free) && down.moved){ stopTour(); yaw = tYaw = down.yaw + dx * 0.005; pitch = tPitch = Math.max(-1.3, Math.min(1.3, down.pitch + dy * 0.005)); }
+});
+addEventListener('pointerup', e => {
+  if (!down || e.pointerId !== down.id) return; const tap = !down.moved; down = null;
+  if (!tap || e.target !== canvas) return;
+  ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+  if (state.view === 'city'){ const hit = ray.intersectObjects(cityMeshes, false)[0]; if (hit){ if (state.sel === hit.object.userData.id) next(); else selectSurah(hit.object.userData.id); } }
+  else if (state.view === 'building'){
+    const all = [...detail.values()].flatMap(h => h.plaques.map(p => p.mesh));
+    const hp = ray.intersectObjects(all)[0];
+    if (hp){ const p = hp.object.userData.plaque; if (p.a !== state.ayah) gotoFloor(p.a); setFocus(p.i); openWord(p.i); return; }
+    const hit = ray.intersectObjects([coreMesh, glassMesh].filter(Boolean))[0]; if (hit){ if (hit.instanceId + 1 === state.ayah) showRoom(); else gotoFloor(hit.instanceId + 1); }
+  } else {
+    const hit = ray.intersectObjects([...plaques.map(p => p.mesh), ...navBtns])[0]; if (!hit) return;
+    if ('nav' in hit.object.userData){
+      const act = hit.object.userData.nav; if (!act) return;
+      if (act === 'up') gotoFloor(state.ayah + 1); else if (act === 'down') gotoFloor(state.ayah - 1); else if (act === 'bldg') showBuilding(); else showCity();
+      return;
+    }
+    const p = hit.object.userData.plaque;
+    if (state.mode === 'hide'){ setFocus(p.i); reveal(p.i); }
+    else if (state.mode === 'study'){ setFocus(p.i); openWord(p.i); renderGuide(); }
+  }
+});
+
+/* ================= döngü ================= */
+const clock = new THREE.Clock();
+function tick(){
+  const dt = Math.min(clock.getDelta(), 0.1);
+  if (state.view === 'city'){
+    const k = Math.min(1, dt * 5);
+    cityMeshes.forEach(m => { m.position.x += (m.userData.tx - m.position.x) * k; m.position.z += (m.userData.tz - m.position.z) * k; m.position.y = .3; });
+  }
+  if (state.view === 'room' || S.free){
+    yaw += (tYaw - yaw) * Math.min(1, dt * 6); pitch += (tPitch - pitch) * Math.min(1, dt * 6);
+    camera.rotation.set(pitch, yaw, 0, 'YXZ');
+    if (S.free) moveFree(dt);
+  } else {
+    if (fly){
+      const k = Math.min(1, dt * 3.5); controls.target.lerp(fly.target, k); camera.position.lerp(fly.pos, k);
+      if (camera.position.distanceTo(fly.pos) < 0.3) fly = null;
+    }
+    controls.update();
+  }
+  (state.view === 'room' ? roomG : detailG)?.traverse(o => { if (o.userData.spin) o.rotation.y += dt * 0.6; });
+  renderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+
+/* ================= açılış ================= */
+(async function boot(){
+  try {
+    applyLang(); $('loadMsg').textContent = L('Yazı tipi ve sure listesi');
+    const font = new FontFace('QuranFont', `url(${FONT_URL})`);
+    const [st] = await Promise.all([
+      fetch(STARTER).then(r => { if (!r.ok) throw new Error(); return r.json(); }),
+      font.load().then(f => document.fonts.add(f)).catch(() => {})
+    ]);
+    META = st.meta.map(([id, name, transliteration, translation, t, total_verses, rev, juz, juzEnd]) =>
+      ({ id, name, transliteration, translation, type: t === 'd' ? 'medinan' : 'meccan', total_verses, rev, juz, juzEnd }));
+    LOCAL = st.surahs;
+  } catch { $('loadMsg').textContent = L('Veri yüklenemedi. Sayfayı yenile.'); return; }
+  saveMarks(); renderChips();
+  buildCity(); applySettings(); showCity();
+  $('loading').classList.add('hidden');
+  if (!store.get('intro')) showIntro();
+  tick();
+})();
+</script>
+</body>
+</html>

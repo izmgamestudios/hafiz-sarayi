@@ -1,0 +1,4 @@
+.git
+*.zip
+setup.sh
+nginx-proxy.conf
