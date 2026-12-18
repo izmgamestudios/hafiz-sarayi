@@ -4,6 +4,8 @@
 
 İlk herkese açık sürüm.
 
+- Sunucu ses arşivi: `tools/audio` işi tilaveti (Alafasy, 64 kbps) ve kelime kelime Arapçayı (40 kbps) indirip sıkıştırır, TR/EN meali Piper ile bir kez üretir (48 kbps) → `/audio/`. Uygulama hazır olan seti sunucudan çalar, olmayanı dış kaynaktan.
+- Şehirde binaya dokununca kamera açısı ve uzaklığı korunur; yalnızca binaya kayar.
 - "Salon" yerine her yerde "Kat".
 - Yeni 🎛 Oynatıcı penceresi (telefonda altta, bilgisayarda sağda): ayetin Arapçası okundukça renklenir, okunuş ve TR/EN meal; ⏮ ⏯ ⏭ ⏹, hız −/+, 🔁 tekrar (1/3/5/10), ⏳ ayet arası bekleme. Kamera aynı anda duvardaki kelimeleri takip eder.
 - Dinleme modu tilavetli: Quran.com kelime zamanlarıyla (Alafasy) tam ayet tilaveti kelime kelime takip edilir; "🔤 Tane tane" seçeneği kelime kelime okur.

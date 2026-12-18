@@ -75,3 +75,13 @@ IZM Game Studios · Ortak Ofis · Teknodoz
   - Türkçe `tr_TR-fahrettin-medium`, İngilizce `en_US-ryan-medium` (RyanSpeech, CC BY-NC-SA 4.0 — ticari olmayan kullanım), Arapça `ar_JO-kareem-medium`.
   - Her modelin lisansı kendi MODEL_CARD dosyasındadır; ücretli bir sürüm düşünülürse sesler yeniden değerlendirilmelidir.
 - Kur'an tilaveti ve Besmele: EveryAyah (Mishary Alafasy). Kur'an metni hiçbir zaman sentetik sesle okunmaz.
+
+## Ses arşivi (sunucuda bir kez)
+```bash
+git clone --depth 1 https://github.com/izmgamestudios/hafiz-sarayi /root/hafiz-src
+docker build -t hafiz-audio /root/hafiz-src/tools/audio
+mkdir -p /data/hafiz-audio
+docker run -d --name hafiz-audio --restart on-failure:5 --cpus 2 -v /data/hafiz-audio:/out hafiz-audio
+docker logs -f hafiz-audio            # ilerleme; ayrıca /data/hafiz-audio/progress.json
+```
+Coolify → uygulama → Persistent Storage → Directory mount: `/data/hafiz-audio` → `/usr/share/nginx/html/audio`. Toplam ~1.9 GB.

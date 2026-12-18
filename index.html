@@ -345,7 +345,15 @@ const SELF = !/claude/i.test(location.hostname);                        // kendi
 const QCOM = SELF ? ['/api/qcom', 'https://api.quran.com/api/v4'] : ['https://api.quran.com/api/v4'];
 const QENC = SELF ? ['/api/qenc', 'https://quranenc.com/api/v1'] : ['https://quranenc.com/api/v1'];
 const pad = (n, l = 3) => String(n).padStart(l, '0');
-const RECITE = (s, a) => `https://everyayah.com/data/Alafasy_128kbps/${pad(s)}${pad(a)}.mp3`;       // erkek kari
+// Sunucudaki ses arşivi (/audio/): manifest hangi setin hazır olduğunu söyler; hazır değilse dış kaynağa düşer
+const AUD = { sets: {} };
+const LOCAL_A = k => SELF && !!AUD.sets[k];
+async function loadAudioManifest(){
+  if (!SELF) return;
+  try { const r = await fetch('audio/manifest.json', { cache: 'no-store' }); if (r.ok){ const j = await r.json(); if (j && typeof j.sets === 'object') AUD.sets = j.sets; } } catch {}
+}
+const RECITE = (s, a) => LOCAL_A('tilavet') ? `audio/tilavet/${pad(s)}${pad(a)}.mp3` : `https://everyayah.com/data/Alafasy_128kbps/${pad(s)}${pad(a)}.mp3`;       // erkek kari
+const MEAL_AUDIO = (lang, s, a) => LOCAL_A('meal_' + lang) ? `audio/meal/${lang}/${pad(s)}${pad(a)}.mp3` : null;
 /* İstiâze, Besmele, Sadakallâhülazîm ve tilavet secdeleri */
 const ISTIAZE = 'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ', BESMELE = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', SADAK = 'صَدَقَ اللَّهُ الْعَظِيمُ';
 const FORM = {
@@ -358,7 +366,7 @@ const SAJDA = { '7:206': 1, '13:15': 1, '16:50': 1, '17:109': 1, '19:58': 1, '22
 const sajdaOf = (s, a) => SAJDA[`${s}:${a}`];
 const hasBesmele = sid => sid !== 1 && sid !== 9;          // Fâtiha'da besmele 1. ayet; Tevbe'de besmele yok
 const ISTIAZE_AUDIO = 'https://everyayah.com/data/Alafasy_128kbps/audhubillah.mp3';
-const WORD_AUDIO = (s, a, w) => `https://audio.qurancdn.com/wbw/${pad(s)}_${pad(a)}_${pad(w)}.mp3`;
+const WORD_AUDIO = (s, a, w) => LOCAL_A('wbw') ? `audio/wbw/${pad(s)}_${pad(a)}_${pad(w)}.mp3` : `https://audio.qurancdn.com/wbw/${pad(s)}_${pad(a)}_${pad(w)}.mp3`;
 const TAFSIR = { ttr: 'turkish_mokhtasar', ten: 'english_mokhtasar', tar: 'arabic_mokhtasar' };
 const ST = { e: { hex: 0x22d36b, css: '#22d36b', bg: '#b6f5cd', l: 'Öğrendim', i: '✅' }, c: { hex: 0x12c6e6, css: '#12c6e6', bg: '#b2eff9', l: 'Çalışıyorum', i: '📖' }, z: { hex: 0xff3b55, css: '#ff3b55', bg: '#ffc4cc', l: 'Zorlanıyorum', i: '🔴' } };
 const PIN_HEX = 0xb24dff;
@@ -853,9 +861,11 @@ function selectSurah(id, noFly){
   else state.sel = id;
   paintCity(); renderGuide();
   if (noFly || !state.sel) return;
-  const mesh = cityMeshes[state.sel - 1], k = innerWidth < innerHeight ? 1.6 : 1;
+  // Kamera açısı ve uzaklığı korunur; yalnızca seçilen binaya kaydırılır (her dokunuşta varsayılan açıya dönmez)
+  const mesh = cityMeshes[state.sel - 1];
   const t = new THREE.Vector3(mesh.userData.tx, mesh.userData.h / 2, mesh.userData.tz);
-  flyTo(t, t.clone().add(new THREE.Vector3(0, 17 * k, 25 * k)));
+  const off = camera.position.clone().sub(controls.target);
+  flyTo(t, t.clone().add(off));
 }
 function toggleMulti(){
   state.multi = !state.multi; selSet.clear(); if (state.multi && state.sel) selSet.add(state.sel);
@@ -1474,7 +1484,7 @@ async function arThenTr(){
     let txt = v.translation, lang = 'tr';
     if (S.lang === 'en'){ await ensureEN(state.surah); txt = v.en; lang = 'en'; }
     else if (S.lang === 'ar'){ txt = await tafsir(TAFSIR.tar, state.surah.id, state.ayah); lang = 'ar'; }
-    if (tok === playToken) await speak(txt, lang);
+    if (tok === playToken) await sayMealAudio(txt, lang, MEAL_AUDIO(lang, state.surah.id, state.ayah));
   } catch { toast(L('Bu cihazda bu dil için ses motoru yok')); }
 }
 
@@ -2085,18 +2095,25 @@ let playTok = 0;
 async function mealList(s, a){
   const v = s.verses[a - 1], out = [], m = S.mealLang || 'both';
   if (S.lang === 'ar') out.push([await tafsir(TAFSIR.tar, s.id, a).catch(() => ''), 'ar']);
-  if (m === 'tr' || m === 'both') out.push([v.translation, 'tr']);
-  if (m === 'en' || m === 'both'){ await ensureEN(s).catch(() => {}); if (v.en) out.push([v.en, 'en']); }
+  if (m === 'tr' || m === 'both') out.push([v.translation, 'tr', MEAL_AUDIO('tr', s.id, a)]);
+  if (m === 'en' || m === 'both'){ await ensureEN(s).catch(() => {}); if (v.en) out.push([v.en, 'en', MEAL_AUDIO('en', s.id, a)]); }
   return out.filter(x => x[0]);
 }
 async function mealText(s, a){ return (await mealList(s, a))[0] || ['', S.lang]; }
 async function tafsirText(s, a){ const l = S.lang; return [await tafsir(TAFSIR[l === 'en' ? 'ten' : l === 'ar' ? 'tar' : 'ttr'], s.id, a), l]; }
-async function sayQuiet(p, tok){ try { const [t, l] = await p; if (tok === playTok && t) await speak(t, l); } catch {} }
+async function sayMealAudio(t, l, u){ if (u){ try { return await playUrl(u); } catch (e) { if (e?.message === 'stop' || e?.message === 'skip') throw e; } } return speak(t, l); }
+async function sayQuiet(p, tok){ try { const [t, l, u] = await p; if (tok === playTok && t) await sayMealAudio(t, l, u); } catch {} }
 /* ================= OYNATICI: kat / bina dinleme (tilavet senkronlu veya tane tane) ================= */
 const LP = { paused: false, jump: 0, segs: {}, style: 'tilavet' };
 const VERSE_AUDIO = url => /^https?:/.test(url) ? url : `https://verses.quran.com/${url}`;
 async function tilavetSegs(sid){                                   // Quran.com: Alafasy ayet sesi + kelime zamanları (ms)
   if (LP.segs[sid]) return LP.segs[sid];
+  if (LOCAL_A('seg')){
+    const r = await fetch(`audio/seg/${sid}.json`); if (!r.ok) throw new Error('segs');
+    const j = await r.json(), out = {};
+    for (const [a, g] of Object.entries(j)) out[+a] = { url: null, seg: (g || []).map(x => [x[0], x[0] + 1, x[1], x[2]]) };
+    return LP.segs[sid] = out;
+  }
   const base = SELF ? '/api/qcom' : 'https://api.quran.com/api/v4', out = {};
   for (let page = 1; page < 20; page++){
     const r = await fetch(`${base}/verses/by_chapter/${sid}?audio=7&words=false&per_page=50&page=${page}`); if (!r.ok) throw new Error('segs');
@@ -2117,7 +2134,7 @@ function playTilavet(s, a, tok){
   return new Promise(async (ok, fail) => {
     const n = words(s.verses[a - 1].text).length;
     let src = RECITE(s.id, a), seg = null;
-    try { const d = (await tilavetSegs(s.id))[a]; if (d?.url){ src = VERSE_AUDIO(d.url); seg = d.seg; } } catch {}
+    try { const d = (await tilavetSegs(s.id))[a]; if (d){ seg = d.seg; if (!LOCAL_A('tilavet') && d.url) src = VERSE_AUDIO(d.url); } } catch {}
     const lens = words(s.verses[a - 1].text).map(w => w.length), tot = lens.reduce((x, y) => x + y, 0);
     const onT = () => {
       if (tok !== playTok) return;
@@ -2297,9 +2314,9 @@ function playWordAt(a, i){ stopAudio(); return playUrl(WORD_AUDIO(state.surah.id
 async function speakMeal(){
   const s = state.surah, v = s.verses[state.ayah - 1]; stopAudio();
   try {
-    if (S.lang === 'en'){ await ensureEN(s); await speak(v.en, 'en'); }
+    if (S.lang === 'en'){ await ensureEN(s); await sayMealAudio(v.en, 'en', MEAL_AUDIO('en', s.id, state.ayah)); }
     else if (S.lang === 'ar') await speak(await tafsir(TAFSIR.tar, s.id, state.ayah), 'ar');
-    else await speak(v.translation, 'tr');
+    else await sayMealAudio(v.translation, 'tr', MEAL_AUDIO('tr', s.id, state.ayah));
   } catch { toast(L('Bu cihazda bu dil için ses motoru yok')); }
 }
 
@@ -2643,7 +2660,7 @@ function tick(){
     LOCAL = st.surahs;
   } catch { $('loadMsg').textContent = L('Veri yüklenemedi. Sayfayı yenile.'); return; }
   saveMarks(); renderChips(); $('langChip').textContent = '🌐 ' + S.lang.toUpperCase();
-  loadVersion(); buildCity(); applySettings(); showCity();
+  loadVersion(); loadAudioManifest(); buildCity(); applySettings(); showCity();
   $('loading').classList.add('hidden');
   if (!store.get('intro')) showIntro(); else showResume();
   tick();
