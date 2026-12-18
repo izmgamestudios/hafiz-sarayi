@@ -4,6 +4,12 @@
 
 İlk herkese açık sürüm.
 
+- Sure başlarında (1. kat) duvarlarda sabit İstiâze + Besmele kuşağı; Tevbe'de besmele yok notu, Fâtiha'da besmele 1. ayet.
+- Dinle: sure başından başlarken İstiâze + Besmele (Besmele gerçek kari sesiyle), ortadan başlarken İstiâze; durdurunca ve bitince "Sadakallâhü'l-azîm".
+- Tilavet secdesi ayetleri (14 + Şâfiî'ye göre 22:77): salonda pembe-sarı uyarı kuşağı, rehber kartında uyarı, binada parlayan kat, dinlerken secde duraklaması.
+- Meal dili: Türkçe / English / TR + EN (dinlerken sırayla okunur).
+- Meal/tefsir için doğal erkek sesi: Piper TTS (açık kaynak, tarayıcıda çalışır) — tr_TR-fahrettin, en_US-ryan, ar_JO-kareem; ilk kullanımda indirilir, yoksa cihaz sesine düşer. Kur'an metni sentetik sesle okunmaz.
+- 🎯 Görevler: çoklu seçilen sureleri günlük/haftalık/aylık dakika hedefiyle önceliklilere ekleme; Listem → 🎯 Öncelikli; şehirde öncelikli binalar turuncu parlar.
 - Kaldığın yerden devam: açılışta son sure/ayet ve salonu hatırlatan "▶ Devam et" kartı (tarayıcıda saklanır).
 - 📊 Geçmişim (Listem içinde): toplam süre, son 7 gün, son 14 gün çubuk grafiği, 12 haftalık ısı haritası, en çok çalışılan sureler ve gün gün hangi ayette ne kadar çalışıldığı. 90 sn hareketsizlikte süre sayılmaz; yedeğe (.hfztdz) dahildir.
 - 🎧 Salonu / binayı dinle: kelimeler sırayla okunur, kamera takip eder, okunan kelimenin hat rengi değişir (okunan turuncu, bitenler yeşil); bina modunda kat kat ilerler.

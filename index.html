@@ -61,12 +61,14 @@
   <div class="panel" id="guide">
     <div id="gHead"><div class="grow"><div id="gTitle"></div><div id="gText"></div></div><button id="gFold" aria-label="Rehberi daralt" style="min-height:38px;padding:.2em .6em">▴</button></div>
     <div id="gBody">
+      <div id="gSajda" class="hidden" role="alert" style="background:#ff2bd6;color:#fff;border:3px solid #fff200;border-radius:12px;padding:8px 10px;font-weight:700"></div>
       <div class="row" id="gActions"></div>
       <div id="gTest" class="hidden"><div class="row"><button id="testListen" aria-label="Kelimeyi dinle" style="min-height:40px;padding:.3em .7em">🔊</button><div class="mut grow" id="testInfo"></div><label class="mut"><input type="checkbox" id="pinOnly" style="min-height:0"> sadece pinli</label></div><div class="opts" id="opts"></div></div>
     </div>
   </div>
 </div>
 <div id="toast"></div>
+<div id="formula" class="hidden" style="position:fixed;left:50%;top:56%;transform:translate(-50%,-50%);z-index:70;width:min(92vw,560px);box-sizing:border-box;background:#0f2a20ee;border:3px solid #e2b857;border-radius:20px;padding:16px 20px;text-align:center;max-width:min(92vw,560px);box-shadow:0 10px 40px #000c;pointer-events:none"><div id="fAr" style="font-family:QuranFont,serif;font-size:clamp(26px,7vw,44px);color:#ffe9a8;direction:rtl;line-height:1.7"></div><div id="fOk" style="color:#e2b857;font-weight:700;margin-top:4px"></div><div id="fTr" class="mut" style="margin-top:2px"></div></div>
 
 <style>
   #pad{position:fixed;right:10px;bottom:calc(var(--navH) + var(--safe) + 10px);z-index:9;display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);gap:4px}
@@ -212,10 +214,21 @@
   </div>
 </section>
 
+<section class="sheet hidden" id="shGoal" aria-label="Görev">
+  <header><h2>🎯 Görev / öncelik</h2><button class="x" data-close>✕</button></header>
+  <div class="body">
+    <div id="goalSurahs" class="mut"></div>
+    <b>Ne sıklıkla?</b>
+    <div class="seg" id="goalPeriod"><button class="grow on" data-p="d">Günlük</button><button class="grow" data-p="w">Haftalık</button><button class="grow" data-p="m">Aylık</button></div>
+    <b>Hedef süre (dakika)</b>
+    <div class="seg" id="goalMin"><button class="grow" data-m="10">10</button><button class="grow on" data-m="20">20</button><button class="grow" data-m="30">30</button><button class="grow" data-m="60">60</button><button class="grow" data-m="120">120</button></div>
+    <button id="goalSave" class="on">🎯 Önceliklilere ekle</button>
+  </div>
+</section>
 <section class="sheet hidden" id="shLists" aria-label="Listem">
   <header><h2>📌 Listem</h2><button class="x" data-close>✕</button></header>
   <div class="body">
-    <div class="scroll" id="listSeg"><button data-l="z">🔴 Zorlanıyorum</button><button data-l="c">📖 Çalışıyorum</button><button data-l="e">✅ Öğrendim</button><button data-l="pin">📌 Pinler</button><button data-l="hist">📊 Geçmişim</button></div>
+    <div class="scroll" id="listSeg"><button data-l="z">🔴 Zorlanıyorum</button><button data-l="c">📖 Çalışıyorum</button><button data-l="e">✅ Öğrendim</button><button data-l="pin">📌 Pinler</button><button data-l="goal">🎯 Öncelikli</button><button data-l="hist">📊 Geçmişim</button></div>
     <div id="listBody" style="display:flex;flex-direction:column;gap:6px"></div>
   </div>
 </section>
@@ -283,6 +296,18 @@ const QCOM = SELF ? ['/api/qcom', 'https://api.quran.com/api/v4'] : ['https://ap
 const QENC = SELF ? ['/api/qenc', 'https://quranenc.com/api/v1'] : ['https://quranenc.com/api/v1'];
 const pad = (n, l = 3) => String(n).padStart(l, '0');
 const RECITE = (s, a) => `https://everyayah.com/data/Alafasy_128kbps/${pad(s)}${pad(a)}.mp3`;       // erkek kari
+/* İstiâze, Besmele, Sadakallâhülazîm ve tilavet secdeleri */
+const ISTIAZE = 'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ', BESMELE = 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', SADAK = 'صَدَقَ اللَّهُ الْعَظِيمُ';
+const FORM = {
+  istiaze: { ar: ISTIAZE, ok: 'Eûzü billâhi mine’ş-şeytâni’r-racîm', tr: 'Kovulmuş şeytandan Allah’a sığınırım.', en: 'I seek refuge in Allah from the accursed Satan.' },
+  besmele: { ar: BESMELE, ok: 'Bismillâhirrahmânirrahîm', tr: 'Rahmân ve Rahîm olan Allah’ın adıyla.', en: 'In the name of Allah, the Most Gracious, the Most Merciful.' },
+  sadak:   { ar: SADAK, ok: 'Sadakallâhü’l-azîm', tr: 'Yüce Allah doğru söylemiştir.', en: 'Allah the Almighty has spoken the truth.' }
+};
+// Tilavet secdesi ayetleri (Diyanet: 14; 22:77 yalnız Şâfiî mezhebine göre)
+const SAJDA = { '7:206': 1, '13:15': 1, '16:50': 1, '17:109': 1, '19:58': 1, '22:18': 1, '22:77': 'shafii', '25:60': 1, '27:26': 1, '32:15': 1, '38:24': 1, '41:38': 1, '53:62': 1, '84:21': 1, '96:19': 1 };
+const sajdaOf = (s, a) => SAJDA[`${s}:${a}`];
+const hasBesmele = sid => sid !== 1 && sid !== 9;          // Fâtiha'da besmele 1. ayet; Tevbe'de besmele yok
+const ISTIAZE_AUDIO = 'https://everyayah.com/data/Alafasy_128kbps/audhubillah.mp3';
 const WORD_AUDIO = (s, a, w) => `https://audio.qurancdn.com/wbw/${pad(s)}_${pad(a)}_${pad(w)}.mp3`;
 const TAFSIR = { ttr: 'turkish_mokhtasar', ten: 'english_mokhtasar', tar: 'arabic_mokhtasar' };
 const ST = { e: { hex: 0x22d36b, css: '#22d36b', bg: '#b6f5cd', l: 'Öğrendim', i: '✅' }, c: { hex: 0x12c6e6, css: '#12c6e6', bg: '#b2eff9', l: 'Çalışıyorum', i: '📖' }, z: { hex: 0xff3b55, css: '#ff3b55', bg: '#ffc4cc', l: 'Zorlanıyorum', i: '🔴' } };
@@ -408,7 +433,40 @@ function maleVoice(lang){
   const vs = (speechSynthesis.getVoices?.() || []).filter(v => v.lang?.toLowerCase().startsWith(lang));
   return vs.find(v => MALE.test(v.name)) || vs.find(v => !FEMALE.test(v.name)) || vs[0] || null;
 }
-function speak(text, lang){
+/* Doğal erkek ses: Piper TTS (açık kaynak, tarayıcıda çalışır). Kur'an metni ASLA sentetik okunmaz; yalnızca meal/tefsir/dua metinleri. */
+const PIPER_URL = 'https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.4/+esm';
+const PIPER_VOICE = { tr: 'tr_TR-fahrettin-medium', en: 'en_US-ryan-medium', ar: 'ar_JO-kareem-medium' };
+let piperMod = null; const piperReady = {};
+const chunkText = t => (t.replace(/\s+/g, ' ').match(/[^.!?؟;:]+[.!?؟;:]*\s*/g) || [t]).reduce((a, x) => { if (a.length && (a[a.length - 1] + x).length < 260) a[a.length - 1] += x; else a.push(x); return a; }, []).map(x => x.trim()).filter(Boolean);
+async function piperWav(text, voiceId){
+  if (!piperMod) piperMod = await import(PIPER_URL);
+  if (!piperReady[voiceId]){
+    toast(L('🎙 Doğal ses hazırlanıyor (ilk seferde ~60 MB indirilir, sonra cihazda saklanır)…'));
+    piperReady[voiceId] = 1;
+  }
+  return piperMod.predict({ text, voiceId }, p => { if (p && p.total && p.loaded < p.total) toast(`🎙 ${Math.round(p.loaded / p.total * 100)}%`); });
+}
+async function piperSpeak(text, lang){
+  const voiceId = PIPER_VOICE[lang]; if (!voiceId || !text) throw new Error('voice');
+  const tok = playToken, parts = chunkText(text);
+  let next = piperWav(parts[0], voiceId);
+  for (let i = 0; i < parts.length; i++){
+    const wav = await next; if (tok !== playToken) throw new Error('stop');
+    if (i + 1 < parts.length) next = piperWav(parts[i + 1], voiceId);      // sıradaki cümleyi çalarken hazırla
+    const url = URL.createObjectURL(wav);
+    try { await playUrl(url); } finally { URL.revokeObjectURL(url); }
+    if (tok !== playToken) throw new Error('stop');
+  }
+}
+async function speak(text, lang){
+  if (S.voice !== 'device'){
+    const tok = playToken;
+    try { return await piperSpeak(text, lang); }
+    catch (e) { if (tok !== playToken || e.message === 'stop') throw e; if (!speak.warned){ speak.warned = 1; toast(L('Doğal ses yüklenemedi; cihaz sesi kullanılıyor')); } }
+  }
+  return speakDevice(text, lang);
+}
+function speakDevice(text, lang){
   return new Promise((ok, fail) => {
     if (!('speechSynthesis' in window) || !text) return fail(new Error('tts'));
     speechSynthesis.cancel();
@@ -436,7 +494,7 @@ const cityG = new THREE.Group(), plateG = new THREE.Group(), bldG = new THREE.Gr
 cityG.add(plateG); scene.add(cityG, bldG, roomG);
 
 /* ================= ayarlar + durum ================= */
-const S = Object.assign({ free: false, big: false, autoAudio: true, pad: true, labels: true, signs: true, flags: true, rate: 1, subs: ['ok', 'tr'], playMeal: true, playTafsir: false, lang: ({ tr: 'tr', en: 'en', ar: 'ar' })[(navigator.language || 'tr').slice(0, 2)] || 'tr' }, store.get('settings', {}));
+const S = Object.assign({ free: false, big: false, autoAudio: true, pad: true, labels: true, signs: true, flags: true, rate: 1, subs: ['ok', 'tr'], playMeal: true, playTafsir: false, voice: 'piper', mealLang: 'both', goals: undefined, lang: ({ tr: 'tr', en: 'en', ar: 'ar' })[(navigator.language || 'tr').slice(0, 2)] || 'tr' }, store.get('settings', {}));
 const saveS = () => store.set('settings', S);
 const state = { playing: null, playIdx: -1, cut: store.get('cut', true), view: 'city', layout: store.get('layout', 'mushaf'), sel: null, surah: null, ayah: 1, mode: 'study', focus: 0, tour: 0, test: null, multi: false, tab: ({ tr: 'mtr', en: 'men', ar: 'tar' })[S.lang] || 'mtr', list: 'z', info: 'about', sheet: null, fold: false };
 
@@ -548,7 +606,18 @@ const D = {
   'Okuma hızı': ['Reading speed', 'سرعة القراءة'], 'Duvar altyazıları (bir veya birkaç dil)': ['Wall captions (one or more languages)', 'ترجمات الجدران (لغة أو أكثر)'],
   '🗣 Türkçe okunuş': ['🗣 Turkish pronunciation', '🗣 النطق بالتركية'], '🔤 Latin harfleri': ['🔤 Latin letters', '🔤 الحروف اللاتينية'], '🇹🇷 Türkçe anlam': ['🇹🇷 Turkish meaning', '🇹🇷 المعنى بالتركية'], '🇬🇧 English meaning': ['🇬🇧 English meaning', '🇬🇧 المعنى بالإنجليزية'],
   'Dinlerken': ['While listening', 'أثناء الاستماع'], '📖 Ayetten sonra meali oku': ['📖 Read the meaning after each ayah', '📖 اقرأ المعنى بعد كل آية'], '📚 Ayetten sonra tefsiri oku': ['📚 Read the tafsir after each ayah', '📚 اقرأ التفسير بعد كل آية'],
-  'Tefsir': ['Tafsir', 'التفسير'], '📊 Geçmişim': ['📊 My history', '📊 سجلي'], 'Toplam süre': ['Total time', 'إجمالي الوقت'], 'Son 7 gün': ['Last 7 days', 'آخر 7 أيام'],
+  'Tefsir': ['Tafsir', 'التفسير'], 'Meal dili': ['Meaning language', 'لغة المعنى'], 'Meal / tefsir sesi': ['Meaning / tafsir voice', 'صوت المعنى / التفسير'],
+  '🎙 Doğal erkek sesi (açık kaynak)': ['🎙 Natural male voice (open source)', '🎙 صوت رجالي طبيعي (مفتوح المصدر)'], '🤖 Cihaz sesi': ['🤖 Device voice', '🤖 صوت الجهاز'],
+  '🎙 Doğal ses hazırlanıyor (ilk seferde ~60 MB indirilir, sonra cihazda saklanır)…': ['🎙 Preparing natural voice (~60 MB the first time, then stored on your device)…', '🎙 تجهيز الصوت الطبيعي (حوالي 60 ميغابايت أول مرة ثم يُحفظ على جهازك)…'],
+  'Doğal ses yüklenemedi; cihaz sesi kullanılıyor': ['Natural voice could not load; using device voice', 'تعذر تحميل الصوت الطبيعي؛ يُستخدم صوت الجهاز'],
+  '🎯 Görev yap': ['🎯 Make a goal', '🎯 اجعلها هدفًا'], '🎯 Öncelikli': ['🎯 Priority', '🎯 الأولوية'], 'Günlük': ['Daily', 'يومي'], 'Haftalık': ['Weekly', 'أسبوعي'], 'Aylık': ['Monthly', 'شهري'],
+  '🎯 Görev / öncelik': ['🎯 Goal / priority', '🎯 هدف / أولوية'], 'Ne sıklıkla?': ['How often?', 'كم مرة؟'], 'Hedef süre (dakika)': ['Target time (minutes)', 'الوقت المستهدف (دقائق)'], '🎯 Önceliklilere ekle': ['🎯 Add to priorities', '🎯 أضف إلى الأولويات'],
+  '🎯 Görev eklendi: Listem → Öncelikli': ['🎯 Goal added: My list → Priority', '🎯 أُضيف الهدف: قائمتي ← الأولوية'], '✅ Tamamlandı': ['✅ Done', '✅ مكتمل'], 'Öğrenilen ayet: {d}/{n}': ['Learned ayahs: {d}/{n}', 'الآيات المحفوظة: {d}/{n}'], 'Sil': ['Delete', 'حذف'],
+  'Henüz öncelikli görev yok. Şehirde ☑ Çoklu seçim ile binaları seç, sonra 🎯 Görev yap.': ['No priority goals yet. In the city, pick buildings with ☑ Multi-select, then 🎯 Make a goal.', 'لا أهداف بعد. في المدينة اختر المباني بـ ☑ تحديد متعدد ثم 🎯 اجعلها هدفًا.'], 'Tevbe sûresinin başında besmele okunmaz': ['The Basmala is not recited at the start of Surah at-Tawbah', 'لا تُقرأ البسملة في أول سورة التوبة'],
+  '۩ SECDE AYETİ (Şâfiî)': ['۩ SAJDA AYAH (Shafi‘i)', '۩ آية سجدة (عند الشافعية)'], '۩ SECDE AYETİ · Tilavet secdesi': ['۩ SAJDA AYAH · Prostration of recitation', '۩ آية سجدة · سجود التلاوة'],
+  '۩ Bu ayet Şâfiî mezhebine göre secde ayetidir. Hanefîlere göre tilavet secdesi gerekmez.': ['۩ This is a sajda ayah in the Shafi‘i school; Hanafis do not require a prostration here.', '۩ هذه آية سجدة عند الشافعية، ولا سجود فيها عند الحنفية.'],
+  '۩ SECDE AYETİ: Bu ayeti okuyan ve dinleyenin tilavet secdesi yapması vâciptir (Hanefî).': ['۩ SAJDA AYAH: whoever recites or hears this ayah should make the prostration of recitation.', '۩ آية سجدة: يُسجد سجود التلاوة عند قراءتها أو سماعها.'],
+  'SECDE AYETİ': ['SAJDA AYAH', 'آية سجدة'], 'Tilavet secdesi yapılır.': ['Make the prostration of recitation.', 'يُسجد سجود التلاوة.'], '۩ Secde ayeti': ['۩ Sajda ayah', '۩ آية سجدة'], '📊 Geçmişim': ['📊 My history', '📊 سجلي'], 'Toplam süre': ['Total time', 'إجمالي الوقت'], 'Son 7 gün': ['Last 7 days', 'آخر 7 أيام'],
   'Çalışılan gün': ['Days studied', 'أيام الدراسة'], 'Çalışılan ayet': ['Ayahs studied', 'الآيات المدروسة'], 'Son 14 gün (dakika)': ['Last 14 days (minutes)', 'آخر 14 يومًا (دقائق)'], 'Son 12 hafta': ['Last 12 weeks', 'آخر 12 أسبوعًا'],
   'az': ['less', 'أقل'], 'çok': ['more', 'أكثر'], 'En çok çalıştığın sureler': ['Most studied surahs', 'أكثر السور دراسة'], 'Günlük kayıt': ['Daily log', 'السجل اليومي'], '{n} ayet': ['{n} ayahs', '{n} آيات'],
   'Şehirde': ['In the city', 'في المدينة'], 'sa': ['h', 'س'], 'dk': ['min', 'د'], 'sn': ['s', 'ث'],
@@ -689,7 +758,7 @@ function edgesFor(mesh){
   mesh.add(g); mesh.userData.edges = g; return g;
 }
 function paintCity(){
-  const sel = selected(), any = sel.size > 0;
+  const sel = selected(), any = sel.size > 0, pri = prioritySet();
   cityMeshes.forEach(mesh => {
     const m = META[mesh.userData.id - 1];
     const own = mk(m.id, 0).st, n = m.total_verses, on = sel.has(m.id);
@@ -701,8 +770,9 @@ function paintCity(){
     }
     const faded = any && !on, op = faded ? .22 : 1;
     mesh.material.transparent = true; mesh.material.opacity = op; mesh.material.depthWrite = !faded;
-    mesh.material.emissive = new THREE.Color(on ? 0x1f7a3a : 0x000000); mesh.material.emissiveIntensity = on ? .9 : 0;
-    const d = mesh.userData.dome; d.material.transparent = true; d.material.opacity = op; d.material.depthWrite = !faded;
+    const pr = !on && pri.has(m.id);                                     // öncelikli (görevdeki) binalar turuncu parlar
+    mesh.material.emissive = new THREE.Color(on ? 0x1f7a3a : pr ? 0x7a3a00 : 0x000000); mesh.material.emissiveIntensity = on ? .9 : pr ? .8 : 0;
+    const d = mesh.userData.dome; if (!faded) d.material.color.setHex(pr ? 0xff9f1a : (d.userData.c0 ?? (d.userData.c0 = d.material.color.getHex()))); d.material.transparent = true; d.material.opacity = op; d.material.depthWrite = !faded;
     if (mesh.userData.lbl) mesh.userData.lbl.material.opacity = faded ? .3 : 1;
     if (on) edgesFor(mesh).visible = true; else if (mesh.userData.edges) mesh.userData.edges.visible = false;
     mesh.userData.flag.visible = S.flags && surahCount(m.id, m.total_verses, x => x.pin || x.wp) > 0;
@@ -820,7 +890,7 @@ function paintTower(){
   const s = state.surah; if (!glassMesh) return;
   for (let a = 1; a <= s.total_verses; a++){
     const m = mk(s.id, a);
-    const g = a === state.ayah ? new THREE.Color(0xffd36a) : m.st ? new THREE.Color(ST[m.st].hex) : (m.pin || m.wp) ? new THREE.Color(PIN_HEX) : new THREE.Color(0x8fdcff);
+    const g = a === state.ayah ? new THREE.Color(0xffd36a) : sajdaOf(s.id, a) ? new THREE.Color(0xff2bd6) : m.st ? new THREE.Color(ST[m.st].hex) : (m.pin || m.wp) ? new THREE.Color(PIN_HEX) : new THREE.Color(0x8fdcff);
     const c = m.st ? new THREE.Color(ST[m.st].hex).lerp(new THREE.Color(0xffffff), .25) : (m.pin || m.wp) ? new THREE.Color(PIN_HEX) : col(hueOf(s.id, a), .75, .62);
     glassMesh.setColorAt(a - 1, g); coreMesh.setColorAt(a - 1, c);
     slabMesh.setColorAt(a - 1, a === state.ayah ? new THREE.Color(0xffb300) : m.st ? new THREE.Color(ST[m.st].hex) : (m.pin || m.wp) ? new THREE.Color(PIN_HEX) : new THREE.Color(0xeae3d6));
@@ -1118,8 +1188,33 @@ function makeHall(s, a, res, kind){
   const walls = [
     { c: new THREE.Vector3(0, 0, -half + .06), r: new THREE.Vector3(1, 0, 0) }, { c: new THREE.Vector3(-half + .06, 0, 0), r: new THREE.Vector3(0, 0, -1) },
     { c: new THREE.Vector3(0, 0, half - .06), r: new THREE.Vector3(-1, 0, 0) }, { c: new THREE.Vector3(half - .06, 0, 0), r: new THREE.Vector3(0, 0, 1) }];
+  // Sabit kuşak yazıları: sure başında İstiâze + Besmele, secde ayetinde belirgin uyarı
+  const sj = sajdaOf(s.id, a), friezes = [];
+  if (a === 1) friezes.push({ walls: [0, 2], draw: (g, w, hh) => {
+    g.fillStyle = '#123d2c'; roundRect(g, 4, 4, w - 8, hh - 8, 40); g.fill(); g.strokeStyle = '#e2b857'; g.lineWidth = 10; g.stroke();
+    g.fillStyle = '#ffe9a8'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl';
+    const t = hasBesmele(s.id) ? `${ISTIAZE}  ۞  ${BESMELE}` : ISTIAZE;
+    let fs = 120; do { g.font = `${fs}px QuranFont, serif`; fs -= 4; } while (g.measureText(t).width > w - 80 && fs > 30);
+    g.fillText(t, w / 2, hh / 2 - (s.id === 9 ? 18 : 4)); g.direction = 'ltr';
+    if (s.id === 9){ g.font = '34px system-ui'; g.fillStyle = '#cfe9dc'; g.fillText(L('Tevbe sûresinin başında besmele okunmaz'), w / 2, hh - 34); }
+  } });
+  if (sj) friezes.push({ walls: [0, 1, 2, 3], draw: (g, w, hh) => {
+    g.fillStyle = '#ff2bd6'; roundRect(g, 4, 4, w - 8, hh - 8, 40); g.fill(); g.strokeStyle = '#fff200'; g.lineWidth = 14; g.stroke();
+    g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'bold 78px system-ui';
+    g.fillText(sj === 'shafii' ? L('۩ SECDE AYETİ (Şâfiî)') : L('۩ SECDE AYETİ · Tilavet secdesi'), w / 2, hh / 2, w - 60);
+  } });
+  const fH = friezes.length ? .62 : 0;
+  friezes.forEach((f, fi) => {
+    const fw = W - 1.4, tex = textTexture(f.draw, Math.min(4096, Math.round(256 * fw / fH)), 256);
+    f.walls.forEach(wi => {
+      const wall = walls[wi], m = new THREE.Mesh(new THREE.PlaneGeometry(fw, fH), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+      m.position.copy(wall.c).addScaledVector(wall.c.clone().setY(0).normalize(), -.01 * (fi + 1));
+      m.position.y = H - .28 - fi * (fH + .08) - fH / 2;
+      m.lookAt(m.position.clone().add(wall.c.clone().setY(0).normalize().negate())); group.add(m);
+    });
+  });
   const n = ws.length, useWalls = n <= 6 ? 1 : 4, per = Math.ceil(n / useWalls);
-  const cols = Math.min(per, 4), rows = Math.ceil(per / cols), usableW = W - 1.2, usableH = H - 1.45;
+  const cols = Math.min(per, 4), rows = Math.ceil(per / cols), usableW = W - 1.2, usableH = H - 1.45 - friezes.length * (fH + .08);
   const pw = Math.min(2.6, usableW / cols - 0.15), ph = Math.min(pw / 2, usableH / rows - 0.12), pW = ph * 2;
   ws.forEach((word, i) => {
     const wi = Math.floor(i / per), k = i % per, row = Math.floor(k / cols), cIdx = k % cols, inRow = Math.min(cols, per - row * cols), wall = walls[wi];
@@ -1334,6 +1429,7 @@ function renderLists(){
   document.querySelectorAll('#listSeg button').forEach(b => b.classList.toggle('on', b.dataset.l === state.list));
   const body = $('listBody'); body.innerHTML = ''; const LS = state.list;
   if (LS === 'hist'){ renderHistory(body); return; }
+  if (LS === 'goal'){ renderGoals(body); return; }
   const keys = Object.keys(marks).map(k => k.split(':').map(Number)).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
   const rows = [];
   keys.forEach(([s, a]) => {
@@ -1351,6 +1447,57 @@ function renderLists(){
     if (LS !== 'pin') b.style.borderInlineStart = `4px solid ${ST[LS].css}`;
     b.onclick = async () => { closeSheets(); if (await enterBuilding(x.s, x.a)){ showRoom(); if (x.w !== undefined) setFocus(x.w); } };
     body.appendChild(b);
+  });
+}
+
+/* ---------- Görevler: çoklu seçilen sureler → öncelikli çalışma hedefi ---------- */
+const goals = store.get('goals', []);
+const PERIOD = { d: 'Günlük', w: 'Haftalık', m: 'Aylık' };
+function periodDays(p){
+  const n = new Date(), out = [];
+  const start = p === 'd' ? new Date(n) : p === 'w' ? new Date(n.getFullYear(), n.getMonth(), n.getDate() - ((n.getDay() + 6) % 7)) : new Date(n.getFullYear(), n.getMonth(), 1);
+  for (let d = new Date(start); todayStr(d) <= todayStr(n); d.setDate(d.getDate() + 1)) out.push(todayStr(d));
+  return out;
+}
+const goalTime = g => periodDays(g.p).reduce((t, k) => t + Object.entries(hlog.days[k]?.ay || {}).filter(([a]) => g.s.includes(+a.split(':')[0])).reduce((x, [, v]) => x + v, 0), 0);
+const goalLearned = g => { let d = 0, n = 0; g.s.forEach(id => { const m = META[id - 1]; n += m.total_verses; d += surahDone(id, m.total_verses); }); return [d, n]; };
+const prioritySet = () => new Set(goals.flatMap(g => g.s));
+let goalDraft = { p: 'd', m: 20 };
+function openGoalMaker(){
+  const ids = [...selSet]; if (!ids.length) return;
+  $('goalSurahs').textContent = ids.map(i => `${i}. ${sName(META[i - 1])}`).join(' · ');
+  openSheet('shGoal');
+}
+document.querySelectorAll('#goalPeriod button').forEach(b => b.onclick = () => { goalDraft.p = b.dataset.p; document.querySelectorAll('#goalPeriod button').forEach(x => x.classList.toggle('on', x === b)); });
+document.querySelectorAll('#goalMin button').forEach(b => b.onclick = () => { goalDraft.m = +b.dataset.m; document.querySelectorAll('#goalMin button').forEach(x => x.classList.toggle('on', x === b)); });
+$('goalSave').onclick = () => {
+  const ids = [...selSet].sort((a, b) => a - b); if (!ids.length) return;
+  goals.push({ id: Date.now(), s: ids, p: goalDraft.p, m: goalDraft.m, t: Date.now() }); store.set('goals', goals);
+  closeSheets(); clearSel(); if (state.multi) toggleMulti(); paintCity?.();
+  toast(L('🎯 Görev eklendi: Listem → Öncelikli')); addXP(2);
+};
+function renderGoals(body){
+  const el = (tag, css, txt) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (txt !== undefined) e.textContent = txt; return e; };
+  if (!goals.length){ const d = el('div', '', L('Henüz öncelikli görev yok. Şehirde ☑ Çoklu seçim ile binaları seç, sonra 🎯 Görev yap.')); d.className = 'mut'; body.appendChild(d); return; }
+  goals.forEach((g, gi) => {
+    const c = el('div', 'background:#1b2530;border:1px solid #2c3a46;border-inline-start:5px solid #ff9f1a;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px');
+    const sec = goalTime(g), pct = Math.min(1, sec / (g.m * 60)), [ld, ln] = goalLearned(g);
+    const hd = el('div', 'display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap');
+    hd.append(el('b', '', `🎯 ${L(PERIOD[g.p])} · ${g.m} ${L('dk')}`), el('span', `color:${pct >= 1 ? '#22d36b' : '#e2b857'}`, pct >= 1 ? L('✅ Tamamlandı') : `${fmtDur(sec)} / ${g.m} ${L('dk')}`));
+    const bar = el('div', 'height:10px;border-radius:5px;background:#26323c;overflow:hidden'); bar.appendChild(el('div', `height:100%;width:${pct * 100}%;background:${pct >= 1 ? '#22d36b' : '#ff9f1a'}`));
+    const chips = el('div', 'display:flex;flex-wrap:wrap;gap:5px');
+    g.s.forEach(id => {
+      const m = META[id - 1], d = surahDone(id, m.total_verses);
+      const b = el('button', 'min-height:34px;padding:.2em .6em;font-size:13px', `${id}. ${sName(m)} · ✅ ${d}/${m.total_verses}`);
+      b.onclick = async () => { closeSheets(); const l = store.get('last'); await enterBuilding(id, l?.s === id ? l.a : 1); };
+      chips.appendChild(b);
+    });
+    const ft = el('div', 'display:flex;justify-content:space-between;gap:8px;align-items:center');
+    ft.append(el('span', 'font-size:12px;color:#9aa7b0', L('Öğrenilen ayet: {d}/{n}', { d: ld, n: ln })));
+    const del = el('button', 'min-height:32px;padding:.2em .6em', '🗑'); del.setAttribute('aria-label', L('Sil'));
+    del.onclick = () => { goals.splice(gi, 1); store.set('goals', goals); renderLists(); paintCity?.(); };
+    ft.appendChild(del);
+    c.append(hd, bar, chips, ft); body.appendChild(c);
   });
 }
 
@@ -1590,7 +1737,7 @@ function renderLayoutChips(){
 /* ================= YEDEK: .hfztdz dışa / içe aktar ================= */
 function backupObj(){
   return { format: 'hfztdz', app: 'Hafız Sarayı', maker: 'IZM Game Studios · Teknodoz', version: 1, exported: new Date().toISOString(),
-    marks, stats, objs: objOv, settings: S, last: store.get('last', null), log: hlog, layout: state.layout, cut: state.cut };
+    marks, stats, objs: objOv, settings: S, last: store.get('last', null), log: hlog, goals, layout: state.layout, cut: state.cut };
 }
 let importArm = false;
 function openData(){ $('dataOut').value = JSON.stringify(backupObj(), null, 1); importArm = false; $('dataIn').value = ''; $('doImport').textContent = L('✔ İçe aktar'); openSheet('shData'); }
@@ -1623,6 +1770,7 @@ function doImport(){
   if (j.objs && typeof j.objs === 'object'){ for (const k in objOv) delete objOv[k]; for (const [k, v] of Object.entries(j.objs)) if (THEME[v]) objOv[k] = v; store.set('objs', objOv); themeCache.clear(); }
   if (j.settings && typeof j.settings === 'object') for (const k of ['free', 'big', 'autoAudio', 'pad', 'labels', 'signs', 'flags', 'lang']) if (k in j.settings) S[k] = k === 'lang' ? (LANGS[j.settings.lang] ? j.settings.lang : S.lang) : !!j.settings[k];
   saveS(); if (j.last) store.set('last', j.last);
+  if (Array.isArray(j.goals)){ goals.length = 0; j.goals.forEach(g => { const ss = (g.s || []).map(Number).filter(i => i >= 1 && i <= 114); if (ss.length && ['d', 'w', 'm'].includes(g.p)) goals.push({ id: +g.id || Date.now(), s: ss, p: g.p, m: Math.min(600, Math.max(1, +g.m || 20)), t: +g.t || Date.now() }); }); store.set('goals', goals); }
   if (j.log && typeof j.log === 'object' && j.log.days && typeof j.log.days === 'object'){
     for (const [k, v] of Object.entries(j.log.days)){
       if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !v || typeof v !== 'object') continue;
@@ -1737,13 +1885,15 @@ function setGuide(title, text, actions = []){
   box.classList.toggle('hidden', !actions.length);
 }
 function renderGuide(){
-  const v = state.view;
+  const v = state.view, sj = v !== 'city' && state.surah && sajdaOf(state.surah.id, state.ayah), gs = $('gSajda');
+  gs.classList.toggle('hidden', !sj);
+  if (sj) gs.textContent = sj === 'shafii' ? L('۩ Bu ayet Şâfiî mezhebine göre secde ayetidir. Hanefîlere göre tilavet secdesi gerekmez.') : L('۩ SECDE AYETİ: Bu ayeti okuyan ve dinleyenin tilavet secdesi yapması vâciptir (Hanefî).');
   $('gTest').classList.toggle('hidden', !(v === 'room' && state.mode === 'test'));
   if (v === 'city'){
     if (state.multi){
       const ids = [...selSet];
       setGuide(L('☑ {n} sure seçili', { n: ids.length }), ids.length ? ids.map(i => `${i}. ${sName(META[i - 1])}`).join(' · ') : L('Binalara dokunarak seç. ▶ İleri: son seçtiğin binaya gir.'),
-        [[L('☑ Çoklu seçim'), toggleMulti, 'on'], [L('✖ Temizle'), clearSel], [L('🗺 Sureler'), openSurahs]]);
+        [[L('☑ Çoklu seçim'), toggleMulti, 'on'], ...(ids.length ? [[L('🎯 Görev yap'), openGoalMaker]] : []), [L('✖ Temizle'), clearSel], [L('🗺 Sureler'), openSurahs]]);
     }
     else if (!state.sel) setGuide(L('Hoş geldin 👋'), L('Her bina bir sure. ▶ İleri’ye bas, seni ilk binaya götüreyim. İstersen 🗺 Sureler’den seç.'), [[L('🗺 Sureler'), openSurahs], [L('☑ Çoklu seçim'), toggleMulti], [L('🕰 Zaman çizelgesi'), openTimeline]]);
     else {
@@ -1759,7 +1909,7 @@ function renderGuide(){
     const n = plaques.length, k = state.focus, a = state.ayah, md = state.mode;
     const acts = [[L('Çalış'), () => setMode('study'), md === 'study' ? 'on' : ''], [L('Gizle'), () => setMode('hide'), md === 'hide' ? 'on' : ''], [L('Test'), () => setMode('test'), md === 'test' ? 'on' : ''],
       ['🔊', () => playWord(state.focus).catch(audioFail)], ['📜', openAyah], ['ℹ️', openDetail]];
-    if (state.playing) acts.unshift([L('⏹ Durdur'), stopPlay, 'on'], [`⏩ ${S.rate}×`, cycleRate]);
+    if (state.playing) acts.unshift([L('⏹ Durdur'), () => stopPlay(true), 'on'], [`⏩ ${S.rate}×`, cycleRate]);
     else acts.unshift([L('🎧 Salonu dinle'), () => playHall('hall')], [L('🏢 Binayı dinle'), () => playHall('building')], [`⏩ ${S.rate}×`, cycleRate]);
     let title = (state.playing ? '🎧 ' : '') + L('Kat {a} · {k}/{n}. kelime', { a, k: k + 1, n }), text;
     if (md === 'study') text = L(k < n - 1 ? '1. adım: Oku. ▶ İleri ile sıradaki kelime. Kelimeye dokun: anlamı ve sesi.' : 'Hepsini okudun! ▶ İleri: kendini dene.');
@@ -1791,7 +1941,7 @@ function focusWord(i){
 }
 function reveal(i){ const p = plaques[i]; if (!p) return; p.revealed = !p.revealed; drawPlaque(p); if (p.revealed && S.autoAudio) playWord(i).catch(audioFail); renderGuide(); }
 function next(){
-  if (state.playing){ stopPlay(); return; }
+  if (state.playing){ stopPlay(true); return; }
   if (state.sheet) closeSheets();
   if (state.view === 'city'){ if (!state.sel){ const l = store.get('last'); selectSurah(l?.s || 1); } else enterBuilding(state.sel, resumeAyah(state.sel)); return; }
   if (state.view === 'building'){ showRoom(); return; }
@@ -1807,7 +1957,7 @@ function next(){
 }
 function back(){
   if (state.sheet){ closeSheets(); return; }
-  if (state.playing){ stopPlay(); return; }
+  if (state.playing){ stopPlay(true); return; }
   if (state.view === 'room') showBuilding();
   else if (state.view === 'building') showCity();
   else if (state.sel || selSet.size) clearSel();
@@ -1823,7 +1973,7 @@ function okPress(){
 }
 function remote(d){
   if (state.sheet) return;
-  if (state.playing) stopPlay();
+  if (state.playing) stopPlay(true);
   if (d === 'ok') return okPress();
   const v = state.view;
   if (v === 'city'){
@@ -1838,15 +1988,42 @@ function remote(d){
   }
 }
 
+/* ================= İstiâze / Besmele / Sadakallâhülazîm ================= */
+function showFormula(k, sajda){
+  const f = FORM[k], box = $('formula');
+  if (sajda){ $('fAr').textContent = '۩'; $('fOk').textContent = L('SECDE AYETİ'); $('fTr').textContent = L('Tilavet secdesi yapılır.'); box.style.borderColor = '#fff200'; box.style.background = '#ff2bd6ee'; }
+  else { $('fAr').textContent = f.ar; $('fOk').textContent = f.ok; $('fTr').textContent = S.lang === 'en' ? f.en : S.lang === 'ar' ? '' : f.tr; box.style.borderColor = '#e2b857'; box.style.background = '#0f2a20ee'; }
+  box.classList.remove('hidden');
+}
+const hideFormula = () => $('formula').classList.add('hidden');
+async function sayFormula(k, tok){
+  showFormula(k);
+  try {
+    if (k === 'besmele') await playUrl(RECITE(1, 1));                 // besmele gerçek kari sesiyle
+    else if (k === 'istiaze'){ try { await playUrl(ISTIAZE_AUDIO); } catch (e) { if (tok !== playTok) throw e; await speak(FORM.istiaze.ar, 'ar'); } }
+    else await speak(FORM.sadak.ar, 'ar').catch(() => speak(FORM.sadak.ok, 'tr'));
+  } catch { await sleep(2200 / (S.rate || 1)); }
+  if (k !== 'sadak' && tok !== playTok) return;
+  hideFormula();
+}
+async function sayOpening(tok){
+  const s = state.surah;
+  await sayFormula('istiaze', tok);                                       // her başlangıçta istiâze
+  if (tok === playTok && state.ayah === 1 && hasBesmele(s.id)) await sayFormula('besmele', tok);   // sure başındaysa besmele
+}
+async function saySadak(){ const tok = playTok; await sayFormula('sadak', tok); setTimeout(hideFormula, 400); }
+
 /* ================= DİNLE: salonu / binayı otomatik oynat, okuma takibi ================= */
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let playTok = 0;
-async function mealText(s, a){
-  const v = s.verses[a - 1];
-  if (S.lang === 'en'){ await ensureEN(s); return [v.en, 'en']; }
-  if (S.lang === 'ar') return [await tafsir(TAFSIR.tar, s.id, a), 'ar'];
-  return [v.translation, 'tr'];
+async function mealList(s, a){
+  const v = s.verses[a - 1], out = [], m = S.mealLang || 'both';
+  if (S.lang === 'ar') out.push([await tafsir(TAFSIR.tar, s.id, a).catch(() => ''), 'ar']);
+  if (m === 'tr' || m === 'both') out.push([v.translation, 'tr']);
+  if (m === 'en' || m === 'both'){ await ensureEN(s).catch(() => {}); if (v.en) out.push([v.en, 'en']); }
+  return out.filter(x => x[0]);
 }
+async function mealText(s, a){ return (await mealList(s, a))[0] || ['', S.lang]; }
 async function tafsirText(s, a){ const l = S.lang; return [await tafsir(TAFSIR[l === 'en' ? 'ten' : l === 'ar' ? 'tar' : 'ttr'], s.id, a), l]; }
 async function sayQuiet(p, tok){ try { const [t, l] = await p; if (tok === playTok && t) await speak(t, l); } catch {} }
 async function playHall(scope){
@@ -1855,6 +2032,7 @@ async function playHall(scope){
   if (state.mode !== 'study') setMode('study', true);
   const tok = ++playTok; state.playing = scope; renderGuide();
   toast(L(scope === 'building' ? '🎧 Bina okunuyor' : '🎧 Salon okunuyor') + ` · ${S.rate}×`);
+  await sayOpening(tok);
   while (tok === playTok){
     const s = state.surah, a = state.ayah;
     for (let i = 0; i < plaques.length && tok === playTok; i++){
@@ -1865,17 +2043,18 @@ async function playHall(scope){
     }
     if (tok !== playTok) return;
     state.playIdx = plaques.length; redrawAll();
-    if (S.playMeal) await sayQuiet(mealText(s, a), tok);
+    if (sajdaOf(s.id, a)){ showFormula(null, true); toast(L('۩ Secde ayeti')); await sleep(3500); hideFormula(); if (tok !== playTok) return; }
+    if (S.playMeal) for (const m of await mealList(s, a).catch(() => [])){ if (tok !== playTok) break; await sayQuiet(Promise.resolve(m), tok); }
     if (S.playTafsir) await sayQuiet(tafsirText(s, a), tok);
     if (tok !== playTok) return;
     if (scope !== 'building' || a >= s.total_verses) break;
     gotoFloor(a + 1); await sleep(450);
   }
-  if (tok === playTok){ state.playing = null; state.playIdx = -1; redrawAll(); renderGuide(); toast(L('🎧 Okuma bitti')); }
+  if (tok === playTok){ state.playing = null; state.playIdx = -1; redrawAll(); renderGuide(); toast(L('🎧 Okuma bitti')); saySadak(); }
 }
-function stopPlay(){
-  playTok++;
-  if (state.playing){ state.playing = null; state.playIdx = -1; stopAudio(); redrawAll(); renderGuide(); }
+function stopPlay(say){
+  playTok++; hideFormula();
+  if (state.playing){ state.playing = null; state.playIdx = -1; stopAudio(); redrawAll(); renderGuide(); if (say) saySadak(); }
 }
 function setRate(r){ S.rate = r; saveS(); try { player.playbackRate = r; } catch {} toast(`⏩ ${r}×`); renderGuide(); if (state.sheet === 'shSettings') renderSettings(); }
 function cycleRate(){ const R = [0.5, 0.75, 1, 1.25, 1.5, 2], i = R.indexOf(S.rate); setRate(R[(i + 1) % R.length]); }
@@ -1998,6 +2177,12 @@ function renderSettings(){
     tog(l, () => S.subs.includes(k), v => { S.subs = v ? [...S.subs, k] : S.subs.filter(x => x !== k); refreshSubs(); }));
   head(L('Dinlerken'));
   tog('📖 Ayetten sonra meali oku', () => S.playMeal, v => S.playMeal = v);
+  const segRow = (opts, get, set) => { const r = document.createElement('div'); r.className = 'seg';
+    opts.forEach(([k, l]) => { const b = document.createElement('button'); b.className = 'grow' + (get() === k ? ' on' : ''); b.textContent = L(l); b.onclick = () => { set(k); saveS(); renderSettings(); }; r.appendChild(b); }); body.appendChild(r); };
+  head(L('Meal dili'));
+  segRow([['tr', '🇹🇷 Türkçe'], ['en', '🇬🇧 English'], ['both', 'TR + EN']], () => S.mealLang, v => S.mealLang = v);
+  head(L('Meal / tefsir sesi'));
+  segRow([['piper', '🎙 Doğal erkek sesi (açık kaynak)'], ['device', '🤖 Cihaz sesi']], () => S.voice, v => S.voice = v);
   tog('📚 Ayetten sonra tefsiri oku', () => S.playTafsir, v => S.playTafsir = v);
   head(L('Veri'));
   const r = document.createElement('button'); r.textContent = L(resetArm ? '⚠️ Emin misin? Tüm renkler ve XP silinecek. Tekrar bas.' : '🗑 İlerlemeyi sıfırla');

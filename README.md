@@ -69,3 +69,9 @@ QuranEnc ve Quran.com içerikleri kendi kullanım şartlarına tabidir; ticari k
 
 ---
 IZM Game Studios · Ortak Ofis · Teknodoz
+
+## Ses kaynakları (meal / tefsir)
+- Doğal erkek sesi: [Piper TTS](https://github.com/rhasspy/piper) ses modelleri, tarayıcıda `@mintplex-labs/piper-tts-web` (MIT) ile çalışır.
+  - Türkçe `tr_TR-fahrettin-medium`, İngilizce `en_US-ryan-medium` (RyanSpeech, CC BY-NC-SA 4.0 — ticari olmayan kullanım), Arapça `ar_JO-kareem-medium`.
+  - Her modelin lisansı kendi MODEL_CARD dosyasındadır; ücretli bir sürüm düşünülürse sesler yeniden değerlendirilmelidir.
+- Kur'an tilaveti ve Besmele: EveryAyah (Mishary Alafasy). Kur'an metni hiçbir zaman sentetik sesle okunmaz.
