@@ -4,6 +4,10 @@
 
 İlk herkese açık sürüm.
 
+- "Salon" yerine her yerde "Kat".
+- Yeni 🎛 Oynatıcı penceresi (telefonda altta, bilgisayarda sağda): ayetin Arapçası okundukça renklenir, okunuş ve TR/EN meal; ⏮ ⏯ ⏭ ⏹, hız −/+, 🔁 tekrar (1/3/5/10), ⏳ ayet arası bekleme. Kamera aynı anda duvardaki kelimeleri takip eder.
+- Dinleme modu tilavetli: Quran.com kelime zamanlarıyla (Alafasy) tam ayet tilaveti kelime kelime takip edilir; "🔤 Tane tane" seçeneği kelime kelime okur.
+- Dinlemeden sonra otomatik meal okuma varsayılan olarak kapatıldı (Ayarlar'dan açılabilir); İstiâze yedeği ve Sadakallâhülazîm Türkçe doğal sesle.
 - Tam ayet penceresinde kelime kelime dinleme: takip "bu pencerede" (okunan kelime turuncu, okunanlar yeşil) veya "binada, kat kat"; ayet ayet sure sonuna kadar devam eder.
 - Tam ayet penceresinde her kelimede hızlı ✅ 📖 🔴 📌 🔊 düğmeleri; durum renkleri hat altında ve kartta görünür.
 - Sürüm rozeti otomatik: her GitHub güncellemesinde GitHub Actions `data/version.json` yazar (VERSION + commit sayısı); rozet ve Hakkında buradan okur.
