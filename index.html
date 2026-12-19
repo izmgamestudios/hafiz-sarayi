@@ -7,7 +7,10 @@
 <title>Hafız Sarayı</title>
 <meta name="claude:search" content="A 3D memory palace for memorizing the Quran, built for children and the elderly: each surah is a glass tower with a golden dome in a city grouped by mushaf order, revelation order, juz or A–Z; each ayah is a floor whose hall shows the ayah's words on its walls. A big bottom bar, a TV-remote style D-pad and a joystick for free flight make navigation simple, and a guided Next button walks learners word by word through reading and testing, with green/turquoise/red status colors, pins, meal, tafsir and recitation.">
 <style>
-  :root{--bg:#0a1512;--panel:rgba(11,24,20,.93);--line:rgba(255,255,255,.12);--txt:#eef4f1;--mut:#a9bcb4;--gold:#e2b857;--acc:#7fd1b9;--surf:#17302a;--surf2:#10231d;--emerald:#0e6b4f;--ok:#22d36b;--bad:#ff3b55;--fs:15px;--navH:74px;--safe:env(safe-area-inset-bottom,0px)}
+  :root{--bg:#0a1512;--panel:rgba(11,24,20,.93);--line:rgba(255,255,255,.12);--txt:#eef4f1;--mut:#a9bcb4;--gold:#e2b857;--acc:#7fd1b9;--surf:#17302a;--surf2:#10231d;--emerald:#0e6b4f;--card:#132a23;--cardline:#24443a;--line2:#2c5046;--track:#1d3830;--sheet:#0f1d19;--navbg:rgba(7,16,13,.96);--txt2:#dfe6ea;--chip2:#2f4a42;--noteBg:#2a2410;--noteTx:#f6e7b8;--noteLink:#ffd36a;--padbg:rgba(14,30,25,.92);--inbg:#0c1814;--shadow:0 10px 30px rgba(0,0,0,.45);--ok:#22d36b;--bad:#ff3b55;--fs:15px;--navH:74px;--safe:env(safe-area-inset-bottom,0px)}
+  :root{color-scheme:dark}
+  :root[data-theme=light]{--bg:#f3f6f4;--panel:rgba(255,255,255,.94);--line:rgba(16,35,27,.14);--txt:#10231b;--mut:#4b5f56;--acc:#0b5c44;--surf:#eaf1ee;--surf2:#ffffff;--card:#ffffff;--cardline:#d9e3df;--line2:#c9d6d1;--track:#e1e9e5;--sheet:#f8faf9;--navbg:rgba(255,255,255,.95);--txt2:#33463e;--chip2:#dfe8e4;--noteBg:#fff6dc;--noteTx:#5a4300;--noteLink:#7a4b00;--padbg:rgba(255,255,255,.95);--inbg:#ffffff;--shadow:0 10px 30px rgba(16,35,27,.14);color-scheme:light}
+  @media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f3f6f4;--panel:rgba(255,255,255,.94);--line:rgba(16,35,27,.14);--txt:#10231b;--mut:#4b5f56;--acc:#0b5c44;--surf:#eaf1ee;--surf2:#ffffff;--card:#ffffff;--cardline:#d9e3df;--line2:#c9d6d1;--track:#e1e9e5;--sheet:#f8faf9;--navbg:rgba(255,255,255,.95);--txt2:#33463e;--chip2:#dfe8e4;--noteBg:#fff6dc;--noteTx:#5a4300;--noteLink:#7a4b00;--padbg:rgba(255,255,255,.95);--inbg:#ffffff;--shadow:0 10px 30px rgba(16,35,27,.14);color-scheme:light}}
   html.big{--fs:18px}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:var(--fs)/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
@@ -28,6 +31,13 @@
   /* UI modernizasyonu: okunaklı yazı, SVG simgeler, görünür odak, yumuşak geçişler */
   html,body{font-family:'Atkinson Hyperlegible',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   svg.i{width:1em;height:1em;display:inline-block;vertical-align:-.12em;fill:none;stroke:currentColor}
+  :root[data-theme=light] .chip svg.ico{color:#8a5d00}
+  @media (prefers-color-scheme:light){:root:not([data-theme=dark]) .chip svg.ico{color:#8a5d00}}
+  .langSeg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+  .langSeg button{min-height:34px;min-width:38px;padding:0 .6em;border:0;border-radius:999px;background:transparent;color:var(--mut);font-weight:800;font-size:.85em}
+  .langSeg button.on{background:var(--gold);color:#1a1405}
+  #themeBtn{min-height:0;display:inline-grid;place-items:center;width:42px;height:42px;padding:0}
+  #themeBtn svg{width:20px;height:20px}
   svg.ico{width:1.15em;height:1.15em;margin-inline-end:.4em;flex:none;stroke-width:2.2}
   .chip svg.ico{color:var(--gold)}
   #langChip,#xpChip,#streakChip,#crumb a{display:inline-flex;align-items:center}
@@ -54,7 +64,7 @@
   #guide{padding:10px 12px;max-width:560px}
   #gHead{display:flex;gap:8px;align-items:flex-start}
   #gTitle{font-weight:800;font-size:1.05em}
-  #gText{color:#dfe6ea;margin-top:2px}
+  #gText{color:var(--txt2);margin-top:2px}
   #gActions{margin-top:8px}
   #gActions button{min-height:44px;padding:.4em .7em}
   #gTest{margin-top:8px}
@@ -63,7 +73,7 @@
   .opts button.ok{background:var(--ok)}.opts button.bad{background:var(--bad)}
   .seg{display:flex;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
   .seg button{border:0;border-radius:0;min-height:44px}
-  #toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;background:#111;border:2px solid var(--gold);color:var(--gold);padding:12px 18px;border-radius:14px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;max-width:86vw;text-align:center}
+  #toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;background:#10231b;border:2px solid var(--gold);color:var(--gold);padding:12px 18px;border-radius:14px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;max-width:86vw;text-align:center}
   #toast.show{opacity:1}
   #lp{position:fixed;z-index:55;background:var(--panel);border:2px solid var(--gold);border-radius:18px;box-shadow:0 10px 40px #000b;display:flex;flex-direction:column;gap:8px;padding:10px 12px;
       left:8px;right:8px;bottom:calc(var(--navH) + var(--safe) + 8px);max-height:46vh}
@@ -80,11 +90,11 @@
   @media (min-width:900px){ #lp{left:auto;right:14px;top:130px;bottom:auto;width:380px;max-height:calc(100vh - 230px)} body.lpOn #pad{display:flex} }
 </style>
 <div id="top">
-  <div id="note" class="hidden" role="note" style="pointer-events:auto;display:flex;gap:8px;align-items:flex-start;background:#2a2410;border:1px solid #e2b857;border-radius:12px;padding:6px 10px;font-size:13px;line-height:1.45;color:#f6e7b8;margin-bottom:6px">
-    <span class="grow" id="noteText">ℹ️ <b>Erken erişim:</b> veritabanı yoktur, verileriniz bu cihazda (telefon/bilgisayar) tutulur. <a href="#" id="noteBackup" style="color:#ffd36a;font-weight:700">Verilerimi yedekle</a>: listelerinizi yedekleyip dışarı aktarabilir, e-postayla gönderebilirsiniz. Veritabanı ve uygulamanın gelişmesi için maddi ve manevi desteğinizi bekliyoruz. İletişim: <a href="mailto:izmgamestudios@gmail.com?subject=Haf%C4%B1z%20Saray%C4%B1" style="color:#ffd36a;font-weight:700">izmgamestudios@gmail.com</a></span>
+  <div id="note" class="hidden" role="note" style="pointer-events:auto;display:flex;gap:8px;align-items:flex-start;background:var(--noteBg);border:1px solid #e2b857;border-radius:12px;padding:6px 10px;font-size:13px;line-height:1.45;color:var(--noteTx);margin-bottom:6px">
+    <span class="grow" id="noteText">ℹ️ <b>Erken erişim:</b> veritabanı yoktur, verileriniz bu cihazda (telefon/bilgisayar) tutulur. <a href="#" id="noteBackup" style="color:var(--noteLink);font-weight:700">Verilerimi yedekle</a>: listelerinizi yedekleyip dışarı aktarabilir, e-postayla gönderebilirsiniz. Veritabanı ve uygulamanın gelişmesi için maddi ve manevi desteğinizi bekliyoruz. İletişim: <a href="mailto:izmgamestudios@gmail.com?subject=Haf%C4%B1z%20Saray%C4%B1" style="color:var(--noteLink);font-weight:700">izmgamestudios@gmail.com</a></span>
     <button id="noteX" aria-label="Notu kapat" style="min-height:28px;padding:0 .5em">✕</button>
   </div>
-  <div class="bar"><div class="panel" id="crumb"></div><button class="chip" id="langChip" aria-label="Dil" style="min-height:0">🌐 TR</button><span class="chip ver" id="verChip" title="Beta · Erken erişim">β v0.2.0</span><span class="grow"></span><span class="chip" id="xpChip">⭐ 0</span><span class="chip" id="streakChip">🔥 0</span></div>
+  <div class="bar"><div class="panel" id="crumb"></div><button class="chip hidden" id="langChip" aria-hidden="true" tabindex="-1" style="min-height:0">🌐 TR</button><div class="langSeg" id="langSeg" role="group" aria-label="Dil / Language"><button type="button" data-l="tr" lang="tr">TR</button><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="ar" lang="ar">AR</button></div><button class="chip" id="themeBtn" type="button" aria-label="Tema"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-monitor"/></svg></button><span class="chip ver" id="verChip" title="Beta · Erken erişim">β v0.2.0</span><span class="grow"></span><span class="chip" id="xpChip">⭐ 0</span><span class="chip" id="streakChip">🔥 0</span></div>
   <div class="panel" id="guide">
     <div id="gHead"><div class="grow"><div id="gTitle"></div><div id="gText"></div></div><button id="gFold" aria-label="Rehberi daralt" style="min-height:38px;padding:.2em .6em">▴</button></div>
     <div id="gBody">
@@ -119,7 +129,7 @@
 <style>
   #pad{position:fixed;right:10px;bottom:calc(var(--navH) + var(--safe) + 10px);z-index:9;display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);gap:4px}
   html.big #pad{grid-template-columns:repeat(3,66px);grid-template-rows:repeat(3,66px)}
-  #pad button{min-height:0;padding:0;border-radius:16px;font-size:1.5em;background:rgba(30,40,48,.92);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  #pad button{min-height:0;padding:0;border-radius:16px;font-size:1.5em;background:var(--padbg);color:var(--txt);border:1px solid var(--line);box-shadow:var(--shadow)}
   #pad .ok{background:var(--gold);color:#1a1405;font-weight:900;font-size:1.1em;border-radius:50%}
   #padHint{position:fixed;right:10px;bottom:calc(var(--navH) + var(--safe) + 200px);z-index:9;font-size:.8em;padding:4px 8px;max-width:190px;text-align:center}
   html.big #padHint{bottom:calc(var(--navH) + var(--safe) + 224px)}
@@ -138,13 +148,13 @@
 <div id="flyBtns" class="hidden"><button id="flyUp" aria-label="Yüksel">⤒</button><button id="flyDown" aria-label="Alçal">⤓</button></div>
 
 <style>
-  #nav{position:fixed;left:0;right:0;bottom:0;z-index:12;height:calc(var(--navH) + var(--safe));padding:6px 6px calc(6px + var(--safe));display:grid;grid-template-columns:1fr 1fr 1.35fr 1fr 1fr;gap:6px;background:rgba(7,16,13,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+  #nav{position:fixed;left:0;right:0;bottom:0;z-index:12;height:calc(var(--navH) + var(--safe));padding:6px 6px calc(6px + var(--safe));display:grid;grid-template-columns:1fr 1fr 1.35fr 1fr 1fr;gap:6px;background:var(--navbg);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
   #nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;border-radius:14px;background:transparent;border:0;font-size:.78em;color:var(--mut);min-height:0}
   #nav button b{font-size:1.75em;line-height:1;color:var(--txt);font-weight:400}
   #nav button:hover:not(#nNext){background:rgba(255,255,255,.06);color:var(--txt)}
   #nav button b svg.i{width:26px;height:26px;stroke-width:2}
   .tiles button b svg.i{width:30px;height:30px;color:var(--gold)}
-  .tiles button:hover{background:#1f3d35}
+  .tiles button:hover{background:var(--chip2)}
   #nav #nNext{background:var(--gold);color:#1a1405;font-weight:800;font-size:.9em}
   #nav #nNext b{color:#1a1405;font-weight:800}
 </style>
@@ -158,7 +168,7 @@
 
 <style>
   #backdrop{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45)}
-  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:86vh;display:flex;flex-direction:column;border-radius:20px 20px 0 0;padding:12px 12px calc(12px + var(--safe));background:#141b21;border:1px solid var(--line)}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:86vh;display:flex;flex-direction:column;border-radius:20px 20px 0 0;padding:12px 12px calc(12px + var(--safe));background:var(--sheet);border:1px solid var(--line);box-shadow:var(--shadow)}
   @media (min-width:760px){.sheet{left:auto;right:12px;bottom:12px;width:480px;border-radius:20px}}
   .sheet header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
   .sheet header h2{margin:0;font-size:1.15em;flex:1}
@@ -179,10 +189,10 @@
   .tiles button{min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700}
   .tiles button b{font-size:1.8em;font-weight:400}
   .srow{display:flex;align-items:center;gap:10px;text-align:left;padding:.45em .7em}
-  .srow .n{width:2.2em;height:2.2em;border-radius:8px;display:grid;place-items:center;font-weight:800;background:#33424d;flex:none}
+  .srow .n{width:2.2em;height:2.2em;border-radius:8px;display:grid;place-items:center;font-weight:800;background:var(--chip2);flex:none}
   .srow .t{flex:1;display:flex;flex-direction:column}
   .srow .ar{font-size:1.4em}
-  .meter{height:6px;background:#2b3740;border-radius:6px;overflow:hidden}
+  .meter{height:6px;background:var(--track);border-radius:6px;overflow:hidden}
   .meter i{display:block;height:100%;background:var(--ok)}
   .tog{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:10px}
   .tog span:last-child{font-weight:800}
@@ -190,10 +200,10 @@
   .tabbody.ar{font-size:1.35em;direction:rtl}
   .wlist{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .wlist button,.wlist .wcard{display:flex;flex-direction:column;align-items:stretch;gap:2px;text-align:right}
-  .wlist .wcard{background:#1e2a33;border:1px solid var(--line);border-radius:12px;padding:.5em .6em;cursor:pointer}
+  .wlist .wcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.5em .6em;cursor:pointer}
   .wlist .ar{font-size:1.5em}.wlist small{direction:ltr;text-align:left;color:var(--mut)}
   .info h3{margin:8px 0 0;font-size:1.05em}.info p{margin:0;line-height:1.6}
-  .call{background:#1f2a22;border:1px solid #3d5a45;border-radius:12px;padding:10px 12px}
+  .call{background:var(--card);border:1px solid var(--cardline);border-radius:12px;padding:10px 12px}
   .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:.85em;color:var(--mut)}.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
   #wcAr{font-size:3em;text-align:center;line-height:1.5}
   .wgrid{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:baseline}
@@ -211,13 +221,13 @@
   .intro .card{max-width:440px;width:100%;padding:22px;text-align:center}
   .intro .big{font-size:3.2em;margin-bottom:6px}
   .intro h2{margin:.2em 0}
-  .intro p{font-size:1.05em;line-height:1.6;color:#dfe6ea}
-  .tl{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:#1c252c;border-inline-start:4px solid var(--gold)}
+  .intro p{font-size:1.05em;line-height:1.6;color:var(--txt2)}
+  .tl{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:var(--card);border-inline-start:4px solid var(--gold)}
   .tl .yr{font-weight:900;color:var(--gold)}
   .tl button{min-height:40px;font-size:.92em}
-  textarea{font:13px/1.4 ui-monospace,monospace;color:var(--txt);background:#0f161b;border:1px solid var(--line);border-radius:12px;padding:8px;width:100%;-webkit-user-select:text;user-select:text}
+  textarea{font:13px/1.4 ui-monospace,monospace;color:var(--txt);background:var(--inbg);border:1px solid var(--line);border-radius:12px;padding:8px;width:100%;-webkit-user-select:text;user-select:text}
   .srow,.sheet .body>div>button{text-align:start}
-  .dots{display:flex;gap:6px;justify-content:center;margin:12px 0}.dots i{width:9px;height:9px;border-radius:50%;background:#44525c}.dots i.on{background:var(--gold)}
+  .dots{display:flex;gap:6px;justify-content:center;margin:12px 0}.dots i{width:9px;height:9px;border-radius:50%;background:var(--chip2)}.dots i.on{background:var(--gold)}
 </style>
 <div id="backdrop" class="hidden"></div>
 
@@ -635,7 +645,20 @@ function skyTex(stops){ const c = document.createElement('canvas'); c.width = 4;
   stops.forEach(([o, col]) => gr.addColorStop(o, col)); g.fillStyle = gr; g.fillRect(0, 0, 4, 512); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 const SKY_DAY = skyTex([[0, '#3f7fae'], [.45, '#9cc9df'], [.78, '#e9e2cc'], [1, '#f3e4c4']]);
 const SKY_ROOM = skyTex([[0, '#06100d'], [1, '#12261f']]);
-const FOG_DAY = 0xe3e1cf; sun.position.set(60, 120, 40); scene.add(sun);
+const SKY_ROOM_L = skyTex([[0, '#dfe9e4'], [1, '#f6f1e4']]);
+const FOG_DAY = 0xe3e1cf;
+const SKY_NIGHT = skyTex([[0, '#050b16'], [.5, '#10233a'], [.82, '#1d3b45'], [1, '#2f4a44']]), FOG_NIGHT = 0x1b2f33;
+const hemi = scene.children.find(o => o.isHemisphereLight);
+const isDark = () => (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
+function skyFor(view){ const d = isDark(); return view === 'room' ? (d ? SKY_ROOM : SKY_ROOM_L) : d ? SKY_NIGHT : SKY_DAY; }
+function applySceneTheme(){
+  const d = isDark(), v = state?.view || 'city';
+  hemi.color.setHex(d ? 0x9fb8d8 : 0xfff1d6); hemi.groundColor.setHex(d ? 0x1c2a24 : 0x46604c); hemi.intensity = d ? .75 : 1.35;
+  sun.color.setHex(d ? 0xbcd0ff : 0xfff0d2); sun.intensity = d ? .7 : 1.7;   // gece: ay ışığı
+  renderer.toneMappingExposure = d ? 1.25 : 1.15;
+  scene.background = skyFor(v);
+  if (v === 'room') scene.fog = null; else scene.fog = new THREE.Fog(d ? FOG_NIGHT : FOG_DAY, v === 'city' ? 260 : 140, v === 'city' ? 760 : 620);
+} sun.position.set(60, 120, 40); scene.add(sun);
 const cityG = new THREE.Group(), plateG = new THREE.Group(), bldG = new THREE.Group(), roomG = new THREE.Group();
 cityG.add(plateG); scene.add(cityG, bldG, roomG);
 
@@ -813,7 +836,7 @@ function applyLang(){
   document.querySelectorAll('[placeholder]').forEach(e => { e.dataset.ph ??= e.placeholder; e.placeholder = L(e.dataset.ph); });
 }
 function setLang(l){
-  S.lang = l; setTimeout(() => { try { renderNote(); } catch {} }, 0); const lc = document.getElementById('langChip'); if (lc) lc.textContent = '🌐 ' + l.toUpperCase(); saveS(); state.tab = { tr: 'mtr', en: 'men', ar: 'tar' }[l];
+  S.lang = l; try { localStorage.setItem('hafiz:site-lang', l); } catch {} document.querySelectorAll('#langSeg button').forEach(b => { const on = b.dataset.l === l; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); setTimeout(() => { try { renderNote(); } catch {} }, 0); const lc = document.getElementById('langChip'); if (lc) lc.textContent = '🌐 ' + l.toUpperCase(); saveS(); state.tab = { tr: 'mtr', en: 'men', ar: 'tar' }[l];
   applyLang(); layoutCity(true); crumb(); renderGuide(); renderChips();
   if (state.view === 'room') buildRoom();
   else if (state.view === 'building'){ for (const [, h] of detail){ disposeGroup(h.group); detailG.remove(h.group); } detail.clear(); updateDetail(); }
@@ -950,7 +973,7 @@ function setLayout(g){
 function showCity(){
   state.view = 'city'; stopTour(); stopPlay(); try { $('lp').classList.add('hidden'); document.body.classList.remove('lpOn'); } catch {} stopAudio(); closeWord();
   cityG.visible = true; bldG.visible = false; roomG.visible = false;
-  scene.background = SKY_DAY; scene.fog = new THREE.Fog(FOG_DAY, 260, 760);
+  applySceneTheme();
   controls.enabled = !S.free; controls.minDistance = 8; controls.maxDistance = 400;
   paintCity(); crumb(); renderGuide();
   const R0 = state.cityR || 60, k = innerWidth < innerHeight ? 1.7 : 1;
@@ -1068,7 +1091,7 @@ function paintTower(){
 function showBuilding(){
   state.view = 'building'; stopTour(); if (!LP.transit){ stopPlay(); stopAudio(); } closeWord();
   cityG.visible = false; bldG.visible = true; roomG.visible = false;
-  scene.background = SKY_DAY; scene.fog = new THREE.Fog(FOG_DAY, 140, 620);
+  applySceneTheme();
   controls.enabled = !S.free; controls.minDistance = 4; controls.maxDistance = 260; fly = null;
   updateDetail(); focusFloor(true); crumb();
 }
@@ -1423,7 +1446,7 @@ function buildRoom(){
 function showRoom(){
   state.view = 'room'; closeWord();
   cityG.visible = false; bldG.visible = false; roomG.visible = true;
-  scene.background = SKY_ROOM; scene.fog = null;
+  applySceneTheme();
   controls.enabled = false; camera.position.set(0, R.eye, R.cz);
   buildRoom();
 }
@@ -1693,7 +1716,7 @@ function openPlayChooser(){
   const body = $('pcBody'); body.innerHTML = '';
   const el = (tag, css, txt) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (txt !== undefined) e.textContent = txt; return e; };
   const row = (title, sub, acts, color) => {
-    const c = el('div', `display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#132a23;border:1px solid #24443a;border-inline-start:5px solid ${color || '#e2b857'};border-radius:14px;padding:8px 10px`);
+    const c = el('div', `display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--cardline);border-inline-start:5px solid ${color || '#e2b857'};border-radius:14px;padding:8px 10px`);
     const t = el('div', 'flex:1 1 170px;display:flex;flex-direction:column;gap:2px'); t.append(el('b', '', title), el('span', 'font-size:12px;color:#9aa7b0', sub));
     c.appendChild(t); acts.forEach(([l, fn, on]) => { const b = el('button', 'min-height:40px', l); if (on) b.className = 'on'; b.onclick = fn; c.appendChild(b); });
     body.appendChild(c);
@@ -1727,26 +1750,26 @@ function renderPlaylists(body){
   }
   const sug = el('div', 'display:flex;gap:6px;flex-wrap:wrap');
   PL_PRESETS.forEach(pr => { const b = el('button', 'min-height:38px;font-size:13px', `${pr.icon} ${L(pr.name)}`); b.onclick = () => { plNew(L(pr.name), pr.icon, pr.items()); renderLists(); toast(L('🎵 Liste eklendi')); }; sug.appendChild(b); });
-  const cz = el('select', 'min-height:38px;border-radius:10px;background:#17302a;color:#fff;border:1px solid #2c5046;padding:0 .5em'); cz.setAttribute('aria-label', L('Cüz ekle'));
+  const cz = el('select', 'min-height:38px;border-radius:10px;background:var(--surf);color:var(--txt);border:1px solid var(--line2);padding:0 .5em'); cz.setAttribute('aria-label', L('Cüz ekle'));
   cz.appendChild(new Option(L('📚 Cüz listesi…'), ''));
   for (let z = 1; z <= 30; z++) cz.appendChild(new Option(L('{z}. cüz', { z }), String(z)));
   cz.onchange = () => { const z = +cz.value; if (!z) return; plNew(L('{z}. cüzdayım', { z }), '📚', juzItems(z)); renderLists(); };
   sug.appendChild(cz); body.appendChild(sug);
   playlists.forEach((p, pi) => {
     const tot = plTotal(p), d = plDone(p), pct = tot ? d / tot : 0;
-    const c = el('div', 'background:#132a23;border:1px solid #24443a;border-inline-start:5px solid #12c6e6;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px');
+    const c = el('div', 'background:var(--card);border:1px solid var(--cardline);border-inline-start:5px solid #12c6e6;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px');
     const hd = el('div', 'display:flex;gap:6px;align-items:center');
-    const ic = el('input', 'width:2.6em;text-align:center;min-height:36px;border-radius:10px;background:#17302a;color:#fff;border:1px solid #2c5046'); ic.value = p.icon; ic.maxLength = 2; ic.setAttribute('aria-label', L('Simge'));
-    const nm = el('input', 'flex:1;min-width:0;min-height:36px;border-radius:10px;background:#17302a;color:#fff;border:1px solid #2c5046;padding:0 .6em;font-weight:700'); nm.value = p.name; nm.maxLength = 60; nm.setAttribute('aria-label', L('Liste adı'));
+    const ic = el('input', 'width:2.6em;text-align:center;min-height:36px;border-radius:10px;background:var(--surf);color:var(--txt);border:1px solid var(--line2)'); ic.value = p.icon; ic.maxLength = 2; ic.setAttribute('aria-label', L('Simge'));
+    const nm = el('input', 'flex:1;min-width:0;min-height:36px;border-radius:10px;background:var(--surf);color:var(--txt);border:1px solid var(--line2);padding:0 .6em;font-weight:700'); nm.value = p.name; nm.maxLength = 60; nm.setAttribute('aria-label', L('Liste adı'));
     const commit = () => { p.name = nm.value.trim().slice(0, 60) || p.name; p.icon = ic.value.trim().slice(0, 2) || '🎵'; savePL(); };
     nm.onchange = commit; ic.onchange = commit;
     hd.append(ic, nm); c.appendChild(hd);
-    const bar = el('div', 'height:8px;border-radius:4px;background:#1d3830;overflow:hidden'); bar.appendChild(el('div', `height:100%;width:${pct * 100}%;background:#12c6e6`));
+    const bar = el('div', 'height:8px;border-radius:4px;background:var(--track);overflow:hidden'); bar.appendChild(el('div', `height:100%;width:${pct * 100}%;background:#12c6e6`));
     c.append(el('span', 'font-size:12px;color:#9aa7b0', `${plWhere(p)} · ${d}/${tot} ${L('ayet')}`), bar);
     const chips = el('div', 'display:flex;flex-wrap:wrap;gap:5px');
     p.items.slice(0, 40).forEach(([sid, a1, a2], k) => {
       const m = META[sid - 1], full = a1 === 1 && a2 === m.total_verses;
-      const b = el('span', `display:inline-flex;gap:4px;align-items:center;padding:.25em .55em;border-radius:10px;font-size:12px;background:${k === p.pos.i ? '#0f4f5c' : '#17302a'};border:1px solid #2c5046`);
+      const b = el('span', `display:inline-flex;gap:4px;align-items:center;padding:.25em .55em;border-radius:10px;font-size:12px;background:${k === p.pos.i ? '#0f4f5c' : 'var(--surf)'};border:1px solid #2c5046`);
       const t = el('span', 'cursor:pointer', `${sName(m)}${full ? '' : ` ${a1}–${a2}`}`); t.onclick = () => { p.pos = { i: k, a: a1 }; savePL(); plGo(p.id, false); };
       const x = el('span', 'cursor:pointer;color:#ff7a8a', '×'); x.setAttribute('role', 'button'); x.setAttribute('aria-label', L('Çıkar'));
       x.onclick = () => { p.items.splice(k, 1); if (p.pos.i >= p.items.length) p.pos = { i: Math.max(0, p.items.length - 1), a: p.items[p.items.length - 1]?.[1] || 1 }; savePL(); renderLists(); };
@@ -1797,11 +1820,11 @@ function renderGoals(body){
   const el = (tag, css, txt) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (txt !== undefined) e.textContent = txt; return e; };
   if (!goals.length){ const d = el('div', '', L('Henüz öncelikli görev yok. Şehirde ☑ Çoklu seçim ile binaları seç, sonra 🎯 Görev yap.')); d.className = 'mut'; body.appendChild(d); return; }
   goals.forEach((g, gi) => {
-    const c = el('div', 'background:#132a23;border:1px solid #24443a;border-inline-start:5px solid #ff9f1a;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px');
+    const c = el('div', 'background:var(--card);border:1px solid var(--cardline);border-inline-start:5px solid #ff9f1a;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px');
     const sec = goalTime(g), pct = Math.min(1, sec / (g.m * 60)), [ld, ln] = goalLearned(g);
     const hd = el('div', 'display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap');
     hd.append(el('b', '', `🎯 ${L(PERIOD[g.p])} · ${g.m} ${L('dk')}`), el('span', `color:${pct >= 1 ? '#22d36b' : '#e2b857'}`, pct >= 1 ? L('✅ Tamamlandı') : `${fmtDur(sec)} / ${g.m} ${L('dk')}`));
-    const bar = el('div', 'height:10px;border-radius:5px;background:#1d3830;overflow:hidden'); bar.appendChild(el('div', `height:100%;width:${pct * 100}%;background:${pct >= 1 ? '#22d36b' : '#ff9f1a'}`));
+    const bar = el('div', 'height:10px;border-radius:5px;background:var(--track);overflow:hidden'); bar.appendChild(el('div', `height:100%;width:${pct * 100}%;background:${pct >= 1 ? '#22d36b' : '#ff9f1a'}`));
     const chips = el('div', 'display:flex;flex-wrap:wrap;gap:5px');
     g.s.forEach(id => {
       const m = META[id - 1], d = surahDone(id, m.total_verses);
@@ -1825,7 +1848,7 @@ const dayLabel = (k, o) => new Date(k + 'T12:00:00').toLocaleDateString(LOC(), o
 function renderHistory(body){
   const days = hlog.days, keys = Object.keys(days).sort().reverse();
   const el = (tag, css, txt) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (txt !== undefined) e.textContent = txt; return e; };
-  const card = () => el('div', 'background:#132a23;border:1px solid #24443a;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px');
+  const card = () => el('div', 'background:var(--card);border:1px solid var(--cardline);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px');
   if (!keys.length){ body.appendChild(el('div', '', L('Henüz kayıt yok. Bir kata gir ve çalışmaya başla; süren burada günlük olarak görünecek.'))).className = 'mut'; return; }
   // özet kutuları
   const total = keys.reduce((t, k) => t + days[k].sec, 0);
@@ -1858,11 +1881,11 @@ function renderHistory(body){
   for (let i = 0; i < 84 + ((new Date().getDay() + 6) % 7) + 1; i++){
     const d = new Date(start.getTime() + i * 864e5), k = todayStr(d), v = days[k]?.sec || 0;
     const lv = v === 0 ? 0 : v < 300 ? 1 : v < 900 ? 2 : v < 1800 ? 3 : 4;
-    const sq = el('div', `aspect-ratio:1;border-radius:3px;background:${['#1d3830', '#0e5a3a', '#14904f', '#1fbf66', '#4ade80'][lv]}`);
+    const sq = el('div', `aspect-ratio:1;border-radius:3px;background:${['var(--track)', '#0e5a3a', '#14904f', '#1fbf66', '#4ade80'][lv]}`);
     sq.title = `${dayLabel(k, { day: 'numeric', month: 'short' })} · ${fmtDur(v)}`; hm.appendChild(sq);
   }
   const leg = el('div', 'display:flex;gap:4px;align-items:center;font-size:11px;color:#9aa7b0'); leg.append(el('span', '', L('az')));
-  ['#1d3830', '#0e5a3a', '#14904f', '#1fbf66', '#4ade80'].forEach(c => leg.appendChild(el('span', `width:12px;height:12px;border-radius:3px;background:${c}`)));
+  ['var(--track)', '#0e5a3a', '#14904f', '#1fbf66', '#4ade80'].forEach(c => leg.appendChild(el('span', `width:12px;height:12px;border-radius:3px;background:${c}`)));
   leg.append(el('span', '', L('çok'))); ch.append(hm, leg); body.appendChild(ch);
   // en çok çalışılan sureler
   const bys = {}; keys.forEach(k => Object.entries(days[k].ay).forEach(([a, v]) => { if (a !== 'city'){ const id = +a.split(':')[0]; bys[id] = (bys[id] || 0) + v; } }));
@@ -1903,7 +1926,7 @@ function renderHistory(body){
 function showResume(){
   const l = store.get('last'); if (!l || !META[l.s - 1]) return;
   const bar = document.createElement('div'); bar.id = 'resumeBar';
-  bar.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navh,72px) + 14px + env(safe-area-inset-bottom));z-index:60;background:#132a23;border:2px solid #e2b857;border-radius:16px;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:min(94vw,520px);box-shadow:0 8px 30px #000a';
+  bar.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navh,72px) + 14px + env(safe-area-inset-bottom));z-index:60;background:var(--card);border:2px solid #e2b857;border-radius:16px;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:min(94vw,520px);box-shadow:0 8px 30px #000a';
   const tx = document.createElement('span'); tx.style.cssText = 'flex:1 1 180px';
   const ago = l.t ? ` · ${new Date(l.t).toLocaleString(LOC(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : '';
   tx.textContent = L('Kaldığın yer: {s} {a}. ayet', { s: sName(META[l.s - 1]), a: l.a }) + ago;
@@ -2848,6 +2871,23 @@ $('ayFollowPlay').onclick = playSheet; $('ayRate').onclick = () => { cycleRate()
 $('ayRecite').onclick = recite; $('ayArTr').onclick = arThenTr; $('ayMeal').onclick = speakMeal;
 $('verChip').onclick = () => openInfo('about');
 $('langChip').onclick = () => { const k = Object.keys(LANGS); setLang(k[(k.indexOf(S.lang) + 1) % k.length]); };
+document.querySelectorAll('#langSeg button').forEach(b => b.onclick = () => { if (b.dataset.l !== S.lang) setLang(b.dataset.l); });
+document.querySelectorAll('#langSeg button').forEach(b => { const on = b.dataset.l === S.lang; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+// Tema: sistem / açık / koyu — ana site ile aynı tercih (hafiz:theme)
+const THEMES = ['system', 'light', 'dark'], TICON = { system: 'monitor', light: 'sun', dark: 'moon' };
+const TLBL = { system: ['Tema: sistem', 'Theme: system', 'السمة: النظام'], light: ['Tema: açık', 'Theme: light', 'السمة: فاتح'], dark: ['Tema: koyu', 'Theme: dark', 'السمة: داكن'] };
+let themePref = 'system'; try { themePref = localStorage.getItem('hafiz:theme') || 'system'; } catch {}
+const mqDark = matchMedia('(prefers-color-scheme: dark)');
+function applyAppTheme(){
+  if (themePref === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = themePref;
+  const b = $('themeBtn'), lbl = TLBL[themePref][{ tr: 0, en: 1, ar: 2 }[S.lang] ?? 0];
+  b.innerHTML = `<svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-${TICON[themePref]}"/></svg>`; b.title = lbl; b.setAttribute('aria-label', lbl);
+  applySceneTheme();
+}
+$('themeBtn').onclick = () => { themePref = THEMES[(THEMES.indexOf(themePref) + 1) % 3]; try { localStorage.setItem('hafiz:theme', themePref); } catch {} applyAppTheme(); toast(TLBL[themePref][{ tr: 0, en: 1, ar: 2 }[S.lang] ?? 0]); };
+mqDark.addEventListener?.('change', () => { if (themePref === 'system') applyAppTheme(); });
+addEventListener('storage', e => { if (e.key === 'hafiz:theme'){ themePref = e.newValue || 'system'; applyAppTheme(); } });
+applyAppTheme();
 $('mTime').onclick = openTimeline; $('mData').onclick = openData;
 $('lpPlay').onclick = lpPause; $('lpStop').onclick = () => stopPlay(true); $('lpX').onclick = closeLP;
 $('lpPrev').onclick = () => state.playing ? lpJump(-1) : (state.ayah > 1 && gotoFloor(state.ayah - 1), renderLP());
@@ -2885,8 +2925,8 @@ $('copyData').onclick = copyBackup; $('mailData').onclick = mailBackup;
 (() => { const t = store.get('noteHid', 0); if (Date.now() - t > 7 * 864e5) $('note').classList.remove('hidden'); })();
 $('noteX').onclick = () => { $('note').classList.add('hidden'); store.set('noteHid', Date.now()); resize(); };
 function renderNote(){
-  const mail = '<a href="mailto:izmgamestudios@gmail.com?subject=Haf%C4%B1z%20Saray%C4%B1" style="color:#ffd36a;font-weight:700">izmgamestudios@gmail.com</a>';
-  const bk = t => `<a href="#" id="noteBackup" style="color:#ffd36a;font-weight:700">${t}</a>`;
+  const mail = '<a href="mailto:izmgamestudios@gmail.com?subject=Haf%C4%B1z%20Saray%C4%B1" style="color:var(--noteLink);font-weight:700">izmgamestudios@gmail.com</a>';
+  const bk = t => `<a href="#" id="noteBackup" style="color:var(--noteLink);font-weight:700">${t}</a>`;
   $('noteText').innerHTML = ({
     tr: `ℹ️ <b>Erken erişim:</b> veritabanı yoktur, verileriniz bu cihazda (telefon/bilgisayar) tutulur. ${bk('Verilerimi yedekle')}: listelerinizi yedekleyip dışarı aktarabilir, e-postayla gönderebilirsiniz. Veritabanı ve uygulamanın gelişmesi için maddi ve manevi desteğinizi bekliyoruz. İletişim: ${mail}`,
     en: `ℹ️ <b>Early access:</b> there is no database yet; your data is kept on this device (phone/computer). ${bk('Back up my data')}: export your lists or send them by email. We welcome material and moral support to build the database and grow the app. Contact: ${mail}`,

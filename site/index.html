@@ -470,7 +470,7 @@ const strip = v => String(v).replace(/^(?:[\p{Extended_Pictographic}\u2190-\u21F
 const t = k => strip((T[lang] && T[lang][k]) || TR0[k] || k).replace(/\s*▾$/, '');
 function setLang(l){
   lang = ['tr', 'en', 'ar'].includes(l) ? l : 'tr';
-  try { localStorage.setItem('hafiz:site-lang', lang); } catch {}
+  try { localStorage.setItem('hafiz:site-lang', lang); const st = JSON.parse(localStorage.getItem('hafiz:settings') || '{}'); if (st.lang !== lang){ st.lang = lang; localStorage.setItem('hafiz:settings', JSON.stringify(st)); } } catch {}   // uygulama da aynı dili açsın
   document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
   document.querySelectorAll('[data-ph]').forEach(e => { e.placeholder = t(e.dataset.ph); });

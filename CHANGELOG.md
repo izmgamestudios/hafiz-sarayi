@@ -1,5 +1,11 @@
 # Değişiklik günlüğü
 
+## Simülasyonda tema ve dil seçimi
+- Üst çubukta açık / koyu / sistem tema düğmesi (ana siteyle aynı tercih, `hafiz:theme`)
+- Koyu temada 3D şehir gece görünümü (gece göğü, ay ışığı); açık temada gündüz
+- TR · EN · AR dil seçici (ana sitedeki gibi); site ve uygulama dili birbirini takip eder
+- Kartlar, paneller, kumanda ve not şeridi açık temaya uyumlu
+
 ## 3D ortam ve uygulama arayüzü yenilendi (ui-ux-pro-max)
 - Gökyüzü: tepe maviden ufukta sıcak kreme geçen gradyan, uyumlu sis; ACES ton eşleme
 - Şehir: adaçayı yeşili zemin, kum taşı mahalle plakaları; Mekkî binalar kum taşı, Medenî binalar açık turkuaz taş; kemerli, içeriden ışıklı pencereler
