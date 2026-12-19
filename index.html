@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/type.css">
 <title>Hafız Sarayı</title>
 <link rel="manifest" href="/simulasyon/manifest.webmanifest"><meta name="theme-color" content="#0e6b4f"><link rel="apple-touch-icon" href="/simulasyon/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hafız Sarayı">
 <meta name="claude:search" content="A 3D memory palace for memorizing the Quran, built for children and the elderly: each surah is a glass tower with a golden dome in a city grouped by mushaf order, revelation order, juz or A–Z; each ayah is a floor whose hall shows the ayah's words on its walls. A big bottom bar, a TV-remote style D-pad and a joystick for free flight make navigation simple, and a guided Next button walks learners word by word through reading and testing, with green/turquoise/red status colors, pins, meal, tafsir and recitation.">
@@ -14,7 +14,7 @@
   @media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f3f6f4;--panel:rgba(255,255,255,.94);--line:rgba(16,35,27,.14);--txt:#10231b;--mut:#4b5f56;--acc:#0b5c44;--surf:#eaf1ee;--surf2:#ffffff;--card:#ffffff;--cardline:#d9e3df;--line2:#c9d6d1;--track:#e1e9e5;--sheet:#f8faf9;--navbg:rgba(255,255,255,.95);--txt2:#33463e;--chip2:#dfe8e4;--noteBg:#fff6dc;--noteTx:#5a4300;--noteLink:#7a4b00;--padbg:rgba(255,255,255,.95);--inbg:#ffffff;--shadow:0 10px 30px rgba(16,35,27,.14);color-scheme:light}}
   html.big{--fs:18px}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
-  html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:var(--fs)/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:var(--fs)/1.5 var(--font-sans);overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
   canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   button,select,input{font:inherit;color:var(--txt);background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:.5em .8em;cursor:pointer;min-height:46px}
   button:active{transform:scale(.96)}
@@ -30,12 +30,18 @@
   .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(8px)}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
   /* UI modernizasyonu: okunaklı yazı, SVG simgeler, görünür odak, yumuşak geçişler */
-  html,body{font-family:'Atkinson Hyperlegible',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  html,body{font-family:var(--font-sans)}
+  html[dir=rtl] body{font-family:var(--font-ar)}
+  /* yazı ölçeği: site ile ortak (type.css) — başlık 600-700, düğme 600, gövde 400 */
+  button{font-weight:600;letter-spacing:-.005em}
+  #gTitle{font-weight:650!important;letter-spacing:-.015em}
+  .chip{font-weight:600}
+  .mut{line-height:1.5}
   svg.i{width:1em;height:1em;display:inline-block;vertical-align:-.12em;fill:none;stroke:currentColor}
   :root[data-theme=light] .chip svg.ico{color:#8a5d00}
   @media (prefers-color-scheme:light){:root:not([data-theme=dark]) .chip svg.ico{color:#8a5d00}}
   .langSeg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
-  .langSeg button{min-height:34px;min-width:38px;padding:0 .6em;border:0;border-radius:999px;background:transparent;color:var(--mut);font-weight:800;font-size:.85em}
+  .langSeg button{min-height:34px;min-width:38px;padding:0 .6em;border:0;border-radius:999px;background:transparent;color:var(--mut);font-weight:700;font-size:.85em}
   .langSeg button.on{background:var(--gold);color:#1a1405}
   #themeBtn{min-height:0;display:inline-grid;place-items:center;width:42px;height:42px;padding:0}
   #themeBtn svg{width:20px;height:20px}
@@ -64,7 +70,7 @@
   .chip{padding:8px 10px;border-radius:999px;font-weight:700;white-space:nowrap;background:var(--panel);border:1px solid var(--line)}
   #guide{padding:10px 12px;max-width:560px}
   #gHead{display:flex;gap:8px;align-items:flex-start}
-  #gTitle{font-weight:800;font-size:1.05em}
+  #gTitle{font-weight:700;font-size:1.05em}
   #gText{color:var(--txt2);margin-top:2px}
   #gActions{margin-top:8px}
   #gActions button{min-height:44px;padding:.4em .7em}
@@ -74,7 +80,7 @@
   .opts button.ok{background:var(--ok)}.opts button.bad{background:var(--bad)}
   .seg{display:flex;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
   .seg button{border:0;border-radius:0;min-height:44px}
-  #toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;background:#10231b;border:2px solid var(--gold);color:var(--gold);padding:12px 18px;border-radius:14px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none;max-width:86vw;text-align:center}
+  #toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;background:#10231b;border:2px solid var(--gold);color:var(--gold);padding:12px 18px;border-radius:14px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;max-width:86vw;text-align:center}
   #toast.show{opacity:1}
   #lp{position:fixed;z-index:55;background:var(--panel);border:2px solid var(--gold);border-radius:18px;box-shadow:0 10px 40px #000b;display:flex;flex-direction:column;gap:8px;padding:10px 12px;
       left:8px;right:8px;bottom:calc(var(--navH) + var(--safe) + 8px);max-height:46vh}
@@ -195,7 +201,7 @@
   #pad{position:fixed;right:10px;bottom:calc(var(--navH) + var(--safe) + 10px);z-index:9;display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);gap:4px}
   html.big #pad{grid-template-columns:repeat(3,66px);grid-template-rows:repeat(3,66px)}
   #pad button{min-height:0;padding:0;border-radius:16px;font-size:1.5em;background:var(--padbg);color:var(--txt);border:1px solid var(--line);box-shadow:var(--shadow)}
-  #pad .ok{background:var(--gold);color:#1a1405;font-weight:900;font-size:1.1em;border-radius:50%}
+  #pad .ok{background:var(--gold);color:#1a1405;font-weight:700;font-size:1.1em;border-radius:50%}
   #padHint{position:fixed;right:10px;bottom:calc(var(--navH) + var(--safe) + 200px);z-index:9;font-size:.8em;padding:4px 8px;max-width:190px;text-align:center}
   html.big #padHint{bottom:calc(var(--navH) + var(--safe) + 224px)}
   #joy{position:fixed;left:16px;bottom:calc(var(--navH) + var(--safe) + 16px);z-index:9;width:136px;height:136px;border-radius:50%;background:rgba(30,40,48,.6);border:2px solid var(--line);touch-action:none}
@@ -221,8 +227,8 @@
   #nav button b svg.i{width:26px;height:26px;stroke-width:2}
   .tiles button b svg.i{width:30px;height:30px;color:var(--gold)}
   .tiles button:hover{background:var(--chip2)}
-  #nav #nNext{background:var(--gold);color:#1a1405;font-weight:800;font-size:.9em}
-  #nav #nNext b{color:#1a1405;font-weight:800}
+  #nav #nNext{background:var(--gold);color:#1a1405;font-weight:700;font-size:.9em}
+  #nav #nNext b{color:#1a1405;font-weight:700}
 </style>
 <nav id="nav">
   <button id="nBack"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-arrow-left"/></svg></b>Geri</button>
@@ -237,7 +243,7 @@
   .sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:86vh;display:flex;flex-direction:column;border-radius:20px 20px 0 0;padding:12px 12px calc(12px + var(--safe));background:var(--sheet);border:1px solid var(--line);box-shadow:var(--shadow)}
   @media (min-width:760px){.sheet{left:auto;right:12px;bottom:12px;width:480px;border-radius:20px}}
   .sheet header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-  .sheet header h2{margin:0;font-size:1.15em;flex:1}
+  .sheet header h2{margin:0;font-size:var(--t-xl);font-weight:650;letter-spacing:-.02em;flex:1}
   .sheet header .x{min-width:52px;font-size:1.2em}
   @media (min-width:760px) and (pointer:fine){
     .sheet header,#lp .lpHead{cursor:move;user-select:none}
@@ -255,13 +261,13 @@
   .tiles button{min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700}
   .tiles button b{font-size:1.8em;font-weight:400}
   .srow{display:flex;align-items:center;gap:10px;text-align:left;padding:.45em .7em}
-  .srow .n{width:2.2em;height:2.2em;border-radius:8px;display:grid;place-items:center;font-weight:800;background:var(--chip2);flex:none}
+  .srow .n{width:2.2em;height:2.2em;border-radius:8px;display:grid;place-items:center;font-weight:700;background:var(--chip2);flex:none}
   .srow .t{flex:1;display:flex;flex-direction:column}
   .srow .ar{font-size:1.4em}
   .meter{height:6px;background:var(--track);border-radius:6px;overflow:hidden}
   .meter i{display:block;height:100%;background:var(--ok)}
   .tog{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:10px}
-  .tog span:last-child{font-weight:800}
+  .tog span:last-child{font-weight:700}
   .tabbody{white-space:pre-wrap;line-height:1.6}
   .tabbody.ar{font-size:1.35em;direction:rtl}
   .wlist{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -289,7 +295,7 @@
   .intro h2{margin:.2em 0}
   .intro p{font-size:1.05em;line-height:1.6;color:var(--txt2)}
   .tl{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:14px;background:var(--card);border-inline-start:4px solid var(--gold)}
-  .tl .yr{font-weight:900;color:var(--gold)}
+  .tl .yr{font-weight:700;color:var(--gold)}
   .tl button{min-height:40px;font-size:.92em}
   textarea{font:13px/1.4 ui-monospace,monospace;color:var(--txt);background:var(--inbg);border:1px solid var(--line);border-radius:12px;padding:8px;width:100%;-webkit-user-select:text;user-select:text}
   .srow,.sheet .body>div>button{text-align:start}
@@ -2312,7 +2318,7 @@ function renderTimeline(){
     const src = document.createElement('a'); src.href = e.src[1]; src.target = '_blank'; src.rel = 'noopener'; src.textContent = `${L('Kaynak')}: ${e.src[0]}`; src.className = 'mut';
     card.append(yr, t, refs, src); box.appendChild(card);
   });
-  const h = document.createElement('div'); h.className = 'mut'; h.style.cssText = 'font-weight:800;margin-top:8px'; h.textContent = L('Gruplamaların kaynağı'); box.appendChild(h);
+  const h = document.createElement('div'); h.className = 'mut'; h.style.cssText = 'font-weight:700;margin-top:8px'; h.textContent = L('Gruplamaların kaynağı'); box.appendChild(h);
   GROUP_SRC.forEach(([t, u]) => { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = t; a.className = 'mut'; box.appendChild(a); });
 }
 
@@ -2929,7 +2935,7 @@ function renderSurahs(){
   groups.forEach(g => {
     const list = g.ids.map(id => META[id - 1]).filter(m => !q || String(m.id) === q || m.translation.toLocaleLowerCase('tr').includes(q) || sName(m).toLocaleLowerCase(S.lang).includes(q) || m.transliteration.toLowerCase().includes(q) || m.name.includes(q));
     if (!list.length) return;
-    const h = document.createElement('div'); h.className = 'mut'; h.style.cssText = 'font-weight:800;margin-top:6px'; h.textContent = g.label; box.appendChild(h);
+    const h = document.createElement('div'); h.className = 'mut'; h.style.cssText = 'font-weight:700;margin-top:6px'; h.textContent = g.label; box.appendChild(h);
     list.forEach(m => {
       const n = m.total_verses, d = surahDone(m.id, n), own = mk(m.id, 0).st, z = surahCount(m.id, n, x => x.st === 'z');
       const b = document.createElement('button'); b.className = 'srow';
@@ -2953,7 +2959,7 @@ function renderSurahs(){
 let resetArm = false;
 function renderSettings(){
   const body = $('setBody'); body.innerHTML = '';
-  const head = t => { const h = document.createElement('div'); h.className = 'mut'; h.style.cssText = 'font-weight:800;margin-top:6px'; h.textContent = t; body.appendChild(h); };
+  const head = t => { const h = document.createElement('div'); h.className = 'mut'; h.style.cssText = 'font-weight:700;margin-top:6px'; h.textContent = t; body.appendChild(h); };
   const tog = (label, get, set) => {
     const b = document.createElement('button'); b.className = 'tog' + (get() ? ' on' : '');
     const l = document.createElement('span'); l.textContent = L(label); const r = document.createElement('span'); r.textContent = L(get() ? 'Açık' : 'Kapalı');

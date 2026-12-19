@@ -1,8 +1,8 @@
 // pwa/sw.js — Hafız Sarayı çevrimdışı önbellek (scope: /simulasyon/)
 // Uygulama kabuğu ağ öncelikli; veri, ses, yazı tipi ve three.js önbellek öncelikli.
-const V = 'hafiz-v2';
+const V = 'hafiz-v3';
 const SHELL = `${V}-shell`, DATA = `${V}-data`, AUDIO = `${V}-audio`, LIB = `${V}-lib`;
-const PRECACHE = ['/simulasyon/', '/simulasyon/manifest.webmanifest', '/simulasyon/icon-192.png', '/assets/icons.svg', '/data/starter.json'];
+const PRECACHE = ['/simulasyon/', '/simulasyon/manifest.webmanifest', '/simulasyon/icon-192.png', '/assets/icons.svg', '/assets/type.css', '/assets/fonts/inter-latin-wght-normal.woff2', '/assets/fonts/inter-latin-ext-wght-normal.woff2', '/data/starter.json'];
 const AUDIO_MAX = 1500;   // en fazla bu kadar ses dosyası saklanır (eskiler silinir)
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting())); });
@@ -20,6 +20,12 @@ async function cacheFirst(req, name, opts = {}){
   const res = await fetch(req);
   if (res.ok || res.type === 'opaque' && opts.opaque){ c.put(req, res.clone()); if (opts.max) trim(name, opts.max); }
   return res;
+}
+// önce önbellekten hızlıca, arkada güncelle (simge, yazı tipi, stil değişiklikleri sonraki açılışta gelir)
+async function swr(req, name){
+  const c = await caches.open(name), hit = await c.match(req);
+  const net = fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }).catch(() => hit);
+  return hit || net;
 }
 async function networkFirst(req, name){
   const c = await caches.open(name);
@@ -43,7 +49,8 @@ self.addEventListener('fetch', e => {
     if (r.mode === 'navigate' || u.pathname === '/simulasyon/' || u.pathname.endsWith('/index.html')) return e.respondWith(networkFirst(r, SHELL));
     if (u.pathname.startsWith('/audio/') || u.pathname.includes('/simulasyon/audio/')) return e.respondWith(audio(r));
     if (u.pathname.startsWith('/data/') || u.pathname.includes('/simulasyon/data/')) return e.respondWith(cacheFirst(r, DATA));
-    if (u.pathname.startsWith('/assets/') || u.pathname.startsWith('/simulasyon/')) return e.respondWith(cacheFirst(r, SHELL));
+    if (u.pathname.startsWith('/assets/fonts/')) return e.respondWith(cacheFirst(r, LIB));
+    if (u.pathname.startsWith('/assets/') || u.pathname.startsWith('/simulasyon/')) return e.respondWith(swr(r, SHELL));
     return;
   }
   // three.js, yazı tipleri ve Quran.com/QuranEnc JSON verisi

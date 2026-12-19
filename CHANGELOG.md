@@ -1,5 +1,12 @@
 # Değişiklik günlüğü
 
+## Tek yazı sistemi: Inter + IBM Plex Sans Arabic
+- Site, yönetim/danışman/tester panelleri, çerez sayfası, yardım botu ve simülasyon aynı yazı tipini ve ölçeği kullanıyor (`site/assets/type.css`)
+- Arayüz: Inter (değişken, Türkçe karakterler dahil); Arapça arayüz: IBM Plex Sans Arabic; Kur'an metni ayrı yazı tipinde kalır
+- Ölçek: 12 · 14 · 16 · 17 · 18 · 20 · 24 · 28-36 · 36-56 px; başlık 650-700, düğme 600, gövde 400; sıkı başlık aralığı, rahat satır yüksekliği (1.6)
+- Yazı tipleri kendi sunucumuzda (SIL OFL): Google'a istek gitmez (KVKK), çevrimdışı da çalışır
+- Service worker v3: stil ve simgeler arkada güncellenir
+
 ## Sprint: Bugün kartı, sesli kontrol, hatırlatıcı, sure indirme
 - **Bugün kartı:** şehirde günlük hedef çubuğu (dk), bekleyen tekrar sayısı, seri; "Tekrara başla" ve "Kaldığım yerden"
 - **Kendini kaydet:** tekrar sırasında ayeti ezbere okuyup kaydet; önce kendi sesin, sonra kari (Alafasy) çalar. Kayıt yalnızca cihazda kalır, hiçbir yere gönderilmez

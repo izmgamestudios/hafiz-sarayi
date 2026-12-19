@@ -72,11 +72,11 @@
     return sc ? top : null;
   }
   const css = `
-  #hbBtn{position:fixed;inset-inline-end:16px;bottom:16px;z-index:80;display:inline-flex;align-items:center;gap:8px;min-height:52px;border:0;border-radius:999px;background:var(--primary,#0e6b4f);color:var(--on-primary,#fff);font:700 16px 'Atkinson Hyperlegible',system-ui,sans-serif;padding:0 20px;box-shadow:0 10px 30px rgba(0,0,0,.28);cursor:pointer;transition:transform .18s}
+  #hbBtn{position:fixed;inset-inline-end:16px;bottom:16px;z-index:80;display:inline-flex;align-items:center;gap:8px;min-height:52px;border:0;border-radius:999px;background:var(--primary,#0e6b4f);color:var(--on-primary,#fff);font:600 15px var(--font-sans,'Inter'),system-ui,sans-serif;padding:0 20px;box-shadow:0 10px 30px rgba(0,0,0,.28);cursor:pointer;transition:transform .18s}
   #hbBtn:hover{transform:translateY(-2px)}#hbBtn svg,#hb header svg{width:20px;height:20px}
   #hbBtn:focus-visible,#hb :focus-visible{outline:3px solid var(--ring,#e2b857);outline-offset:3px}
   @media (prefers-reduced-motion:reduce){#hbBtn{transition:none}#hbBtn:hover{transform:none}}
-  #hb{position:fixed;inset-inline-end:16px;bottom:16px;z-index:81;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 32px));background:#10231c;color:#eef4f1;border:1px solid rgba(255,255,255,.14);border-radius:18px;box-shadow:0 20px 60px #000a;display:none;flex-direction:column;overflow:hidden;font:15px/1.55 'Atkinson Hyperlegible',system-ui,sans-serif}
+  #hb{position:fixed;inset-inline-end:16px;bottom:16px;z-index:81;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 32px));background:#10231c;color:#eef4f1;border:1px solid rgba(255,255,255,.14);border-radius:18px;box-shadow:0 20px 60px #000a;display:none;flex-direction:column;overflow:hidden;font:15px/1.55 var(--font-sans,'Inter'),system-ui,sans-serif}
   #hb.show{display:flex}
   #hb header{display:flex;align-items:center;gap:8px;padding:12px 14px;background:#0e2a20;border-bottom:1px solid rgba(255,255,255,.1)}
   #hb header b{flex:1}#hb header button{display:grid;place-items:center;width:44px;height:44px;background:none;border:0;color:inherit;cursor:pointer;border-radius:10px}
@@ -88,7 +88,7 @@
   .hbl a,.hbl button{font:inherit;font-size:14px;min-height:36px;display:inline-flex;align-items:center;text-decoration:none;color:#ffe9a8;background:#13281f;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:.3em .85em;cursor:pointer}
   #hb form{display:flex;gap:6px;padding:10px;border-top:1px solid rgba(255,255,255,.1)}
   #hb input{flex:1;min-height:44px;font:inherit;color:inherit;background:#0b1713;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:.6em .8em}
-  #hb form button{font:inherit;font-weight:700;border:0;border-radius:12px;background:#e2b857;color:#1a1405;padding:0 .9em;cursor:pointer}
+  #hb form button{font:inherit;font-weight:600;border:0;border-radius:12px;background:#e2b857;color:#1a1405;padding:0 .9em;cursor:pointer}
   @media (prefers-color-scheme:light){html:not([data-theme=dark]) #hb{background:#fff;color:#13201a}html:not([data-theme=dark]) #hb header{background:#eef5f1}html:not([data-theme=dark]) .hbm.bot{background:#eef5f1}html:not([data-theme=dark]) .hbl a,html:not([data-theme=dark]) .hbl button{background:#fff;color:#7a5600}html:not([data-theme=dark]) #hb input{background:#f6f8f7}}
   html[data-theme=light] #hb{background:#fff;color:#13201a}html[data-theme=light] #hb header{background:#eef5f1}html[data-theme=light] .hbm.bot{background:#eef5f1}html[data-theme=light] .hbl a,html[data-theme=light] .hbl button{background:#fff;color:#7a5600}html[data-theme=light] #hb input{background:#f6f8f7}`;
   const ICON = n => `<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><use href="/assets/icons.svg#i-${n}"/></svg>`;
