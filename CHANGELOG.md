@@ -1,5 +1,12 @@
 # Değişiklik günlüğü
 
+## Sprint: Bugün kartı, sesli kontrol, hatırlatıcı, sure indirme
+- **Bugün kartı:** şehirde günlük hedef çubuğu (dk), bekleyen tekrar sayısı, seri; "Tekrara başla" ve "Kaldığım yerden"
+- **Kendini kaydet:** tekrar sırasında ayeti ezbere okuyup kaydet; önce kendi sesin, sonra kari (Alafasy) çalar. Kayıt yalnızca cihazda kalır, hiçbir yere gönderilmez
+- **Günlük hatırlatıcı:** Ayarlar → Hatırlatıcı; bildirim saati (07:00 / 12:30 / 18:00 / 21:00). Telefona kurulu uygulamada (Android/Chrome) arka planda bildirim; her cihazda çalışan "📅 Takvime ekle" (.ics, her gün)
+- **Sure indir:** binada "⬇ İndir" ile surenin tüm tilavet, meal ve kelime sesleri cihaza; ilerleme yüzdesi; tekrar basınca silme. Ayarlar'da kullanılan alan
+- Service worker v2: indirilen sesler önce cihazdan çalınır, bildirime dokununca uygulama açılır
+
 ## Ezber sprinti: tekrar, kurulum, kaydırma, plan sihirbazı
 - **Aralıklı tekrar:** ✅ Öğrendim yapılan ayet 1-3-7-16-35-90 gün sonra yeniden sorulur. Listem → 🔁 Bugün tekrar; alt çubukta kırmızı sayı rozeti; katta "Hatırladım / Zorlandım"
 - **Telefona kur (PWA):** ana ekrana eklenir; açılan sureler, kelime sesleri ve veriler cihazda saklanır, internetsiz açılır (Menü → Telefona kur)

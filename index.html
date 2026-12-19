@@ -104,6 +104,12 @@
   #wbar .wBtns button{min-height:44px;min-width:44px;padding:0}
   @media (max-width:640px){ body.inRoom:not(.lpOn):not(.sheetOn) #wbar{display:flex} body.inRoom #padFab{bottom:calc(var(--navH) + var(--safe) + 96px)} }
   body.lowgfx #c{image-rendering:auto}
+  #gReview.today{border-inline-start-color:var(--gold);flex-direction:column;align-items:stretch;gap:6px}
+  .tdRow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:700}
+  .tdRow span{display:inline-flex;align-items:center;gap:4px}
+  .tdBar{height:8px;border-radius:4px;background:var(--track);overflow:hidden}.tdBar i{display:block;height:100%;background:var(--gold);border-radius:4px}
+  .tdAct{display:flex;gap:6px;flex-wrap:wrap}
+  button.rec{background:#ff3b55;color:#fff;border-color:transparent}
   .wiz{display:flex;flex-direction:column;gap:10px}
   .wiz .step{color:var(--mut);font-weight:700;font-size:.9em}
   .wiz h3{margin:0;font-size:1.2em}
@@ -699,13 +705,14 @@ function revAnswer(ok){
 }
 function renderRevBadge(){ const n = dueList().length, b = $('revBadge'); b.textContent = n > 99 ? '99+' : n; b.classList.toggle('hidden', !n); }
 function renderReviewBar(){
-  const box = $('gReview'), v = state.view, n = dueList().length; box.innerHTML = '';
+  const box = $('gReview'), v = state.view, n = dueList().length; if (rec) return; box.innerHTML = ''; box.classList.remove('today');
   const btn = (t, fn, cls) => { const b = document.createElement('button'); b.textContent = t; b.onclick = fn; if (cls) b.className = cls; return b; };
   const lbl = t => { const b = document.createElement('b'); b.textContent = t; return b; };
   if (v === 'room' && state.surah && isDue(state.surah.id, state.ayah)){
     box.append(lbl(L('🔁 Tekrar zamanı: bu ayeti ezbere okuyabildin mi?')), btn(L('✅ Hatırladım'), () => revAnswer(true), 'on'), btn(L('🔴 Zorlandım'), () => revAnswer(false)));
-  } else if (v === 'city' && n){
-    box.append(lbl(L('🔁 Bugün {n} ayet tekrar bekliyor', { n })), btn(L('▶ Başla'), startReview, 'on'));
+    const rb = btn(L('🎙 Kendini kaydet'), () => toggleRecord(rb)); box.appendChild(rb);
+  } else if (v === 'city' && !state.multi && !state.sel){
+    renderTodayCard(box);
   }
   box.classList.toggle('hidden', !box.childElementCount);
 }
@@ -724,6 +731,95 @@ function renderReviewList(body){
     body.appendChild(b);
   });
 }
+
+
+/* ================= Bugün kartı (şehir) ================= */
+function renderTodayCard(box){
+  const n = dueList().length, sec = hlog.days[todayStr()]?.sec || 0, goal = (S.dailyMin || 10) * 60, pct = Math.min(1, sec / goal);
+  box.classList.add('today');
+  const row = document.createElement('div'); row.className = 'tdRow';
+  const it = t => { const sp = document.createElement('span'); sp.textContent = t; row.appendChild(sp); };
+  it(L('📅 Bugün {m}/{g} dk', { m: Math.floor(sec / 60), g: S.dailyMin || 10 })); it(L('🔁 {n} tekrar', { n })); it(L('🔥 {d} gün seri', { d: stats.streak || 0 }));
+  const bar = document.createElement('div'); bar.className = 'tdBar'; const fill = document.createElement('i'); fill.style.width = (pct * 100) + '%'; bar.appendChild(fill);
+  const act = document.createElement('div'); act.className = 'tdAct';
+  const btn = (t, fn, cls) => { const b = document.createElement('button'); b.textContent = t; b.onclick = fn; if (cls) b.className = cls; act.appendChild(b); };
+  if (n) btn(L('▶ Tekrara başla ({n})', { n }), startReview, 'on');
+  btn(L(pct >= 1 ? '✅ Günlük hedef tamam · devam et' : '▶ Kaldığım yerden'), openPlayChooser, n ? '' : 'on');
+  box.append(row, bar, act);
+}
+
+/* ================= Kendini kaydet: sesli okuyup kari ile karşılaştır ================= */
+let rec = null;
+async function toggleRecord(btn){
+  if (rec){ rec.mr.stop(); return; }
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){ toast(L('Bu tarayıcı ses kaydını desteklemiyor')); return; }
+  let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { toast(L('🎙 Mikrofon izni verilmedi')); return; }
+  stopAudio?.(); const chunks = [], mr = new MediaRecorder(stream), s = state.surah.id, a = state.ayah;
+  rec = { mr }; btn.classList.add('rec'); btn.textContent = L('⏹ Bitir'); toast(L('🎙 Ayeti ezbere oku, bitince ⏹ Bitir'));
+  mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+  mr.onstop = async () => {
+    stream.getTracks().forEach(t => t.stop()); rec = null; renderReviewBar();
+    const url = URL.createObjectURL(new Blob(chunks, { type: mr.mimeType || 'audio/webm' }));   // kayıt yalnızca bu cihazda, hiçbir yere gönderilmez
+    try { toast(L('▶ Senin okuyuşun')); await playUrl(url); toast(L('🎧 Kari: Mişari Alafasy')); await playUrl(RECITE(s, a)); } catch {}
+    URL.revokeObjectURL(url); toast(L('Karşılaştırdın mı? Şimdi ✅ Hatırladım ya da 🔴 Zorlandım de'));
+  };
+  mr.start();
+  setTimeout(() => { if (rec?.mr === mr) mr.stop(); }, 120000);
+}
+
+/* ================= Sure indir: tüm ayet sesleri ve veri cihaza ================= */
+const DL_CACHE = 'hafiz-dl';
+const dlState = store.get('dl', {});
+const dlLabel = id => dlState[id] === 'ok' ? L('✅ İndirildi') : typeof dlState[id] === 'number' ? L('⬇ %{p}', { p: dlState[id] }) : L('⬇ İndir');
+async function downloadSurah(id){
+  if (!('caches' in window)){ toast(L('Bu tarayıcı çevrimdışı saklamayı desteklemiyor')); return; }
+  if (dlState[id] === 'ok'){ if (confirmDl === id){ await removeSurahDl(id); confirmDl = 0; } else { confirmDl = id; toast(L('Silmek için tekrar bas')); setTimeout(() => confirmDl = 0, 3000); } return; }
+  if (typeof dlState[id] === 'number') return;
+  try { await navigator.storage?.persist?.(); } catch {}
+  const s = await loadSurah(id), n = s.total_verses, urls = [];
+  for (let a = 1; a <= n; a++){ urls.push(RECITE(id, a)); for (const l of ['tr', 'en']){ const m = MEAL_AUDIO(l, id, a); if (m) urls.push(m); } }
+  if (LOCAL_A('tilavet')) urls.push(`audio/seg/${id}.json`);
+  if (LOCAL_A('wbw')) s.verses.forEach((v, i) => words(v.text).forEach((_, w) => urls.push(WORD_AUDIO(id, i + 1, w + 1))));
+  const c = await caches.open(DL_CACHE); let done = 0, fail = 0, last = 0;
+  dlState[id] = 0; renderGuide();
+  const q = [...urls];
+  const worker = async () => { while (q.length){ const u = q.shift();
+    try { const abs = new URL(u, location.href).href; if (!await c.match(abs)){ const r = await fetch(abs, { mode: 'cors' }); if (!r.ok) throw 0; await c.put(abs, r); } } catch { fail++; }
+    done++; const pct = Math.floor(done / urls.length * 100); if (pct !== last){ last = pct; dlState[id] = pct; if (state.view === 'building' && state.surah?.id === id) renderGuide(); } } };
+  await Promise.all(Array.from({ length: 6 }, worker));
+  dlState[id] = fail > urls.length * .1 ? undefined : 'ok'; if (!dlState[id]) delete dlState[id]; store.set('dl', dlState);
+  if (state.view === 'building') renderGuide();
+  toast(fail ? L('⬇ {s}: {d} dosya indi, {f} dosya indirilemedi', { s: sName(s), d: done - fail, f: fail }) : L('✅ {s} cihaza indirildi, internetsiz dinleyebilirsin', { s: sName(s) }));
+}
+let confirmDl = 0;
+async function removeSurahDl(id){
+  const c = await caches.open(DL_CACHE), keys = await c.keys(), p = pad(id);
+  await Promise.all(keys.filter(k => { const f = k.url.split('/').pop(); return f.startsWith(p) || f === id + '.json'; }).map(k => c.delete(k)));
+  delete dlState[id]; store.set('dl', dlState); renderGuide(); toast(L('🗑 İndirilen dosyalar silindi'));
+}
+
+/* ================= Günlük hatırlatıcı (bildirim + takvim) ================= */
+async function saveReminderCfg(){
+  try { const c = await caches.open('hafiz-cfg'); await c.put('/simulasyon/__cfg', new Response(JSON.stringify({ on: !!S.remind, time: S.remindAt || '21:00', last: todayStr(), due: dueList().length, lang: S.lang }), { headers: { 'Content-Type': 'application/json' } })); } catch {}
+}
+async function enableReminder(on){
+  if (!on){ S.remind = false; saveS(); saveReminderCfg(); try { (await navigator.serviceWorker?.ready)?.periodicSync?.unregister('hafiz-daily'); } catch {} return; }
+  if (!('Notification' in window)){ toast(L('Bu cihaz bildirim desteklemiyor; 📅 Takvime ekle seçeneğini kullan')); return; }
+  if (await Notification.requestPermission() !== 'granted'){ toast(L('Bildirim izni verilmedi')); return; }
+  S.remind = true; saveS(); await saveReminderCfg();
+  let bg = false;
+  try { const reg = await navigator.serviceWorker.ready; if (reg.periodicSync){ const st = await navigator.permissions.query({ name: 'periodic-background-sync' }); if (st.state === 'granted'){ await reg.periodicSync.register('hafiz-daily', { minInterval: 6 * 3600 * 1000 }); bg = true; } } } catch {}
+  if (state.sheet === 'shSettings') renderSettings();
+  toast(bg ? L('🔔 Hatırlatıcı açık: her gün {t} sonrası', { t: S.remindAt || '21:00' }) : L('🔔 Bildirimler açık. Arka planda hatırlatma için uygulamayı telefona kur ya da 📅 Takvime ekle'));
+}
+function downloadIcs(){
+  const [h, m] = (S.remindAt || '21:00').split(':'), d = todayStr().replace(/-/g, ''), url = location.origin + '/simulasyon/?src=ics';
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Hafiz Sarayi//TR', 'BEGIN:VEVENT', `UID:hafiz-${Date.now()}@ortakofis.org`, `DTSTAMP:${d}T000000Z`,
+    `DTSTART:${d}T${h}${m}00`, `DURATION:PT${S.dailyMin || 10}M`, 'RRULE:FREQ=DAILY', `SUMMARY:${L('Hafız Sarayı: günlük ezber ve tekrar')}`, `DESCRIPTION:${url}`, `URL:${url}`,
+    'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', `DESCRIPTION:${L('Hafız Sarayı: günlük ezber ve tekrar')}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'hafiz-sarayi-hatirlatici.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+addEventListener('visibilitychange', () => { if (!document.hidden) saveReminderCfg(); });
 
 /* ================= Kelime alt kartı (mobil, katta) ================= */
 let wbTok = 0;
@@ -858,6 +954,7 @@ addEventListener('resize', resize);
 new ResizeObserver(() => resize()).observe(document.getElementById('top'));
 /* ================= DİL: Türkçe · English · العربية ================= */
 const D = {
+  "📅 Bugün {m}/{g} dk": ["📅 Today {m}/{g} min", "📅 اليوم {m}/{g} د"], "🔁 {n} tekrar": ["🔁 {n} to review", "🔁 {n} للمراجعة"], "🔥 {d} gün seri": ["🔥 {d}-day streak", "🔥 {d} يوم متتالٍ"], "▶ Tekrara başla ({n})": ["▶ Start review ({n})", "▶ ابدأ المراجعة ({n})"], "✅ Günlük hedef tamam · devam et": ["✅ Daily goal done · keep going", "✅ اكتمل هدف اليوم · تابع"], "▶ Kaldığım yerden": ["▶ Continue", "▶ تابع من حيث توقفت"], "Bu tarayıcı ses kaydını desteklemiyor": ["This browser cannot record audio", "هذا المتصفح لا يدعم التسجيل"], "🎙 Mikrofon izni verilmedi": ["🎙 Microphone permission denied", "🎙 لم يُمنح إذن الميكروفون"], "⏹ Bitir": ["⏹ Finish", "⏹ إنهاء"], "🎙 Ayeti ezbere oku, bitince ⏹ Bitir": ["🎙 Recite the ayah from memory, then ⏹ Finish", "🎙 اتلُ الآية غيبًا ثم ⏹ إنهاء"], "▶ Senin okuyuşun": ["▶ Your recitation", "▶ تلاوتك"], "🎧 Kari: Mişari Alafasy": ["🎧 Reciter: Mishary Alafasy", "🎧 القارئ: مشاري العفاسي"], "Karşılaştırdın mı? Şimdi ✅ Hatırladım ya da 🔴 Zorlandım de": ["Compared? Now tap ✅ I remembered or 🔴 It was hard", "هل قارنت؟ اضغط ✅ تذكّرتها أو 🔴 صعبة"], "🎙 Kendini kaydet": ["🎙 Record yourself", "🎙 سجّل تلاوتك"], "✅ İndirildi": ["✅ Downloaded", "✅ تم التنزيل"], "⬇ %{p}": ["⬇ {p}%", "⬇ {p}٪"], "⬇ İndir": ["⬇ Download", "⬇ تنزيل"], "Bu tarayıcı çevrimdışı saklamayı desteklemiyor": ["This browser does not support offline storage", "هذا المتصفح لا يدعم الحفظ دون اتصال"], "Silmek için tekrar bas": ["Tap again to delete", "اضغط مجددًا للحذف"], "⬇ {s}: {d} dosya indi, {f} dosya indirilemedi": ["⬇ {s}: {d} files saved, {f} failed", "⬇ {s}: حُفظ {d} ملفًا، وفشل {f}"], "✅ {s} cihaza indirildi, internetsiz dinleyebilirsin": ["✅ {s} saved on this device, you can listen offline", "✅ حُفظت {s} على الجهاز، يمكنك الاستماع دون إنترنت"], "🗑 İndirilen dosyalar silindi": ["🗑 Downloaded files deleted", "🗑 حُذفت الملفات المنزّلة"], "Bu cihaz bildirim desteklemiyor; 📅 Takvime ekle seçeneğini kullan": ["This device has no notifications; use 📅 Add to calendar", "هذا الجهاز لا يدعم الإشعارات؛ استخدم 📅 أضف إلى التقويم"], "Bildirim izni verilmedi": ["Notification permission denied", "لم يُمنح إذن الإشعارات"], "🔔 Hatırlatıcı açık: her gün {t} sonrası": ["🔔 Reminder on: daily after {t}", "🔔 التذكير مفعّل: يوميًا بعد {t}"], "🔔 Bildirimler açık. Arka planda hatırlatma için uygulamayı telefona kur ya da 📅 Takvime ekle": ["🔔 Notifications on. For background reminders install the app or use 📅 Add to calendar", "🔔 الإشعارات مفعّلة. للتذكير في الخلفية ثبّت التطبيق أو استخدم 📅 أضف إلى التقويم"], "Hafız Sarayı: günlük ezber ve tekrar": ["Hafiz Palace: daily memorization and review", "قصر الحافظ: الحفظ والمراجعة اليومية"], "Hatırlatıcı": ["Reminder", "التذكير"], "🔔 Günlük tekrar bildirimi": ["🔔 Daily review notification", "🔔 إشعار المراجعة اليومي"], "📅 Takvime ekle (her gün)": ["📅 Add to calendar (daily)", "📅 أضف إلى التقويم (يوميًا)"], "Çevrimdışı": ["Offline", "دون اتصال"], "Bir binada ⬇ İndir ile surenin tüm seslerini cihaza alabilirsin.": ["In a building, tap ⬇ Download to save all of the surah’s audio.", "في أي مبنى اضغط ⬇ تنزيل لحفظ جميع أصوات السورة."], "Kullanılan alan: {u} MB": ["Storage used: {u} MB", "المساحة المستخدمة: {u} م.ب"],
   "Planımı kur": ["My plan", "خطتي"], "Telefona kur": ["Install app", "ثبّت التطبيق"], "🔁 Bugün tekrar": ["🔁 Review today", "🔁 مراجعة اليوم"], "🧭 Planını kuralım": ["🧭 Let’s set your plan", "🧭 لنضع خطتك"], "Bilgi": ["Info", "معلومات"], "🔁 Harika! Sonraki tekrar {n} gün sonra": ["🔁 Great! Next review in {n} days", "🔁 أحسنت! المراجعة التالية بعد {n} يوم"], "🔴 Yarın yeniden soracağım": ["🔴 I’ll ask again tomorrow", "🔴 سأسألك مجددًا غدًا"], "🔁 Tekrar zamanı: bu ayeti ezbere okuyabildin mi?": ["🔁 Review time: could you recite this ayah from memory?", "🔁 وقت المراجعة: هل استطعت تلاوة هذه الآية غيبًا؟"], "✅ Hatırladım": ["✅ I remembered", "✅ تذكّرتها"], "🔴 Zorlandım": ["🔴 It was hard", "🔴 صعبة"], "🔁 Bugün {n} ayet tekrar bekliyor": ["🔁 {n} ayahs to review today", "🔁 {n} آية للمراجعة اليوم"], "▶ Başla": ["▶ Start", "▶ ابدأ"], "Bugün tekrar yok 🎉": ["Nothing to review today 🎉", "لا مراجعة اليوم 🎉"], "{n} ayet bugün tekrar bekliyor. Sonra: {u} ayet planlı.": ["{n} ayahs due today. Later: {u} scheduled.", "{n} آية للمراجعة اليوم. لاحقًا: {u} مجدولة."], "Bugün tekrar yok 🎉 Planlı: {u} ayet. Bir ayeti ✅ Öğrendim yapınca 1-3-7-16-35-90 gün aralıkla tekrar sorulur.": ["Nothing due today 🎉 Scheduled: {u}. Mark an ayah ✅ Learned and it comes back after 1-3-7-16-35-90 days.", "لا مراجعة اليوم 🎉 مجدولة: {u}. عند تعليم آية ✅ حفظتها تُعرض للمراجعة بعد 1-3-7-16-35-90 يومًا."], "▶ Tekrara başla": ["▶ Start review", "▶ ابدأ المراجعة"], "seviye {l}": ["level {l}", "المستوى {l}"], "{k}/{n}. kelime": ["word {k}/{n}", "الكلمة {k}/{n}"], "Adım {i}/3": ["Step {i}/3", "الخطوة {i}/3"], "Hedefin ne?": ["What is your goal?", "ما هدفك؟"], "Kısa sureler (30. cüz)": ["Short surahs (Juz 30)", "السور القصيرة (الجزء 30)"], "Amme cüzü: en çok okunan kısa sureler": ["Juz ʿAmma: the most recited short surahs", "جزء عمّ: أكثر السور القصيرة قراءة"], "Namaz sureleri": ["Prayer surahs", "سور الصلاة"], "Fâtiha, Âyetel Kürsî ve son 10 sure": ["Al-Fatiha, Ayat al-Kursi and the last 10 surahs", "الفاتحة وآية الكرسي وآخر عشر سور"], "Hatim / tüm Kur’an": ["Whole Quran (khatm)", "ختم القرآن كاملًا"], "Fâtiha’dan başlayıp sırayla": ["From Al-Fatiha in order", "من الفاتحة بالترتيب"], "Kendim seçeceğim": ["I’ll choose myself", "سأختار بنفسي"], "Sure listesinden seç": ["Pick from the surah list", "اختر من قائمة السور"], "Günde ne kadar zaman ayırabilirsin?": ["How much time per day?", "كم من الوقت يوميًا؟"], "5 dakika": ["5 minutes", "5 دقائق"], "Her gün birkaç kelime": ["A few words a day", "بضع كلمات يوميًا"], "10 dakika": ["10 minutes", "10 دقائق"], "Önerilen başlangıç": ["Recommended start", "بداية مقترحة"], "20 dakika": ["20 minutes", "20 دقيقة"], "Düzenli ilerleme": ["Steady progress", "تقدّم منتظم"], "30 dakika ve üstü": ["30 minutes or more", "30 دقيقة أو أكثر"], "Yoğun çalışma": ["Intensive study", "دراسة مكثفة"], "Arapça okuman nasıl?": ["How is your Arabic reading?", "كيف قراءتك للعربية؟"], "Akıcı okurum": ["I read fluently", "أقرأ بطلاقة"], "Tilavetle dinle, mealle takip et": ["Listen to recitation, follow the translation", "استمع للتلاوة وتابع المعنى"], "Yavaş okurum": ["I read slowly", "أقرأ ببطء"], "Kelime kelime, okunuş yardımıyla": ["Word by word, with transliteration", "كلمة كلمة مع النطق"], "Okuyamıyorum, yeni başlıyorum": ["I can’t read yet, I’m a beginner", "لا أقرأ بعد، أنا مبتدئ"], "Yavaş ses, Latin okunuş ve anlam her zaman açık": ["Slower audio, transliteration and meaning always on", "صوت أبطأ مع النطق والمعنى دائمًا"], "Planın hazır ✅": ["Your plan is ready ✅", "خطتك جاهزة ✅"], "Kendi seçtiğin sure": ["A surah you choose", "سورة تختارها"], "{g} · günde {m} dk. Öğrendiklerin aralıklı tekrar listesine düşer; Listem → 🔁 Bugün tekrar.": ["{g} · {m} min a day. What you learn goes to spaced review: My list → 🔁 Review today.", "{g} · {m} دقيقة يوميًا. ما تحفظه يدخل المراجعة المتباعدة: قائمتي ← 🔁 مراجعة اليوم."], "Geri": ["Back", "رجوع"], "🧭 Plan kuruldu: {n}": ["🧭 Plan set: {n}", "🧭 تم وضع الخطة: {n}"], "📲 Hafız Sarayı ana ekrana eklendi": ["📲 Hafiz Palace added to your home screen", "📲 أُضيف قصر الحافظ إلى الشاشة الرئيسية"], "📲 Telefona kur": ["📲 Install on your phone", "📲 ثبّت على هاتفك"], "Uygulama zaten ana ekranda kurulu. Dinlediğin sureler ve kelime sesleri cihazda saklanır, internetsiz de açılır.": ["The app is already installed. Surahs and word audio you play are stored on the device and work offline.", "التطبيق مثبت بالفعل. تُحفظ السور والأصوات التي تستمع إليها على الجهاز وتعمل دون إنترنت."], "iPhone/iPad: Safari’de alttaki Paylaş düğmesine dokun → “Ana Ekrana Ekle”. Dinlediğin sureler internetsiz de açılır.": ["iPhone/iPad: in Safari tap Share → “Add to Home Screen”. Surahs you play also work offline.", "آيفون/آيباد: في سفاري اضغط مشاركة ← «إضافة إلى الشاشة الرئيسية». السور التي تستمع إليها تعمل دون إنترنت."], "Tarayıcı menüsünden (⋮) “Uygulamayı yükle” veya “Ana ekrana ekle”yi seç. Dinlediğin sureler internetsiz de açılır.": ["From the browser menu (⋮) choose “Install app” or “Add to Home screen”. Surahs you play also work offline.", "من قائمة المتصفح (⋮) اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». السور التي تستمع إليها تعمل دون إنترنت."], "✅ {s} {a}. ayet: öğrendim · 1 gün sonra tekrar": ["✅ {s} ayah {a}: learned · review tomorrow", "✅ {s} الآية {a}: حُفظت · مراجعة غدًا"],
   'Hafız Sarayı yükleniyor…': ['Loading Hafiz Palace…', 'جارٍ تحميل قصر الحافظ…'],
   'sadece pinli': ['pinned only', 'المثبّتة فقط'],
@@ -2451,7 +2548,7 @@ function renderGuide(){
     const s = state.surah, a = state.ayah;
     const th = themeOf(s, a);
     setGuide(L('{s} · Kat {a}/{n}', { s: sName(s), a, n: s.total_verses }), L('Camdan katı görüyorsun. ▲▼ ile kat değiştir. ▶ İleri: kata gir.') + ` · 🧩 ${thLabel(th)}`,
-      [[L(state.cut ? '✂️ Kesit açık' : '🏢 Tam bina'), () => { toggleCut(); }, state.cut ? 'on' : ''], [L('🏢 Binayı dinle'), () => playHall('building')], [L('📜 Tam ayet'), openAyah], [L('ℹ️ Özellikler'), openDetail], [L('📌 Sonraki pin'), nextPinned]]);
+      [[L(state.cut ? '✂️ Kesit açık' : '🏢 Tam bina'), () => { toggleCut(); }, state.cut ? 'on' : ''], [L('🏢 Binayı dinle'), () => playHall('building')], [dlLabel(s.id), () => downloadSurah(s.id), dlState[s.id] === 'ok' ? 'on' : ''], [L('📜 Tam ayet'), openAyah], [L('ℹ️ Özellikler'), openDetail], [L('📌 Sonraki pin'), nextPinned]]);
   } else if (v === 'room' && state.surah){
     const n = plaques.length, k = state.focus, a = state.ayah, md = state.mode;
     const acts = [[L('Çalış'), () => setMode('study'), md === 'study' ? 'on' : ''], [L('Gizle'), () => setMode('hide'), md === 'hide' ? 'on' : ''], [L('Test'), () => setMode('test'), md === 'test' ? 'on' : ''],
@@ -2893,6 +2990,13 @@ function renderSettings(){
   head(L('Meal / tefsir sesi'));
   segRow([['piper', '🎙 Doğal erkek sesi (açık kaynak)'], ['device', '🤖 Cihaz sesi']], () => S.voice, v => S.voice = v);
   tog('📚 Ayetten sonra tefsiri oku', () => S.playTafsir, v => S.playTafsir = v);
+  head(L('Hatırlatıcı'));
+  tog('🔔 Günlük tekrar bildirimi', () => !!S.remind, v => enableReminder(v));
+  segRow([['07:00', '07:00'], ['12:30', '12:30'], ['18:00', '18:00'], ['21:00', '21:00']], () => S.remindAt || '21:00', v => { S.remindAt = v; saveReminderCfg(); });
+  { const b = document.createElement('button'); b.textContent = L('📅 Takvime ekle (her gün)'); b.onclick = downloadIcs; body.appendChild(b); }
+  head(L('Çevrimdışı'));
+  { const d = document.createElement('div'); d.className = 'mut'; d.textContent = L('Bir binada ⬇ İndir ile surenin tüm seslerini cihaza alabilirsin.'); body.appendChild(d);
+    navigator.storage?.estimate?.().then(e => { d.textContent += ' ' + L('Kullanılan alan: {u} MB', { u: Math.round((e.usage || 0) / 1048576) }); }).catch(() => {}); }
   head(L('Gizlilik'));
   tog('📊 Anonim kullanım verisi gönder', () => consentOk(), v => { store.set('consent', v ? 'yes' : 'no'); if (!v) chunk = { sec: 0, clicks: 0, views: {}, surahs: {} }; });
   head(L('Veri'));
