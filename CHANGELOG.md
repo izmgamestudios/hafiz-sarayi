@@ -1,5 +1,12 @@
 # Değişiklik günlüğü
 
+## Mobil sade arayüz
+- Üst çubuk tek satır: konum (ör. "İhlâs › Kat 1"), dil (dokununca açılır), tema; puan ve seri Menü başlığına taşındı
+- Erken erişim notu mobilde 2 satır; dokununca açılır
+- Rehber paneli kompakt: metin 2 satır, butonlar yatay kaydırılır
+- Dokunmatik cihazlarda kumanda varsayılan kapalı; sağ alttaki pusula düğmesiyle açılır/kapanır
+- Oynatıcı mobilde daha alçak; kontroller tek satırda kaydırılır, Besmele penceresi oynatıcıyla çakışmaz
+
 ## Simülasyonda tema ve dil seçimi
 - Üst çubukta açık / koyu / sistem tema düğmesi (ana siteyle aynı tercih, `hafiz:theme`)
 - Koyu temada 3D şehir gece görünümü (gece göğü, ay ışığı); açık temada gündüz

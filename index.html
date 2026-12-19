@@ -87,6 +87,42 @@
   #lp .lpCtl button{min-height:40px;min-width:42px;padding:0 .5em;font-size:17px}
   #lp.min .lpBody{display:none}
   body.lpOn #pad{display:none}
+
+  /* ================= Mobil: sade, tek satır üst çubuk, kompakt rehber ve oynatıcı ================= */
+  #padFab{position:fixed;right:10px;bottom:calc(var(--navH) + var(--safe) + 10px);z-index:9;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;display:none;place-items:center;background:var(--padbg);border:1px solid var(--line);box-shadow:var(--shadow)}
+  #padFab svg{width:24px;height:24px}
+  #mStats{display:none}
+  @media (pointer:coarse){ #padHint{display:none!important} #padFab{display:grid} body.padOn #padFab{bottom:calc(var(--navH) + var(--safe) + 196px)} }
+  @media (max-width:640px){
+    #top{padding:6px 8px 0;gap:6px}
+    .bar{gap:6px}
+    #crumb{flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow:hidden;padding:0 12px;min-height:42px;border-radius:999px;white-space:nowrap}
+    #crumb>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #crumb.deep>:nth-child(-n+2){display:none}
+    .bar>.grow{display:none}
+    #verChip,#xpChip,#streakChip{display:none}
+    #mStats{display:inline-flex}
+    .langSeg button{min-height:36px;min-width:36px;padding:0 .45em}
+    .langSeg:not(.open) button:not(.on){display:none}
+    #themeBtn{width:40px;height:40px}
+    #note{padding:4px 8px!important;font-size:12px!important}
+    #note:not(.open) #noteText{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+    #guide{padding:8px 10px}
+    #gTitle{font-size:1em}
+    #gText{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.92em}
+    #gActions{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-10px;padding:0 10px 2px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}
+    #gActions::-webkit-scrollbar{display:none}
+    #gActions button{flex:none;min-height:42px;white-space:nowrap}
+    #pad{grid-template-columns:repeat(3,50px);grid-template-rows:repeat(3,50px)}
+    #lp{max-height:42vh;padding:8px 10px;gap:6px}
+    #lp .ayah-ar{font-size:1.45em;line-height:1.8}
+    #lp .lpCtl{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}
+    #lp .lpCtl::-webkit-scrollbar{display:none}
+    #lp .lpCtl>*{flex:none}
+    #lp .lpCtl button{min-height:44px;min-width:44px}
+    body.lpOn #formula{top:24%!important;padding:10px 14px!important}
+    .sheet{max-height:88vh;border-radius:18px 18px 0 0}
+  }
   @media (min-width:900px){ #lp{left:auto;right:14px;top:130px;bottom:auto;width:380px;max-height:calc(100vh - 230px)} body.lpOn #pad{display:flex} }
 </style>
 <div id="top">
@@ -144,6 +180,7 @@
   <span></span><button data-d="down" aria-label="Aşağı">▼</button><span></span>
 </div>
 <div id="padHint" class="panel mut"></div>
+<button id="padFab" type="button" aria-label="Kumanda" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-compass"/></svg></button>
 <div id="joy" class="hidden" aria-label="Yürüme çubuğu"><div id="knob"></div></div>
 <div id="flyBtns" class="hidden"><button id="flyUp" aria-label="Yüksel">⤒</button><button id="flyDown" aria-label="Alçal">⤓</button></div>
 
@@ -320,7 +357,7 @@
 </section>
 
 <section class="sheet hidden" id="shMenu" aria-label="Menü">
-  <header><h2>☰ Menü</h2><span class="chip" id="anonChip" title="Anonim kullanıcı adın">👤</span><button class="x" data-close>✕</button></header>
+  <header><h2>☰ Menü</h2><span class="chip" id="mStats"></span><span class="chip" id="anonChip" title="Anonim kullanıcı adın">👤</span><button class="x" data-close>✕</button></header>
   <div class="body">
     <div class="tiles">
       <button data-open="shSettings"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-settings"/></svg></b>Ayarlar</button>
@@ -489,7 +526,7 @@ function addXP(n){
   if (stats.lastDay !== t){ stats.streak = stats.lastDay === y ? stats.streak + 1 : 1; stats.lastDay = t; }
   stats.xp += n; store.set('stats', stats); renderChips();
 }
-function renderChips(){ $('xpChip').textContent = `⭐ ${stats.xp}`; $('streakChip').textContent = `🔥 ${stats.streak}`; }
+function renderChips(){ $('xpChip').textContent = `⭐ ${stats.xp}`; $('streakChip').textContent = `🔥 ${stats.streak}`; const ms = document.getElementById('mStats'); if (ms) ms.textContent = `⭐ ${stats.xp} · 🔥 ${stats.streak}`; }
 
 /* ================= network helpers ================= */
 async function fetchJSON(urls){
@@ -664,6 +701,7 @@ cityG.add(plateG); scene.add(cityG, bldG, roomG);
 
 /* ================= ayarlar + durum ================= */
 const S = Object.assign({ free: false, big: false, autoAudio: true, pad: true, labels: true, signs: true, flags: true, rate: 1, follow: 'sheet', listen: 'tilavet', repeat: 1, hold: 0, subs: ['ok', 'tr'], playMeal: false, playTafsir: false, voice: 'piper', mealLang: 'both', goals: undefined, lang: ({ tr: 'tr', en: 'en', ar: 'ar' })[(navigator.language || 'tr').slice(0, 2)] || 'tr' }, store.get('settings', {}));
+if (!S.v4){ if (matchMedia('(pointer:coarse)').matches) S.pad = false; S.v4 = 1; try { localStorage.setItem('hafiz:settings', JSON.stringify(S)); } catch {} }   // dokunmatikte kumanda varsayılan kapalı; sağ alttaki düğmeyle açılır
 if (!S.v3){ S.playMeal = false; S.v3 = 1; try { localStorage.setItem('hafiz:settings', JSON.stringify(S)); } catch {} }   // eski kayıtlarda otomatik meal açıktı
 const saveS = () => store.set('settings', S);
 const state = { playing: null, playIdx: -1, cut: store.get('cut', true), view: 'city', layout: store.get('layout', 'mushaf'), sel: null, surah: null, ayah: 1, mode: 'study', focus: 0, tour: 0, test: null, multi: false, tab: ({ tr: 'mtr', en: 'men', ar: 'tar' })[S.lang] || 'mtr', list: 'z', info: 'about', sheet: null, fold: false };
@@ -755,7 +793,7 @@ const D = {
   '🗑 İlerlemeyi sıfırla': ['🗑 Reset progress', '🗑 إعادة ضبط التقدم'], 'İlerleme sıfırlandı': ['Progress reset', 'أُعيد ضبط التقدم'], 'Açık': ['On', 'مفعّل'], 'Kapalı': ['Off', 'معطّل'],
   '🕹 Serbest gezinme: sol çubukla gez': ['🕹 Free roam: move with the left stick', '🕹 التجوال الحر: تحرّك بالعصا اليسرى'],
   '✂️ Kesit: üst katlar gizli': ['✂️ Cutaway: upper floors hidden', '✂️ المقطع: الطوابق العليا مخفية'], '🏢 Tam bina görünümü': ['🏢 Whole building view', '🏢 عرض المبنى كاملاً'],
-  '🏙 Şehir': ['🏙 City', '🏙 المدينة'], 'Kat {a}': ['Floor {a}', 'الطابق {a}'],
+  '🏙 Şehir': ['🏙 City', '🏙 المدينة'], 'Kumanda açık': ['Remote on', 'جهاز التحكم مفعّل'], 'Kumanda kapalı': ['Remote off', 'جهاز التحكم مغلق'], 'Kat {a}': ['Floor {a}', 'الطابق {a}'],
   '▼ Alt kat': ['▼ Down', '▼ للأسفل'], '🏢 Kattan çık': ['🏢 Leave hall', '🏢 اخرج من القاعة'], '🏙 Şehre dön': ['🏙 To the city', '🏙 إلى المدينة'], 'Üst kat ▲': ['Up ▲', 'للأعلى ▲'],
   'Yazı tipi ve sure listesi': ['Font and surah list', 'الخط وقائمة السور'], 'Veri yüklenemedi. Sayfayı yenile.': ['Data failed to load. Refresh the page.', 'تعذّر تحميل البيانات. حدّث الصفحة.'],
   'Türkçe meal · quran-json': ['Turkish translation · quran-json', 'الترجمة التركية · quran-json'], 'English · Saheeh International': ['English · Saheeh International', 'الإنجليزية · Saheeh International'],
@@ -2729,7 +2767,7 @@ function applyLayers(){
 function paintCityFlags(){ cityMeshes.forEach(mesh => { const m = META[mesh.userData.id - 1]; mesh.userData.flag.visible = S.flags && surahCount(m.id, m.total_verses, x => x.pin || x.wp) > 0; }); }
 function applySettings(){
   document.documentElement.classList.toggle('big', S.big);
-  $('pad').classList.toggle('hidden', !S.pad || S.free); $('padHint').classList.toggle('hidden', !S.pad || S.free);
+  $('pad').classList.toggle('hidden', !S.pad || S.free); $('padHint').classList.toggle('hidden', !S.pad || S.free); document.body.classList.toggle('padOn', !!S.pad && !S.free); $('padFab').setAttribute('aria-pressed', String(!!S.pad));
   $('joy').classList.toggle('hidden', !S.free); $('flyBtns').classList.toggle('hidden', !S.free);
   applyLayers(); renderGuide();
 }
@@ -2798,7 +2836,7 @@ function endIntro(){ $('intro').classList.add('hidden'); store.set('intro', 1); 
 
 /* ================= yol göstergesi ================= */
 function crumb(){
-  const c = $('crumb'); c.innerHTML = '';
+  const c = $('crumb'); c.innerHTML = ''; c.classList.toggle('deep', state.view !== 'city');
   const add = (txt, fn) => { const el = document.createElement(fn ? 'a' : 'span'); el.textContent = txt; if (fn) el.onclick = fn; c.appendChild(el); };
   const sep = S.lang === 'ar' ? '‹' : '›';
   add(L('🏙 Şehir'), state.view !== 'city' ? showCity : null);
@@ -2871,7 +2909,15 @@ $('ayFollowPlay').onclick = playSheet; $('ayRate').onclick = () => { cycleRate()
 $('ayRecite').onclick = recite; $('ayArTr').onclick = arThenTr; $('ayMeal').onclick = speakMeal;
 $('verChip').onclick = () => openInfo('about');
 $('langChip').onclick = () => { const k = Object.keys(LANGS); setLang(k[(k.indexOf(S.lang) + 1) % k.length]); };
-document.querySelectorAll('#langSeg button').forEach(b => b.onclick = () => { if (b.dataset.l !== S.lang) setLang(b.dataset.l); });
+const smallUI = () => matchMedia('(max-width:640px)').matches;
+document.querySelectorAll('#langSeg button').forEach(b => b.onclick = e => {
+  const seg = $('langSeg');
+  if (smallUI() && !seg.classList.contains('open')){ seg.classList.add('open'); e.stopPropagation(); return; }   // mobilde önce açılır, sonra seçilir
+  seg.classList.remove('open'); if (b.dataset.l !== S.lang) setLang(b.dataset.l);
+});
+document.addEventListener('click', e => { if (!e.target.closest('#langSeg')) $('langSeg').classList.remove('open'); });
+$('padFab').onclick = () => { S.pad = !S.pad; saveS(); applyLayers(); toast(S.pad ? L('Kumanda açık') : L('Kumanda kapalı')); };
+$('noteText').addEventListener('click', e => { if (e.target.closest('a')) return; $('note').classList.toggle('open'); });
 document.querySelectorAll('#langSeg button').forEach(b => { const on = b.dataset.l === S.lang; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
 // Tema: sistem / açık / koyu — ana site ile aynı tercih (hafiz:theme)
 const THEMES = ['system', 'light', 'dark'], TICON = { system: 'monitor', light: 'sun', dark: 'moon' };
