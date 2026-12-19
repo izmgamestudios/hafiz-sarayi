@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <title>Hafız Sarayı</title>
+<link rel="manifest" href="/simulasyon/manifest.webmanifest"><meta name="theme-color" content="#0e6b4f"><link rel="apple-touch-icon" href="/simulasyon/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hafız Sarayı">
 <meta name="claude:search" content="A 3D memory palace for memorizing the Quran, built for children and the elderly: each surah is a glass tower with a golden dome in a city grouped by mushaf order, revelation order, juz or A–Z; each ayah is a floor whose hall shows the ayah's words on its walls. A big bottom bar, a TV-remote style D-pad and a joystick for free flight make navigation simple, and a guided Next button walks learners word by word through reading and testing, with green/turquoise/red status colors, pins, meal, tafsir and recitation.">
 <style>
   :root{--bg:#0a1512;--panel:rgba(11,24,20,.93);--line:rgba(255,255,255,.12);--txt:#eef4f1;--mut:#a9bcb4;--gold:#e2b857;--acc:#7fd1b9;--surf:#17302a;--surf2:#10231d;--emerald:#0e6b4f;--card:#132a23;--cardline:#24443a;--line2:#2c5046;--track:#1d3830;--sheet:#0f1d19;--navbg:rgba(7,16,13,.96);--txt2:#dfe6ea;--chip2:#2f4a42;--noteBg:#2a2410;--noteTx:#f6e7b8;--noteLink:#ffd36a;--padbg:rgba(14,30,25,.92);--inbg:#0c1814;--shadow:0 10px 30px rgba(0,0,0,.45);--ok:#22d36b;--bad:#ff3b55;--fs:15px;--navH:74px;--safe:env(safe-area-inset-bottom,0px)}
@@ -88,6 +89,27 @@
   #lp.min .lpBody{display:none}
   body.lpOn #pad{display:none}
 
+  /* Bugün tekrar rozeti, kelime alt kartı, sihirbaz */
+  #nLists{position:relative}
+  #revBadge{position:absolute;top:4px;inset-inline-end:calc(50% - 26px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff3b55;color:#fff;font:800 11px/18px system-ui;font-style:normal}
+  #gReview{margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--card);border:1px solid var(--cardline);border-inline-start:5px solid #12c6e6;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  #gReview b{flex:1 1 140px}
+  #gReview button{min-height:42px}
+  #wbar{position:fixed;left:8px;right:8px;bottom:calc(var(--navH) + var(--safe) + 8px);z-index:11;padding:8px 10px;display:none;gap:10px;align-items:center;border-radius:16px;box-shadow:var(--shadow)}
+  #wbar .wAr{font-family:"QuranFont",serif;font-size:2.1em;line-height:1.2;direction:rtl;color:var(--gold);min-width:2.2em;text-align:center}
+  #wbar .wTx{flex:1;min-width:0;font-size:.92em;line-height:1.35}
+  #wbar .wTx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #wbar .wTx span{color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  #wbar .wBtns{display:flex;gap:4px}
+  #wbar .wBtns button{min-height:44px;min-width:44px;padding:0}
+  @media (max-width:640px){ body.inRoom:not(.lpOn):not(.sheetOn) #wbar{display:flex} body.inRoom #padFab{bottom:calc(var(--navH) + var(--safe) + 96px)} }
+  body.lowgfx #c{image-rendering:auto}
+  .wiz{display:flex;flex-direction:column;gap:10px}
+  .wiz .step{color:var(--mut);font-weight:700;font-size:.9em}
+  .wiz h3{margin:0;font-size:1.2em}
+  .wiz .opt{display:flex;flex-direction:column;align-items:flex-start;text-align:start;gap:2px;padding:.7em .9em;min-height:56px}
+  .wiz .opt small{color:var(--mut);font-weight:400}
+  .wiz .opt.on small{color:#3b2c00}
   /* ================= Mobil: sade, tek satır üst çubuk, kompakt rehber ve oynatıcı ================= */
   #padFab{position:fixed;right:10px;bottom:calc(var(--navH) + var(--safe) + 10px);z-index:9;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;display:none;place-items:center;background:var(--padbg);border:1px solid var(--line);box-shadow:var(--shadow)}
   #padFab svg{width:24px;height:24px}
@@ -136,6 +158,7 @@
     <div id="gBody">
       <div id="gSajda" class="hidden" role="alert" style="background:#ff2bd6;color:#fff;border:3px solid #fff200;border-radius:12px;padding:8px 10px;font-weight:700"></div>
       <div class="row" id="gActions"></div>
+      <div id="gReview" class="hidden" role="region" aria-label="Tekrar"></div>
       <div id="gTest" class="hidden"><div class="row"><button id="testListen" aria-label="Kelimeyi dinle" style="min-height:40px;padding:.3em .7em">🔊</button><div class="mut grow" id="testInfo"></div><label class="mut"><input type="checkbox" id="pinOnly" style="min-height:0"> sadece pinli</label></div><div class="opts" id="opts"></div></div>
     </div>
   </div>
@@ -199,7 +222,7 @@
   <button id="nBack"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-arrow-left"/></svg></b>Geri</button>
   <button id="nSurahs"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-compass"/></svg></b>Sureler</button>
   <button id="nNext"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-play"/></svg></b>İleri</button>
-  <button id="nLists"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-list-music"/></svg></b>Listem</button>
+  <button id="nLists"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-list-music"/></svg></b>Listem<i id="revBadge" class="hidden"></i></button>
   <button id="nMenu"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-menu"/></svg></b>Menü</button>
 </nav>
 
@@ -337,6 +360,11 @@
   <header><h2>▶ Nereden devam edelim?</h2><button class="x" data-close>✕</button></header>
   <div class="body" id="pcBody" style="display:flex;flex-direction:column;gap:8px"></div>
 </section>
+<div id="wbar" class="panel" aria-live="polite"><div class="wAr" id="wbAr"></div><div class="wTx"><b id="wbOk"></b><span id="wbTr"></span></div><div class="wBtns"><button id="wbPlay" aria-label="Dinle">🔊</button><button id="wbMore" aria-label="Kelime kartı">📖</button></div></div>
+<section class="sheet hidden" id="shWiz" aria-label="Plan sihirbazı">
+  <header><h2>🧭 Planını kuralım</h2><button class="x" data-close>✕</button></header>
+  <div class="body"><div class="wiz" id="wizBody"></div></div>
+</section>
 <section class="sheet hidden" id="shGoal" aria-label="Görev">
   <header><h2>🎯 Görev / öncelik</h2><button class="x" data-close>✕</button></header>
   <div class="body">
@@ -351,7 +379,7 @@
 <section class="sheet hidden" id="shLists" aria-label="Listem">
   <header><h2>📌 Listem</h2><button class="x" data-close>✕</button></header>
   <div class="body">
-    <div class="scroll" id="listSeg"><button data-l="z">🔴 Zorlanıyorum</button><button data-l="c">📖 Çalışıyorum</button><button data-l="e">✅ Öğrendim</button><button data-l="pin">📌 Pinler</button><button data-l="play">🎵 Oynatma listem</button><button data-l="goal">🎯 Öncelikli</button><button data-l="hist">📊 Geçmişim</button></div>
+    <div class="scroll" id="listSeg"><button data-l="rev">🔁 Bugün tekrar</button><button data-l="z">🔴 Zorlanıyorum</button><button data-l="c">📖 Çalışıyorum</button><button data-l="e">✅ Öğrendim</button><button data-l="pin">📌 Pinler</button><button data-l="play">🎵 Oynatma listem</button><button data-l="goal">🎯 Öncelikli</button><button data-l="hist">📊 Geçmişim</button></div>
     <div id="listBody" style="display:flex;flex-direction:column;gap:6px"></div>
   </div>
 </section>
@@ -362,6 +390,8 @@
     <div class="tiles">
       <button data-open="shSettings"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-settings"/></svg></b>Ayarlar</button>
       <button data-info="use"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-circle-help"/></svg></b>Nasıl kullanılır</button>
+      <button id="mWiz"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-compass"/></svg></b>Planımı kur</button>
+      <button id="mInstall"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-file-down"/></svg></b>Telefona kur</button>
       <button id="mIntro"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-graduation-cap"/></svg></b>Tanıtımı tekrar izle</button>
       <button data-info="about"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-info"/></svg></b>Hakkımızda</button>
       <button data-info="open"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-lock-open"/></svg></b>Açık kaynak</button>
@@ -647,6 +677,115 @@ try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; }
 const AUDIO_HELP = SELF ? 'Ses yüklenemedi, bağlantını kontrol et' : 'Tilavet sesi bu önizlemede engelli; kendi sunucunda (hafiz.ortakofis.org) çalışır';
 
 
+
+/* ================= Aralıklı tekrar (SRS): öğrenilen ayetler 1-3-7-16-35-90 gün sonra tekrar ================= */
+const INTV = [1, 3, 7, 16, 35, 90];
+const rev = store.get('rev', {});
+const saveRev = () => store.set('rev', rev);
+const addDays = (n, d = new Date()) => { const x = new Date(d); x.setDate(x.getDate() + n); return todayStr(x); };
+function revSchedule(s, a, lvl){ rev[s + ':' + a] = { lvl, due: addDays(INTV[Math.min(lvl, INTV.length - 1)]), last: todayStr() }; saveRev(); }
+function revDrop(s, a){ if (rev[s + ':' + a]){ delete rev[s + ':' + a]; saveRev(); } }
+const isDue = (s, a) => { const r = rev[s + ':' + a]; return !!r && r.due <= todayStr(); };
+const dueList = () => Object.entries(rev).filter(([, r]) => r.due <= todayStr()).map(([k, r]) => { const [s, a] = k.split(':').map(Number); return { s, a, ...r }; }).sort((x, y) => x.due.localeCompare(y.due) || x.s - y.s || x.a - y.a);
+// eski kayıtlar: öğrenilmiş ama planı olmayan ayetler yarın tekrara girer
+Object.keys(marks).forEach(k => { const [s, a] = k.split(':').map(Number); if (a > 0 && marks[k].st === 'e' && !rev[k]) rev[k] = { lvl: 0, due: addDays(1), last: todayStr() }; }); saveRev();
+function revAnswer(ok){
+  const s = state.surah.id, a = state.ayah, r = rev[s + ':' + a] || { lvl: 0 };
+  if (ok){ revSchedule(s, a, r.lvl + 1); addXP(3); toast(L('🔁 Harika! Sonraki tekrar {n} gün sonra', { n: INTV[Math.min(r.lvl + 1, INTV.length - 1)] })); }
+  else { rev[s + ':' + a] = { lvl: 0, due: addDays(1), last: todayStr() }; saveRev(); setMark(s, a, { st: 'z' }); paintTower?.(); toast(L('🔴 Yarın yeniden soracağım')); }
+  const nx = dueList()[0];
+  renderRevBadge(); renderGuide();
+  if (nx) setTimeout(async () => { if (await enterBuilding(nx.s, nx.a)) showRoom(); }, 700);
+}
+function renderRevBadge(){ const n = dueList().length, b = $('revBadge'); b.textContent = n > 99 ? '99+' : n; b.classList.toggle('hidden', !n); }
+function renderReviewBar(){
+  const box = $('gReview'), v = state.view, n = dueList().length; box.innerHTML = '';
+  const btn = (t, fn, cls) => { const b = document.createElement('button'); b.textContent = t; b.onclick = fn; if (cls) b.className = cls; return b; };
+  const lbl = t => { const b = document.createElement('b'); b.textContent = t; return b; };
+  if (v === 'room' && state.surah && isDue(state.surah.id, state.ayah)){
+    box.append(lbl(L('🔁 Tekrar zamanı: bu ayeti ezbere okuyabildin mi?')), btn(L('✅ Hatırladım'), () => revAnswer(true), 'on'), btn(L('🔴 Zorlandım'), () => revAnswer(false)));
+  } else if (v === 'city' && n){
+    box.append(lbl(L('🔁 Bugün {n} ayet tekrar bekliyor', { n })), btn(L('▶ Başla'), startReview, 'on'));
+  }
+  box.classList.toggle('hidden', !box.childElementCount);
+}
+async function startReview(){ const x = dueList()[0]; if (!x){ toast(L('Bugün tekrar yok 🎉')); return; } closeSheets(); if (await enterBuilding(x.s, x.a)) showRoom(); }
+function renderReviewList(body){
+  const list = dueList(), up = Object.entries(rev).filter(([, r]) => r.due > todayStr()).length;
+  const head = document.createElement('div'); head.className = 'mut';
+  head.textContent = list.length ? L('{n} ayet bugün tekrar bekliyor. Sonra: {u} ayet planlı.', { n: list.length, u: up }) : L('Bugün tekrar yok 🎉 Planlı: {u} ayet. Bir ayeti ✅ Öğrendim yapınca 1-3-7-16-35-90 gün aralıkla tekrar sorulur.', { u: up });
+  body.appendChild(head);
+  if (list.length){ const go = document.createElement('button'); go.className = 'on'; go.textContent = L('▶ Tekrara başla'); go.onclick = startReview; body.appendChild(go); }
+  list.forEach(x => {
+    const b = document.createElement('button'), l = document.createElement('span'), r = document.createElement('span');
+    l.textContent = L('{s} {a}. ayet', { s: sName(META[x.s - 1]), a: x.a }); r.className = 'mut'; r.textContent = L('seviye {l}', { l: x.lvl + 1 });
+    b.append(l, r); b.style.borderInlineStart = '4px solid #12c6e6';
+    b.onclick = async () => { closeSheets(); if (await enterBuilding(x.s, x.a)) showRoom(); };
+    body.appendChild(b);
+  });
+}
+
+/* ================= Kelime alt kartı (mobil, katta) ================= */
+let wbTok = 0;
+async function renderWordBar(){
+  const inRoom = state.view === 'room' && plaques.length;
+  document.body.classList.toggle('inRoom', !!inRoom); document.body.classList.toggle('sheetOn', !!state.sheet);
+  if (!inRoom) return;
+  const i = state.focus, p = plaques[i], tok = ++wbTok; if (!p) return;
+  const hidden = state.mode === 'hide' && !p.revealed;
+  $('wbAr').textContent = hidden ? '؟' : state.mode === 'test' ? '…' : p.word;
+  $('wbOk').textContent = L('{k}/{n}. kelime', { k: i + 1, n: plaques.length }); $('wbTr').textContent = '';
+  if (hidden || state.mode === 'test') return;
+  try {
+    const wm = await wordMeanings(state.surah.id, state.ayah); if (tok !== wbTok) return;
+    const w = wm.length === plaques.length ? wm[i] : null; if (!w) return;
+    $('wbOk').textContent = `${i + 1}. ${okunus(w.lat)}`; $('wbTr').textContent = S.lang === 'en' ? w.en : w.tr;
+  } catch {}
+}
+$('wbPlay').onclick = () => playWord(state.focus).catch(audioFail);
+$('wbMore').onclick = () => openWord(state.focus);
+
+/* ================= İlk açılış sihirbazı: hedef, süre, seviye ================= */
+const WIZ = { goal: null, min: 10, lvl: null };
+function openWizard(){ WIZ.step = 0; renderWizard(); openSheet('shWiz'); }
+function renderWizard(){
+  const body = $('wizBody'); body.innerHTML = '';
+  const add = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; body.appendChild(e); return e; };
+  const opts = (list, key, nextStep) => list.forEach(([v, t, d]) => { const b = add('button', 'opt' + (WIZ[key] === v ? ' on' : '')); const bt = document.createElement('b'); bt.textContent = t; const sm = document.createElement('small'); sm.textContent = d; b.append(bt, sm); b.onclick = () => { WIZ[key] = v; WIZ.step = nextStep; renderWizard(); }; });
+  add('div', 'step', L('Adım {i}/3', { i: Math.min(3, WIZ.step + 1) }));
+  if (WIZ.step === 0){
+    add('h3', '', L('Hedefin ne?'));
+    opts([['amme', L('Kısa sureler (30. cüz)'), L('Amme cüzü: en çok okunan kısa sureler')], ['namaz', L('Namaz sureleri'), L('Fâtiha, Âyetel Kürsî ve son 10 sure')], ['hatim', L('Hatim / tüm Kur’an'), L('Fâtiha’dan başlayıp sırayla')], ['pick', L('Kendim seçeceğim'), L('Sure listesinden seç')]], 'goal', 1);
+  } else if (WIZ.step === 1){
+    add('h3', '', L('Günde ne kadar zaman ayırabilirsin?'));
+    opts([[5, L('5 dakika'), L('Her gün birkaç kelime')], [10, L('10 dakika'), L('Önerilen başlangıç')], [20, L('20 dakika'), L('Düzenli ilerleme')], [30, L('30 dakika ve üstü'), L('Yoğun çalışma')]], 'min', 2);
+  } else if (WIZ.step === 2){
+    add('h3', '', L('Arapça okuman nasıl?'));
+    opts([['fluent', L('Akıcı okurum'), L('Tilavetle dinle, mealle takip et')], ['slow', L('Yavaş okurum'), L('Kelime kelime, okunuş yardımıyla')], ['new', L('Okuyamıyorum, yeni başlıyorum'), L('Yavaş ses, Latin okunuş ve anlam her zaman açık')]], 'lvl', 3);
+  } else {
+    add('h3', '', L('Planın hazır ✅'));
+    const g = { amme: L('Kısa sureler (30. cüz)'), namaz: L('Namaz sureleri'), hatim: L('Hatim / tüm Kur’an'), pick: L('Kendi seçtiğin sure') }[WIZ.goal];
+    add('div', 'mut', L('{g} · günde {m} dk. Öğrendiklerin aralıklı tekrar listesine düşer; Listem → 🔁 Bugün tekrar.', { g, m: WIZ.min }));
+    const go = add('button', 'on', L('▶ Başla')); go.onclick = finishWizard;
+    const bk = add('button', '', L('Geri')); bk.onclick = () => { WIZ.step = 0; renderWizard(); };
+  }
+  if (WIZ.step > 0 && WIZ.step < 3){ const bk = add('button', '', L('Geri')); bk.onclick = () => { WIZ.step--; renderWizard(); }; }
+}
+async function finishWizard(){
+  const lv = WIZ.lvl || 'slow';
+  if (lv === 'fluent'){ S.listen = 'tilavet'; S.rate = 1; S.subs = ['tr']; }
+  else if (lv === 'slow'){ S.listen = 'word'; S.rate = .85; S.subs = ['ok', 'tr']; }
+  else { S.listen = 'word'; S.rate = .7; S.subs = ['ok', 'tr']; S.autoAudio = true; }
+  S.onb = 1; S.dailyMin = WIZ.min; saveS(); applySettings();
+  closeSheets();
+  if (WIZ.goal === 'pick'){ openSurahs(); return; }
+  const pr = PL_PRESETS.find(x => x.k === WIZ.goal) || PL_PRESETS[0];
+  const pl = plNew(L(pr.name), pr.icon, pr.items()); pl.auto = true; savePL();
+  const ids = [...new Set(pl.items.map(x => x[0]))].slice(0, 40);
+  goals.push({ id: Date.now(), s: ids, p: 'd', m: WIZ.min, t: Date.now() }); store.set('goals', goals);
+  toast(L('🧭 Plan kuruldu: {n}', { n: L(pr.name) })); await plGo(pl.id);
+}
+
 /* ================= SVG simge dekoratörü: buton/çip başındaki emojiyi Lucide simgesine çevirir ================= */
 const EMO_ICON = { '▶':'play','⏸':'pause','⏹':'square','⏭':'skip-forward','⏮':'skip-back','🔁':'repeat','🔂':'repeat','🗺':'map','☑':'list-checks','🎯':'target','🎵':'list-music','✖':'x','✕':'x','ℹ':'info','🕰':'clock','⏱':'clock','🏙':'building-2','🏢':'building-2','🕌':'landmark','🌐':'globe','⭐':'star','🔥':'flame','📌':'pin','🔊':'volume-2','🎧':'headphones','⚙':'settings','💾':'save','🗑':'trash-2','✏':'pencil','➕':'plus','🏠':'house','💬':'message-circle','👤':'user','📊':'chart-column','📈':'chart-line','🎓':'graduation-cap','📚':'book-open','🔍':'search','⬅':'arrow-left','➡':'arrow-right','☰':'menu','🧪':'flask-conical','🚀':'rocket','🤝':'handshake','🔓':'lock-open','❓':'circle-help','📤':'file-down','📥':'file-down','🔔':'bell','🏆':'trophy','👋':'hand','🌙':'moon','☀':'sun','📋':'list','🧭':'compass','📝':'pencil','📜':'book-open','🐞':'bug','🐛':'bug' };
 const EMO_RE = /^\s*((?:\p{Extended_Pictographic}|[▶⏸⏹⏭⏮☑✖✕ℹ⬅➡☰☀])\uFE0F?)\s*/u;
@@ -669,7 +808,8 @@ iconize(document.body);
 /* ================= three ================= */
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const LOWGFX0 = (() => { try { return JSON.parse(localStorage.getItem('hafiz:gfx') || 'null') === 'low' || (navigator.deviceMemory && navigator.deviceMemory <= 3); } catch { return false; } })();
+renderer.setPixelRatio(LOWGFX0 ? 1 : Math.min(devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15; renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 3000);
@@ -718,6 +858,7 @@ addEventListener('resize', resize);
 new ResizeObserver(() => resize()).observe(document.getElementById('top'));
 /* ================= DİL: Türkçe · English · العربية ================= */
 const D = {
+  "Planımı kur": ["My plan", "خطتي"], "Telefona kur": ["Install app", "ثبّت التطبيق"], "🔁 Bugün tekrar": ["🔁 Review today", "🔁 مراجعة اليوم"], "🧭 Planını kuralım": ["🧭 Let’s set your plan", "🧭 لنضع خطتك"], "Bilgi": ["Info", "معلومات"], "🔁 Harika! Sonraki tekrar {n} gün sonra": ["🔁 Great! Next review in {n} days", "🔁 أحسنت! المراجعة التالية بعد {n} يوم"], "🔴 Yarın yeniden soracağım": ["🔴 I’ll ask again tomorrow", "🔴 سأسألك مجددًا غدًا"], "🔁 Tekrar zamanı: bu ayeti ezbere okuyabildin mi?": ["🔁 Review time: could you recite this ayah from memory?", "🔁 وقت المراجعة: هل استطعت تلاوة هذه الآية غيبًا؟"], "✅ Hatırladım": ["✅ I remembered", "✅ تذكّرتها"], "🔴 Zorlandım": ["🔴 It was hard", "🔴 صعبة"], "🔁 Bugün {n} ayet tekrar bekliyor": ["🔁 {n} ayahs to review today", "🔁 {n} آية للمراجعة اليوم"], "▶ Başla": ["▶ Start", "▶ ابدأ"], "Bugün tekrar yok 🎉": ["Nothing to review today 🎉", "لا مراجعة اليوم 🎉"], "{n} ayet bugün tekrar bekliyor. Sonra: {u} ayet planlı.": ["{n} ayahs due today. Later: {u} scheduled.", "{n} آية للمراجعة اليوم. لاحقًا: {u} مجدولة."], "Bugün tekrar yok 🎉 Planlı: {u} ayet. Bir ayeti ✅ Öğrendim yapınca 1-3-7-16-35-90 gün aralıkla tekrar sorulur.": ["Nothing due today 🎉 Scheduled: {u}. Mark an ayah ✅ Learned and it comes back after 1-3-7-16-35-90 days.", "لا مراجعة اليوم 🎉 مجدولة: {u}. عند تعليم آية ✅ حفظتها تُعرض للمراجعة بعد 1-3-7-16-35-90 يومًا."], "▶ Tekrara başla": ["▶ Start review", "▶ ابدأ المراجعة"], "seviye {l}": ["level {l}", "المستوى {l}"], "{k}/{n}. kelime": ["word {k}/{n}", "الكلمة {k}/{n}"], "Adım {i}/3": ["Step {i}/3", "الخطوة {i}/3"], "Hedefin ne?": ["What is your goal?", "ما هدفك؟"], "Kısa sureler (30. cüz)": ["Short surahs (Juz 30)", "السور القصيرة (الجزء 30)"], "Amme cüzü: en çok okunan kısa sureler": ["Juz ʿAmma: the most recited short surahs", "جزء عمّ: أكثر السور القصيرة قراءة"], "Namaz sureleri": ["Prayer surahs", "سور الصلاة"], "Fâtiha, Âyetel Kürsî ve son 10 sure": ["Al-Fatiha, Ayat al-Kursi and the last 10 surahs", "الفاتحة وآية الكرسي وآخر عشر سور"], "Hatim / tüm Kur’an": ["Whole Quran (khatm)", "ختم القرآن كاملًا"], "Fâtiha’dan başlayıp sırayla": ["From Al-Fatiha in order", "من الفاتحة بالترتيب"], "Kendim seçeceğim": ["I’ll choose myself", "سأختار بنفسي"], "Sure listesinden seç": ["Pick from the surah list", "اختر من قائمة السور"], "Günde ne kadar zaman ayırabilirsin?": ["How much time per day?", "كم من الوقت يوميًا؟"], "5 dakika": ["5 minutes", "5 دقائق"], "Her gün birkaç kelime": ["A few words a day", "بضع كلمات يوميًا"], "10 dakika": ["10 minutes", "10 دقائق"], "Önerilen başlangıç": ["Recommended start", "بداية مقترحة"], "20 dakika": ["20 minutes", "20 دقيقة"], "Düzenli ilerleme": ["Steady progress", "تقدّم منتظم"], "30 dakika ve üstü": ["30 minutes or more", "30 دقيقة أو أكثر"], "Yoğun çalışma": ["Intensive study", "دراسة مكثفة"], "Arapça okuman nasıl?": ["How is your Arabic reading?", "كيف قراءتك للعربية؟"], "Akıcı okurum": ["I read fluently", "أقرأ بطلاقة"], "Tilavetle dinle, mealle takip et": ["Listen to recitation, follow the translation", "استمع للتلاوة وتابع المعنى"], "Yavaş okurum": ["I read slowly", "أقرأ ببطء"], "Kelime kelime, okunuş yardımıyla": ["Word by word, with transliteration", "كلمة كلمة مع النطق"], "Okuyamıyorum, yeni başlıyorum": ["I can’t read yet, I’m a beginner", "لا أقرأ بعد، أنا مبتدئ"], "Yavaş ses, Latin okunuş ve anlam her zaman açık": ["Slower audio, transliteration and meaning always on", "صوت أبطأ مع النطق والمعنى دائمًا"], "Planın hazır ✅": ["Your plan is ready ✅", "خطتك جاهزة ✅"], "Kendi seçtiğin sure": ["A surah you choose", "سورة تختارها"], "{g} · günde {m} dk. Öğrendiklerin aralıklı tekrar listesine düşer; Listem → 🔁 Bugün tekrar.": ["{g} · {m} min a day. What you learn goes to spaced review: My list → 🔁 Review today.", "{g} · {m} دقيقة يوميًا. ما تحفظه يدخل المراجعة المتباعدة: قائمتي ← 🔁 مراجعة اليوم."], "Geri": ["Back", "رجوع"], "🧭 Plan kuruldu: {n}": ["🧭 Plan set: {n}", "🧭 تم وضع الخطة: {n}"], "📲 Hafız Sarayı ana ekrana eklendi": ["📲 Hafiz Palace added to your home screen", "📲 أُضيف قصر الحافظ إلى الشاشة الرئيسية"], "📲 Telefona kur": ["📲 Install on your phone", "📲 ثبّت على هاتفك"], "Uygulama zaten ana ekranda kurulu. Dinlediğin sureler ve kelime sesleri cihazda saklanır, internetsiz de açılır.": ["The app is already installed. Surahs and word audio you play are stored on the device and work offline.", "التطبيق مثبت بالفعل. تُحفظ السور والأصوات التي تستمع إليها على الجهاز وتعمل دون إنترنت."], "iPhone/iPad: Safari’de alttaki Paylaş düğmesine dokun → “Ana Ekrana Ekle”. Dinlediğin sureler internetsiz de açılır.": ["iPhone/iPad: in Safari tap Share → “Add to Home Screen”. Surahs you play also work offline.", "آيفون/آيباد: في سفاري اضغط مشاركة ← «إضافة إلى الشاشة الرئيسية». السور التي تستمع إليها تعمل دون إنترنت."], "Tarayıcı menüsünden (⋮) “Uygulamayı yükle” veya “Ana ekrana ekle”yi seç. Dinlediğin sureler internetsiz de açılır.": ["From the browser menu (⋮) choose “Install app” or “Add to Home screen”. Surahs you play also work offline.", "من قائمة المتصفح (⋮) اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». السور التي تستمع إليها تعمل دون إنترنت."], "✅ {s} {a}. ayet: öğrendim · 1 gün sonra tekrar": ["✅ {s} ayah {a}: learned · review tomorrow", "✅ {s} الآية {a}: حُفظت · مراجعة غدًا"],
   'Hafız Sarayı yükleniyor…': ['Loading Hafiz Palace…', 'جارٍ تحميل قصر الحافظ…'],
   'sadece pinli': ['pinned only', 'المثبّتة فقط'],
   'Geri': ['Back', 'رجوع'], 'Sureler': ['Surahs', 'السور'], 'İleri': ['Next', 'التالي'], 'Listem': ['My list', 'قائمتي'], 'Menü': ['Menu', 'القائمة'],
@@ -863,13 +1004,18 @@ function L(k, v){
 const sName = m => S.lang === 'en' ? m.transliteration : S.lang === 'ar' ? m.name : m.translation;
 const thLabel = th => th.label[S.lang] || th.label.tr;
 const textOrig = new WeakMap();
+let D_STRIP = null;
+const dStrip = () => D_STRIP || (D_STRIP = Object.fromEntries(Object.keys(D).map(k => [k.replace(EMO_RE, ''), k]).filter(([a, k]) => a && a !== k)));
 function applyLang(){
   const html = document.documentElement; html.lang = S.lang; html.dir = S.lang === 'ar' ? 'rtl' : 'ltr';
   const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('script,style,.ar,#tabBody,#gTitle,#gText,#crumb,#surahList,#listBody,#infoBody,#setBody,#tlBody') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
   for (let n; (n = w.nextNode());){
     if (!textOrig.has(n)) textOrig.set(n, n.nodeValue);
     const o = textOrig.get(n), t = o.trim(); if (!t) continue;
-    n.nodeValue = D[t] ? o.replace(t, L(t)) : o;
+    const key = D[t] ? t : dStrip()[t];                                    // simgesi SVG'ye dönüşmüş metinler de çevrilsin
+    let nv = key ? o.replace(t, key === t ? L(t) : L(key).replace(EMO_RE, '')) : o;
+    if (n.parentElement.dataset.ico !== undefined && n === n.parentElement.querySelector('svg.ico')?.nextSibling) nv = nv.replace(EMO_RE, '');   // simgesi zaten SVG
+    n.nodeValue = nv;
   }
   document.querySelectorAll('[placeholder]').forEach(e => { e.dataset.ph ??= e.placeholder; e.placeholder = L(e.dataset.ph); });
 }
@@ -1497,7 +1643,7 @@ function lookAtPlaque(i, instant){
 }
 function setFocus(i){
   const old = state.focus; state.focus = Math.max(0, Math.min(plaques.length - 1, i));
-  if (plaques[old]) drawPlaque(plaques[old]); if (plaques[state.focus]) drawPlaque(plaques[state.focus]); lookAtPlaque(state.focus);
+  if (plaques[old]) drawPlaque(plaques[old]); if (plaques[state.focus]) drawPlaque(plaques[state.focus]); lookAtPlaque(state.focus); renderWordBar();
 }
 
 /* ---------- işaretler: çalışıyorum / ezberledim / pin ---------- */
@@ -1509,7 +1655,9 @@ function renderMarks(){
 function toggleSt(st){
   const s = state.surah.id, a = state.ayah, cur = mk(s, a).st;
   setMark(s, a, { st: cur === st ? undefined : st });
-  if (st === 'e' && cur !== 'e'){ addXP(5); toast(L('✅ {s} {a}. ayet: öğrendim', { s: sName(state.surah), a })); }
+  if (st === 'e' && cur !== 'e'){ addXP(5); revSchedule(s, a, 0); toast(L('✅ {s} {a}. ayet: öğrendim · 1 gün sonra tekrar', { s: sName(state.surah), a })); }
+  else if (cur === 'e' && st === 'e') revDrop(s, a);
+  renderRevBadge();
   renderMarks(); paintTower();
 }
 function togglePin(){ const s = state.surah.id, a = state.ayah; setMark(s, a, { pin: !mk(s, a).pin }); renderMarks(); paintTower(); toast(L(mk(s, a).pin ? '📌 Ayet pinlendi' : 'Pin kaldırıldı')); }
@@ -1656,6 +1804,7 @@ function openLists(){ renderLists(); openSheet('shLists'); }
 function renderLists(){
   document.querySelectorAll('#listSeg button').forEach(b => b.classList.toggle('on', b.dataset.l === state.list));
   const body = $('listBody'); body.innerHTML = ''; const LS = state.list;
+  if (LS === 'rev'){ renderReviewList(body); return; }
   if (LS === 'hist'){ renderHistory(body); return; }
   if (LS === 'goal'){ renderGoals(body); return; }
   if (LS === 'play'){ renderPlaylists(body); return; }
@@ -2265,14 +2414,15 @@ const INTRO_AR = [
 /* ================= açılır pencereler ================= */
 function openSheet(id){
   document.querySelectorAll('.sheet').forEach(s => s.classList.add('hidden'));
-  $(id).classList.remove('hidden'); $('backdrop').classList.remove('hidden'); state.sheet = id;
+  $(id).classList.remove('hidden'); $('backdrop').classList.remove('hidden'); state.sheet = id; document.body.classList.add('sheetOn');
 }
 function closeSheets(){
   if (state.playing === 'sheet') stopPlay(true);
   document.querySelectorAll('.sheet').forEach(s => s.classList.add('hidden'));
-  $('backdrop').classList.add('hidden'); if (state.sheet === 'shWord') wcIndex = -1; state.sheet = null;
+  $('backdrop').classList.add('hidden'); if (state.sheet === 'shWord') wcIndex = -1; state.sheet = null; document.body.classList.remove('sheetOn');
 }
-function openInfo(sec){ state.info = sec; renderInfo(); openSheet('shInfo'); }
+function openInfo(sec){ state.info = sec; $('infoSeg').classList.remove('hidden'); $('shInfo').querySelector('h2').textContent = L('Bilgi'); renderInfo(); openSheet('shInfo'); }
+function showInfo(title, text){ $('infoSeg').classList.add('hidden'); $('shInfo').querySelector('h2').textContent = title; const b = $('infoBody'); b.innerHTML = ''; const pp = document.createElement('p'); pp.textContent = text; b.appendChild(pp); openSheet('shInfo'); }
 
 /* ================= rehber kartı (adım adım ilerleme) ================= */
 function setGuide(title, text, actions = []){
@@ -2317,7 +2467,7 @@ function renderGuide(){
   }
   if (S.free) $('gText').textContent += L(' · Serbest: çubukla gez, ekranı sürükleyerek bak.');
   $('gBody').classList.toggle('hidden', state.fold); $('gText').classList.toggle('hidden', state.fold); $('gFold').textContent = state.fold ? '▾' : '▴';
-  renderPadHint(); resize();
+  renderPadHint(); renderReviewBar(); renderWordBar(); resize();
 }
 function renderPadHint(){
   const v = state.view, h = $('padHint');
@@ -2832,7 +2982,8 @@ function renderIntro(){
   $('inDots').innerHTML = curIntro().map((_, i) => `<i class="${i === introI ? 'on' : ''}"></i>`).join('');
   $('inNext').textContent = L(introI === curIntro().length - 1 ? 'Başla ▶' : 'İleri ▶');
 }
-function endIntro(){ $('intro').classList.add('hidden'); store.set('intro', 1); showResume(); }
+const freshUser = () => !S.onb && !Object.keys(marks).length && !playlists.length;
+function endIntro(){ $('intro').classList.add('hidden'); store.set('intro', 1); if (freshUser()) openWizard(); else showResume(); }
 
 /* ================= yol göstergesi ================= */
 function crumb(){
@@ -3029,6 +3180,44 @@ addEventListener('pointerup', e => {
   }
 });
 
+/* ================= Kaydırma: katta ◀▶ kelime, ▲▼ kat ================= */
+let sw = null;
+canvas.addEventListener('touchstart', e => { if (e.touches.length === 1) sw = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: performance.now() }; }, { passive: true });
+canvas.addEventListener('touchend', e => {
+  if (!sw || state.view === 'city') { sw = null; return; }
+  const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y, dt = performance.now() - sw.t; sw = null;
+  if (dt > 450 || Math.max(Math.abs(dx), Math.abs(dy)) < 60) return;          // yavaş sürükleme = etrafa bakma
+  if (state.view === 'room'){ tYaw = yaw; tPitch = pitch; }
+  if (Math.abs(dx) > Math.abs(dy) * 1.4){ if (state.view === 'room') remote(dx < 0 ? 'left' : 'right'); }
+  else if (Math.abs(dy) > Math.abs(dx) * 1.4) remote(dy < 0 ? 'up' : 'down');
+}, { passive: true });
+
+
+/* ================= Otomatik performans: yavaş cihazda çözünürlük düşer ================= */
+let perf = null;
+function perfWatch(){ perf = { n: 0, t0: performance.now(), stage: 0 }; }
+function perfTick(){
+  if (!perf || document.hidden) return; perf.n++;
+  const el = performance.now() - perf.t0; if (el < 4000) return;
+  const fps = perf.n * 1000 / el;
+  if (fps < 30 && renderer.getPixelRatio() > 1){ renderer.setPixelRatio(1); resize(); store.set('gfx', 'low'); perf = { n: 0, t0: performance.now(), stage: 1 }; return; }
+  if (fps < 24 && perf.stage === 1){ document.body.classList.add('lowgfx'); EDGE_M.transparent = false; }   // en hafif mod
+  if (fps >= 50 && renderer.getPixelRatio() === 1 && devicePixelRatio > 1 && store.get('gfx') === 'low' && !(navigator.deviceMemory <= 3)) store.set('gfx', 'auto');
+  perf = null;
+}
+/* ================= Telefona kur (PWA) + çevrimdışı ================= */
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+addEventListener('appinstalled', () => { installEvt = null; toast(L('📲 Hafız Sarayı ana ekrana eklendi')); });
+$('mInstall').onclick = async () => {
+  if (installEvt){ installEvt.prompt(); try { await installEvt.userChoice; } catch {} installEvt = null; return; }
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  showInfo(L('📲 Telefona kur'), standalone ? L('Uygulama zaten ana ekranda kurulu. Dinlediğin sureler ve kelime sesleri cihazda saklanır, internetsiz de açılır.') :
+    ios ? L('iPhone/iPad: Safari’de alttaki Paylaş düğmesine dokun → “Ana Ekrana Ekle”. Dinlediğin sureler internetsiz de açılır.') :
+    L('Tarayıcı menüsünden (⋮) “Uygulamayı yükle” veya “Ana ekrana ekle”yi seç. Dinlediğin sureler internetsiz de açılır.'));
+};
+$('mWiz').onclick = () => { closeSheets(); openWizard(); };
+if ('serviceWorker' in navigator && SELF) addEventListener('load', () => navigator.serviceWorker.register('/simulasyon/sw.js', { scope: '/simulasyon/' }).catch(() => {}));
 /* ================= döngü ================= */
 const clock = new THREE.Clock();
 function tick(){
@@ -3050,7 +3239,7 @@ function tick(){
     controls.update();
   }
   (state.view === 'room' ? roomG : detailG)?.traverse(o => { if (o.userData.spin) o.rotation.y += dt * 0.6; });
-  renderer.render(scene, camera);
+  renderer.render(scene, camera); perfTick();
   requestAnimationFrame(tick);
 }
 
@@ -3072,7 +3261,8 @@ function tick(){
   $('loading').classList.add('hidden');
   const qs = new URLSearchParams(location.search), qS = +qs.get('s'), qA = +qs.get('a');
   if (qS >= 1 && qS <= 114){ goSurah(qS, qA || 1).then(() => { if (state.view === 'building') showRoom(); }); }
-  else if (!store.get('intro')) showIntro(); else showResume();
+  else if (!store.get('intro')) showIntro(); else if (freshUser()) openWizard(); else showResume();
+  renderRevBadge(); renderReviewBar(); perfWatch();
   tick();
 })();
 </script>

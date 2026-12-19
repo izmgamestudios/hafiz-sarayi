@@ -15,6 +15,8 @@ COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 # / = tanıtım sayfası, /simulasyon/ = uygulama
 COPY site/ /usr/share/nginx/html/
 COPY index.html /usr/share/nginx/html/simulasyon/index.html
+# PWA: manifest, service worker, simgeler
+COPY pwa/ /usr/share/nginx/html/simulasyon/
 COPY data/starter.json data/version.json /usr/share/nginx/html/data/
 COPY --from=data /w/out/ /usr/share/nginx/html/data/
 EXPOSE 80

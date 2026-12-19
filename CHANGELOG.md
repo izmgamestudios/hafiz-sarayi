@@ -1,5 +1,14 @@
 # Değişiklik günlüğü
 
+## Ezber sprinti: tekrar, kurulum, kaydırma, plan sihirbazı
+- **Aralıklı tekrar:** ✅ Öğrendim yapılan ayet 1-3-7-16-35-90 gün sonra yeniden sorulur. Listem → 🔁 Bugün tekrar; alt çubukta kırmızı sayı rozeti; katta "Hatırladım / Zorlandım"
+- **Telefona kur (PWA):** ana ekrana eklenir; açılan sureler, kelime sesleri ve veriler cihazda saklanır, internetsiz açılır (Menü → Telefona kur)
+- **Kaydırma:** katta sola/sağa kaydır = sonraki/önceki kelime, yukarı/aşağı = kat değiştir; yavaş sürükleme etrafa bakmaya devam eder
+- **İlk açılış sihirbazı:** hedef, günlük süre ve Arapça okuma seviyesi; hazır oynatma listesi ve günlük görev kurar (Menü → Planımı kur)
+- **Kelime alt kartı (mobil):** katta seçili kelime, okunuşu ve anlamı altta büyük kartta
+- **Otomatik performans:** yavaş cihazda çözünürlük kendiliğinden düşer
+- Simgesi SVG'ye dönüşen menü yazıları artık doğru çevriliyor
+
 ## Mobil sade arayüz
 - Üst çubuk tek satır: konum (ör. "İhlâs › Kat 1"), dil (dokununca açılır), tema; puan ve seri Menü başlığına taşındı
 - Erken erişim notu mobilde 2 satır; dokununca açılır
