@@ -7,12 +7,12 @@
 <title>Hafız Sarayı</title>
 <meta name="claude:search" content="A 3D memory palace for memorizing the Quran, built for children and the elderly: each surah is a glass tower with a golden dome in a city grouped by mushaf order, revelation order, juz or A–Z; each ayah is a floor whose hall shows the ayah's words on its walls. A big bottom bar, a TV-remote style D-pad and a joystick for free flight make navigation simple, and a guided Next button walks learners word by word through reading and testing, with green/turquoise/red status colors, pins, meal, tafsir and recitation.">
 <style>
-  :root{--bg:#0f1418;--panel:rgba(16,22,28,.94);--line:rgba(255,255,255,.14);--txt:#f2f5f7;--mut:#a3b0b9;--gold:#e2b857;--acc:#5fb3c4;--ok:#22d36b;--bad:#ff3b55;--fs:15px;--navH:74px;--safe:env(safe-area-inset-bottom,0px)}
+  :root{--bg:#0a1512;--panel:rgba(11,24,20,.93);--line:rgba(255,255,255,.12);--txt:#eef4f1;--mut:#a9bcb4;--gold:#e2b857;--acc:#7fd1b9;--surf:#17302a;--surf2:#10231d;--emerald:#0e6b4f;--ok:#22d36b;--bad:#ff3b55;--fs:15px;--navH:74px;--safe:env(safe-area-inset-bottom,0px)}
   html.big{--fs:18px}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:var(--fs)/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
   canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
-  button,select,input{font:inherit;color:var(--txt);background:#26323b;border:1px solid var(--line);border-radius:12px;padding:.5em .8em;cursor:pointer;min-height:46px}
+  button,select,input{font:inherit;color:var(--txt);background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:.5em .8em;cursor:pointer;min-height:46px}
   button:active{transform:scale(.96)}
   button.on{background:var(--gold);color:#1a1405;font-weight:700;border-color:transparent}
   button.st-e.on{background:#22d36b;color:#06140c}button.st-c.on{background:#12c6e6;color:#04161a}button.st-z.on{background:#ff3b55;color:#fff}button.pin.on{background:#b24dff;color:#fff}
@@ -28,6 +28,9 @@
   /* UI modernizasyonu: okunaklı yazı, SVG simgeler, görünür odak, yumuşak geçişler */
   html,body{font-family:'Atkinson Hyperlegible',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   svg.i{width:1em;height:1em;display:inline-block;vertical-align:-.12em;fill:none;stroke:currentColor}
+  svg.ico{width:1.15em;height:1.15em;margin-inline-end:.4em;flex:none;stroke-width:2.2}
+  .chip svg.ico{color:var(--gold)}
+  #langChip,#xpChip,#streakChip,#crumb a{display:inline-flex;align-items:center}
   button{transition:background .16s,border-color .16s,color .16s,transform .12s}
   button:hover:not(:disabled){border-color:rgba(226,184,87,.6)}
   :where(a,select,input,textarea,[tabindex]):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -46,7 +49,7 @@
   .bar{display:flex;gap:8px;align-items:center}
   #crumb{padding:8px 12px;font-weight:700;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   #crumb a{color:var(--acc);cursor:pointer}
-  .chip.ver{background:#5b2bd6;color:#fff;border-color:transparent;font-size:.75em;cursor:pointer}
+  .chip.ver{background:var(--emerald);color:#fff;border-color:transparent;font-size:.75em;cursor:pointer}
   .chip{padding:8px 10px;border-radius:999px;font-weight:700;white-space:nowrap;background:var(--panel);border:1px solid var(--line)}
   #guide{padding:10px 12px;max-width:560px}
   #gHead{display:flex;gap:8px;align-items:flex-start}
@@ -135,13 +138,13 @@
 <div id="flyBtns" class="hidden"><button id="flyUp" aria-label="Yüksel">⤒</button><button id="flyDown" aria-label="Alçal">⤓</button></div>
 
 <style>
-  #nav{position:fixed;left:0;right:0;bottom:0;z-index:12;height:calc(var(--navH) + var(--safe));padding:6px 6px calc(6px + var(--safe));display:grid;grid-template-columns:1fr 1fr 1.35fr 1fr 1fr;gap:6px;background:#0b1014;border-top:1px solid var(--line)}
+  #nav{position:fixed;left:0;right:0;bottom:0;z-index:12;height:calc(var(--navH) + var(--safe));padding:6px 6px calc(6px + var(--safe));display:grid;grid-template-columns:1fr 1fr 1.35fr 1fr 1fr;gap:6px;background:rgba(7,16,13,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
   #nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;border-radius:14px;background:transparent;border:0;font-size:.78em;color:var(--mut);min-height:0}
   #nav button b{font-size:1.75em;line-height:1;color:var(--txt);font-weight:400}
   #nav button:hover:not(#nNext){background:rgba(255,255,255,.06);color:var(--txt)}
   #nav button b svg.i{width:26px;height:26px;stroke-width:2}
   .tiles button b svg.i{width:30px;height:30px;color:var(--gold)}
-  .tiles button:hover{background:#2d3b45}
+  .tiles button:hover{background:#1f3d35}
   #nav #nNext{background:var(--gold);color:#1a1405;font-weight:800;font-size:.9em}
   #nav #nNext b{color:#1a1405;font-weight:800}
 </style>
@@ -596,16 +599,43 @@ function speakDevice(text, lang){
 try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch {}
 const AUDIO_HELP = SELF ? 'Ses yüklenemedi, bağlantını kontrol et' : 'Tilavet sesi bu önizlemede engelli; kendi sunucunda (hafiz.ortakofis.org) çalışır';
 
+
+/* ================= SVG simge dekoratörü: buton/çip başındaki emojiyi Lucide simgesine çevirir ================= */
+const EMO_ICON = { '▶':'play','⏸':'pause','⏹':'square','⏭':'skip-forward','⏮':'skip-back','🔁':'repeat','🔂':'repeat','🗺':'map','☑':'list-checks','🎯':'target','🎵':'list-music','✖':'x','✕':'x','ℹ':'info','🕰':'clock','⏱':'clock','🏙':'building-2','🏢':'building-2','🕌':'landmark','🌐':'globe','⭐':'star','🔥':'flame','📌':'pin','🔊':'volume-2','🎧':'headphones','⚙':'settings','💾':'save','🗑':'trash-2','✏':'pencil','➕':'plus','🏠':'house','💬':'message-circle','👤':'user','📊':'chart-column','📈':'chart-line','🎓':'graduation-cap','📚':'book-open','🔍':'search','⬅':'arrow-left','➡':'arrow-right','☰':'menu','🧪':'flask-conical','🚀':'rocket','🤝':'handshake','🔓':'lock-open','❓':'circle-help','📤':'file-down','📥':'file-down','🔔':'bell','🏆':'trophy','👋':'hand','🌙':'moon','☀':'sun','📋':'list','🧭':'compass','📝':'pencil','📜':'book-open','🐞':'bug','🐛':'bug' };
+const EMO_RE = /^\s*((?:\p{Extended_Pictographic}|[▶⏸⏹⏭⏮☑✖✕ℹ⬅➡☰☀])\uFE0F?)\s*/u;
+function iconize(root){
+  const els = root.querySelectorAll ? root.querySelectorAll('button, .chip, a.btn, .opts2 button') : [];
+  for (const el of (root.matches?.('button, .chip') ? [root, ...els] : els)){
+    if (el.dataset.ico === el.textContent || el.closest('.opts, .wcard, .noico')) continue;
+    const t = el.firstChild; if (!t || t.nodeType !== 3) continue;
+    const m = t.nodeValue.match(EMO_RE); if (!m) continue;
+    const name = EMO_ICON[m[1].replace('\uFE0F', '')]; if (!name) continue;
+    t.nodeValue = t.nodeValue.slice(m[0].length);
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    svg.setAttribute('class', 'i ico'); svg.setAttribute('aria-hidden', 'true'); use.setAttribute('href', '/assets/icons.svg#i-' + name); svg.appendChild(use);
+    el.insertBefore(svg, t); el.dataset.ico = el.textContent;
+  }
+}
+new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) iconize(n); else if (n.nodeType === 3 && n.parentElement) iconize(n.parentElement); })
+  .observe(document.body, { childList: true, subtree: true, characterData: false });
+iconize(document.body);
 /* ================= three ================= */
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15; renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 3000);
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.47;
-scene.add(new THREE.HemisphereLight(0xfff4e0, 0x335566, 1.3));
-const sun = new THREE.DirectionalLight(0xffffff, 1.3); sun.position.set(60, 120, 40); scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xfff1d6, 0x46604c, 1.35));
+const sun = new THREE.DirectionalLight(0xfff0d2, 1.7);
+// Gökyüzü: tepe mavi → ufuk sıcak krem (sakin, gün batımına yakın tonlar)
+function skyTex(stops){ const c = document.createElement('canvas'); c.width = 4; c.height = 512; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 512);
+  stops.forEach(([o, col]) => gr.addColorStop(o, col)); g.fillStyle = gr; g.fillRect(0, 0, 4, 512); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const SKY_DAY = skyTex([[0, '#3f7fae'], [.45, '#9cc9df'], [.78, '#e9e2cc'], [1, '#f3e4c4']]);
+const SKY_ROOM = skyTex([[0, '#06100d'], [1, '#12261f']]);
+const FOG_DAY = 0xe3e1cf; sun.position.set(60, 120, 40); scene.add(sun);
 const cityG = new THREE.Group(), plateG = new THREE.Group(), bldG = new THREE.Group(), roomG = new THREE.Group();
 cityG.add(plateG); scene.add(cityG, bldG, roomG);
 
@@ -810,14 +840,16 @@ const cityMeshes = [];
 const trUp = s => s.replace(/^[ÂA]/, 'A').replace(/^[Îİ]/, 'İ').replace(/^Û/, 'U').charAt(0).toLocaleUpperCase('tr');
 let groups = [], blocks = [];
 const winTex = (() => { const t = textTexture((g, w, h) => {                   // pencereli cephe dokusu
-  g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.fillStyle = '#2f86c9'; g.fillRect(10, 12, w - 20, h - 26);
-  g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(12, 14, (w - 24) / 3, h - 30); }, 64, 64);
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#2c5a66'; g.beginPath(); g.moveTo(16, h - 10); g.lineTo(16, 26); g.arc(w / 2, 26, w / 2 - 16, Math.PI, 0); g.lineTo(w - 16, h - 10); g.closePath(); g.fill();   // kemerli pencere
+  g.fillStyle = 'rgba(255,214,140,.55)'; g.fillRect(19, 30, w - 38, 12);   // içeriden sıcak ışık
+  g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, h - 6, w, 6); }, 64, 64);
   t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
 const domeGeo = new THREE.SphereGeometry(1.05, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2);
 const domeMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: .6, roughness: .35 });
 function buildCity(){
   disposeGroup(cityG); cityG.add(plateG); cityMeshes.length = 0;
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), new THREE.MeshLambertMaterial({ color: 0x3f9a52 }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), new THREE.MeshLambertMaterial({ color: 0x6d8c60 }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; cityG.add(ground);
   META.forEach(m => {
     const h = 1.6 + Math.sqrt(m.total_verses) * 1.15;
@@ -851,7 +883,7 @@ function layoutCity(instant){
   const W = Math.max(...placed.map(p => p.x + p.w)), D = z + rowD;
   placed.forEach(p => {
     const ox = p.x - W / 2, oz = p.z - D / 2;
-    const plate = new THREE.Mesh(new THREE.BoxGeometry(p.w, .3, p.d), new THREE.MeshLambertMaterial({ color: 0x67a85e }));
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(p.w, .3, p.d), new THREE.MeshLambertMaterial({ color: 0xd9ccaa }));
     plate.position.set(ox + p.w / 2, .15, oz + p.d / 2); plateG.add(plate);
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(p.w - 1, LABEL - .6), new THREE.MeshBasicMaterial({ map: textTexture((g, w, h) => {
       g.fillStyle = '#e2b857'; g.fillRect(0, 0, w, h); g.fillStyle = '#1a1405'; g.font = 'bold 120px system-ui';
@@ -883,7 +915,7 @@ function frameCity(){
 }
 const selSet = new Set();
 const selected = () => state.multi ? selSet : new Set(state.sel ? [state.sel] : []);
-const EDGE_M = new THREE.LineBasicMaterial({ color: 0x39ff7a, transparent: true });
+const EDGE_M = new THREE.LineBasicMaterial({ color: 0xffd36a, transparent: true });
 function edgesFor(mesh){
   if (mesh.userData.edges) return mesh.userData.edges;
   const g = new THREE.Group(), eg = new THREE.EdgesGeometry(mesh.geometry);
@@ -895,7 +927,7 @@ function paintCity(){
   cityMeshes.forEach(mesh => {
     const m = META[mesh.userData.id - 1];
     const own = mk(m.id, 0).st, n = m.total_verses, on = sel.has(m.id);
-    const base = m.type === 'meccan' ? new THREE.Color(0xffc94d) : new THREE.Color(0x4fa8ff);
+    const base = m.type === 'meccan' ? new THREE.Color(0xecd29a) : new THREE.Color(0x9fd0c8);   // Mekkî: kum taşı · Medenî: açık turkuaz taş
     if (own) mesh.material.color.setHex(ST[own].hex);
     else {
       const e = surahDone(m.id, n) / n, c = surahCount(m.id, n, x => x.st === 'c') / n, z = surahCount(m.id, n, x => x.st === 'z') / n;
@@ -918,7 +950,7 @@ function setLayout(g){
 function showCity(){
   state.view = 'city'; stopTour(); stopPlay(); try { $('lp').classList.add('hidden'); document.body.classList.remove('lpOn'); } catch {} stopAudio(); closeWord();
   cityG.visible = true; bldG.visible = false; roomG.visible = false;
-  scene.background = new THREE.Color(0x74c4f5); scene.fog = new THREE.Fog(0x74c4f5, 260, 700);
+  scene.background = SKY_DAY; scene.fog = new THREE.Fog(FOG_DAY, 260, 760);
   controls.enabled = !S.free; controls.minDistance = 8; controls.maxDistance = 400;
   paintCity(); crumb(); renderGuide();
   const R0 = state.cityR || 60, k = innerWidth < innerHeight ? 1.7 : 1;
@@ -958,9 +990,9 @@ async function enterBuilding(id, ayah = 1){
 function buildTower(){
   disposeGroup(bldG); detail.clear();
   const s = state.surah, n = s.total_verses, top = floorY(n + 1);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshLambertMaterial({ color: 0x3f9a52 }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshLambertMaterial({ color: 0x6d8c60 }));
   ground.rotation.x = -Math.PI / 2; bldG.add(ground);
-  const plaza = new THREE.Mesh(new THREE.BoxGeometry(BW + 14, .2, BW + 14), new THREE.MeshLambertMaterial({ color: 0xbdb5a3 })); plaza.position.y = .1; bldG.add(plaza);
+  const plaza = new THREE.Mesh(new THREE.BoxGeometry(BW + 14, .2, BW + 14), new THREE.MeshLambertMaterial({ color: 0xd9ccaa })); plaza.position.y = .1; bldG.add(plaza);
   // Giriş katı: taş lobi, kapı, iki dilli tabela
   const lobby = new THREE.Mesh(new THREE.BoxGeometry(BW, LOBBY - .3, BW), new THREE.MeshLambertMaterial({ color: 0xf3e3c3 })); lobby.position.y = (LOBBY - .3) / 2 + .2; bldG.add(lobby);
   const door = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.6), new THREE.MeshLambertMaterial({ color: 0x3b2f22 })); door.position.set(0, 2, BW / 2 + .02); bldG.add(door);
@@ -1036,7 +1068,7 @@ function paintTower(){
 function showBuilding(){
   state.view = 'building'; stopTour(); if (!LP.transit){ stopPlay(); stopAudio(); } closeWord();
   cityG.visible = false; bldG.visible = true; roomG.visible = false;
-  scene.background = new THREE.Color(0x74c4f5); scene.fog = new THREE.Fog(0x74c4f5, 120, 600);
+  scene.background = SKY_DAY; scene.fog = new THREE.Fog(FOG_DAY, 140, 620);
   controls.enabled = !S.free; controls.minDistance = 4; controls.maxDistance = 260; fly = null;
   updateDetail(); focusFloor(true); crumb();
 }
@@ -1304,20 +1336,20 @@ async function attachSubs(list){
 function makeHall(s, a, res, kind){
   const group = new THREE.Group(), list = [];
   const v = s.verses[a - 1], ws = words(v.text), h = hueOf(s.id, a), W = R.W, H = R.H, half = W / 2;
-  const wallM = new THREE.MeshLambertMaterial({ color: col(h, .62, .74), side: THREE.BackSide });
+  const wallM = new THREE.MeshLambertMaterial({ color: col(h, .34, .80), side: THREE.BackSide });
   const floorTex = textTexture((g, w, hh) => {
-    g.fillStyle = `hsl(${h},55%,34%)`; g.fillRect(0, 0, w, hh);
+    g.fillStyle = `hsl(${h},32%,28%)`; g.fillRect(0, 0, w, hh);
     g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 4; for (let i = 0; i <= 8; i++){ g.beginPath(); g.moveTo(i * w / 8, 0); g.lineTo(i * w / 8, hh); g.stroke(); g.beginPath(); g.moveTo(0, i * hh / 8); g.lineTo(w, i * hh / 8); g.stroke(); }
     g.fillStyle = 'rgba(226,184,87,.9)'; g.font = 'bold 120px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(a, w / 2, hh / 2);
     g.font = '42px system-ui'; g.direction = S.lang === 'ar' ? 'rtl' : 'ltr'; g.fillText(sName(s), w / 2, hh / 2 + 110);
   }, kind === 'room' ? 512 : 256, kind === 'room' ? 512 : 256);
   floorTex.wrapS = THREE.RepeatWrapping; floorTex.repeat.x = -1;
   // BackSide kutu: dışarıdan bakınca yakın duvar ve tavan kaybolur, salonun içi görünür
-  const mats = [wallM, wallM, new THREE.MeshLambertMaterial({ color: col(h, .5, .88), side: THREE.BackSide }), new THREE.MeshLambertMaterial({ map: floorTex, side: THREE.BackSide }), wallM, wallM];
+  const mats = [wallM, wallM, new THREE.MeshLambertMaterial({ color: col(h, .2, .93), side: THREE.BackSide }), new THREE.MeshLambertMaterial({ map: floorTex, side: THREE.BackSide }), wallM, wallM];
   const box = new THREE.Mesh(new THREE.BoxGeometry(W, H, W), mats); box.position.y = H / 2; group.add(box);
   const pl = new THREE.PointLight(0xfff2d8, kind === 'room' ? 30 : 14, 18); pl.position.set(0, H - 0.4, 0); group.add(pl);
   const th = themeOf(s, a);
-  const ped = new THREE.Mesh(new THREE.CylinderGeometry(.8, .9, .3, 8), new THREE.MeshStandardMaterial({ color: col((h + 180) % 360, .7, .45), flatShading: true })); ped.position.y = .15; group.add(ped);
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(.8, .9, .3, 8), new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: .55, roughness: .4, flatShading: true })); ped.position.y = .15; group.add(ped);
   const obj = buildObj(th.id); fitObj(obj, kind === 'room' ? 1.05 : 1.3); obj.position.y += .3;
   const spin = new THREE.Group(); spin.add(obj); spin.userData.spin = true; group.add(spin); group.userData.theme = th;
   const walls = [
@@ -1375,7 +1407,7 @@ function buildRoom(){
   hall.walls.forEach(wall => NAV.forEach(([act, label], j) => {
     const dis = (act === 'down' && a <= 1) || (act === 'up' && a >= s.total_verses);
     const t = textTexture((g, w, hh) => {
-      g.fillStyle = dis ? '#3a3f44' : act === 'city' ? '#2f6f78' : act === 'bldg' ? '#6b5a2a' : '#2c3a46'; roundRect(g, 4, 4, w - 8, hh - 8, 30); g.fill();
+      g.fillStyle = dis ? '#3a3f44' : act === 'city' ? '#2f6f78' : act === 'bldg' ? '#6b5a2a' : '#24443a'; roundRect(g, 4, 4, w - 8, hh - 8, 30); g.fill();
       g.strokeStyle = dis ? '#555' : '#e2b857'; g.lineWidth = 6; g.stroke();
       g.fillStyle = dis ? '#777' : '#fff'; g.font = 'bold 54px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, w / 2, hh / 2 + 3);
     }, 512, 128);
@@ -1391,7 +1423,7 @@ function buildRoom(){
 function showRoom(){
   state.view = 'room'; closeWord();
   cityG.visible = false; bldG.visible = false; roomG.visible = true;
-  scene.background = new THREE.Color(0x000000); scene.fog = null;
+  scene.background = SKY_ROOM; scene.fog = null;
   controls.enabled = false; camera.position.set(0, R.eye, R.cz);
   buildRoom();
 }
@@ -1661,7 +1693,7 @@ function openPlayChooser(){
   const body = $('pcBody'); body.innerHTML = '';
   const el = (tag, css, txt) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (txt !== undefined) e.textContent = txt; return e; };
   const row = (title, sub, acts, color) => {
-    const c = el('div', `display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#1b2530;border:1px solid #2c3a46;border-inline-start:5px solid ${color || '#e2b857'};border-radius:14px;padding:8px 10px`);
+    const c = el('div', `display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#132a23;border:1px solid #24443a;border-inline-start:5px solid ${color || '#e2b857'};border-radius:14px;padding:8px 10px`);
     const t = el('div', 'flex:1 1 170px;display:flex;flex-direction:column;gap:2px'); t.append(el('b', '', title), el('span', 'font-size:12px;color:#9aa7b0', sub));
     c.appendChild(t); acts.forEach(([l, fn, on]) => { const b = el('button', 'min-height:40px', l); if (on) b.className = 'on'; b.onclick = fn; c.appendChild(b); });
     body.appendChild(c);
@@ -1695,26 +1727,26 @@ function renderPlaylists(body){
   }
   const sug = el('div', 'display:flex;gap:6px;flex-wrap:wrap');
   PL_PRESETS.forEach(pr => { const b = el('button', 'min-height:38px;font-size:13px', `${pr.icon} ${L(pr.name)}`); b.onclick = () => { plNew(L(pr.name), pr.icon, pr.items()); renderLists(); toast(L('🎵 Liste eklendi')); }; sug.appendChild(b); });
-  const cz = el('select', 'min-height:38px;border-radius:10px;background:#22303b;color:#fff;border:1px solid #34444f;padding:0 .5em'); cz.setAttribute('aria-label', L('Cüz ekle'));
+  const cz = el('select', 'min-height:38px;border-radius:10px;background:#17302a;color:#fff;border:1px solid #2c5046;padding:0 .5em'); cz.setAttribute('aria-label', L('Cüz ekle'));
   cz.appendChild(new Option(L('📚 Cüz listesi…'), ''));
   for (let z = 1; z <= 30; z++) cz.appendChild(new Option(L('{z}. cüz', { z }), String(z)));
   cz.onchange = () => { const z = +cz.value; if (!z) return; plNew(L('{z}. cüzdayım', { z }), '📚', juzItems(z)); renderLists(); };
   sug.appendChild(cz); body.appendChild(sug);
   playlists.forEach((p, pi) => {
     const tot = plTotal(p), d = plDone(p), pct = tot ? d / tot : 0;
-    const c = el('div', 'background:#1b2530;border:1px solid #2c3a46;border-inline-start:5px solid #12c6e6;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px');
+    const c = el('div', 'background:#132a23;border:1px solid #24443a;border-inline-start:5px solid #12c6e6;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px');
     const hd = el('div', 'display:flex;gap:6px;align-items:center');
-    const ic = el('input', 'width:2.6em;text-align:center;min-height:36px;border-radius:10px;background:#22303b;color:#fff;border:1px solid #34444f'); ic.value = p.icon; ic.maxLength = 2; ic.setAttribute('aria-label', L('Simge'));
-    const nm = el('input', 'flex:1;min-width:0;min-height:36px;border-radius:10px;background:#22303b;color:#fff;border:1px solid #34444f;padding:0 .6em;font-weight:700'); nm.value = p.name; nm.maxLength = 60; nm.setAttribute('aria-label', L('Liste adı'));
+    const ic = el('input', 'width:2.6em;text-align:center;min-height:36px;border-radius:10px;background:#17302a;color:#fff;border:1px solid #2c5046'); ic.value = p.icon; ic.maxLength = 2; ic.setAttribute('aria-label', L('Simge'));
+    const nm = el('input', 'flex:1;min-width:0;min-height:36px;border-radius:10px;background:#17302a;color:#fff;border:1px solid #2c5046;padding:0 .6em;font-weight:700'); nm.value = p.name; nm.maxLength = 60; nm.setAttribute('aria-label', L('Liste adı'));
     const commit = () => { p.name = nm.value.trim().slice(0, 60) || p.name; p.icon = ic.value.trim().slice(0, 2) || '🎵'; savePL(); };
     nm.onchange = commit; ic.onchange = commit;
     hd.append(ic, nm); c.appendChild(hd);
-    const bar = el('div', 'height:8px;border-radius:4px;background:#26323c;overflow:hidden'); bar.appendChild(el('div', `height:100%;width:${pct * 100}%;background:#12c6e6`));
+    const bar = el('div', 'height:8px;border-radius:4px;background:#1d3830;overflow:hidden'); bar.appendChild(el('div', `height:100%;width:${pct * 100}%;background:#12c6e6`));
     c.append(el('span', 'font-size:12px;color:#9aa7b0', `${plWhere(p)} · ${d}/${tot} ${L('ayet')}`), bar);
     const chips = el('div', 'display:flex;flex-wrap:wrap;gap:5px');
     p.items.slice(0, 40).forEach(([sid, a1, a2], k) => {
       const m = META[sid - 1], full = a1 === 1 && a2 === m.total_verses;
-      const b = el('span', `display:inline-flex;gap:4px;align-items:center;padding:.25em .55em;border-radius:10px;font-size:12px;background:${k === p.pos.i ? '#0f4f5c' : '#22303b'};border:1px solid #34444f`);
+      const b = el('span', `display:inline-flex;gap:4px;align-items:center;padding:.25em .55em;border-radius:10px;font-size:12px;background:${k === p.pos.i ? '#0f4f5c' : '#17302a'};border:1px solid #2c5046`);
       const t = el('span', 'cursor:pointer', `${sName(m)}${full ? '' : ` ${a1}–${a2}`}`); t.onclick = () => { p.pos = { i: k, a: a1 }; savePL(); plGo(p.id, false); };
       const x = el('span', 'cursor:pointer;color:#ff7a8a', '×'); x.setAttribute('role', 'button'); x.setAttribute('aria-label', L('Çıkar'));
       x.onclick = () => { p.items.splice(k, 1); if (p.pos.i >= p.items.length) p.pos = { i: Math.max(0, p.items.length - 1), a: p.items[p.items.length - 1]?.[1] || 1 }; savePL(); renderLists(); };
@@ -1765,11 +1797,11 @@ function renderGoals(body){
   const el = (tag, css, txt) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (txt !== undefined) e.textContent = txt; return e; };
   if (!goals.length){ const d = el('div', '', L('Henüz öncelikli görev yok. Şehirde ☑ Çoklu seçim ile binaları seç, sonra 🎯 Görev yap.')); d.className = 'mut'; body.appendChild(d); return; }
   goals.forEach((g, gi) => {
-    const c = el('div', 'background:#1b2530;border:1px solid #2c3a46;border-inline-start:5px solid #ff9f1a;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px');
+    const c = el('div', 'background:#132a23;border:1px solid #24443a;border-inline-start:5px solid #ff9f1a;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px');
     const sec = goalTime(g), pct = Math.min(1, sec / (g.m * 60)), [ld, ln] = goalLearned(g);
     const hd = el('div', 'display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap');
     hd.append(el('b', '', `🎯 ${L(PERIOD[g.p])} · ${g.m} ${L('dk')}`), el('span', `color:${pct >= 1 ? '#22d36b' : '#e2b857'}`, pct >= 1 ? L('✅ Tamamlandı') : `${fmtDur(sec)} / ${g.m} ${L('dk')}`));
-    const bar = el('div', 'height:10px;border-radius:5px;background:#26323c;overflow:hidden'); bar.appendChild(el('div', `height:100%;width:${pct * 100}%;background:${pct >= 1 ? '#22d36b' : '#ff9f1a'}`));
+    const bar = el('div', 'height:10px;border-radius:5px;background:#1d3830;overflow:hidden'); bar.appendChild(el('div', `height:100%;width:${pct * 100}%;background:${pct >= 1 ? '#22d36b' : '#ff9f1a'}`));
     const chips = el('div', 'display:flex;flex-wrap:wrap;gap:5px');
     g.s.forEach(id => {
       const m = META[id - 1], d = surahDone(id, m.total_verses);
@@ -1793,7 +1825,7 @@ const dayLabel = (k, o) => new Date(k + 'T12:00:00').toLocaleDateString(LOC(), o
 function renderHistory(body){
   const days = hlog.days, keys = Object.keys(days).sort().reverse();
   const el = (tag, css, txt) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (txt !== undefined) e.textContent = txt; return e; };
-  const card = () => el('div', 'background:#1b2530;border:1px solid #2c3a46;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px');
+  const card = () => el('div', 'background:#132a23;border:1px solid #24443a;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px');
   if (!keys.length){ body.appendChild(el('div', '', L('Henüz kayıt yok. Bir kata gir ve çalışmaya başla; süren burada günlük olarak görünecek.'))).className = 'mut'; return; }
   // özet kutuları
   const total = keys.reduce((t, k) => t + days[k].sec, 0);
@@ -1826,11 +1858,11 @@ function renderHistory(body){
   for (let i = 0; i < 84 + ((new Date().getDay() + 6) % 7) + 1; i++){
     const d = new Date(start.getTime() + i * 864e5), k = todayStr(d), v = days[k]?.sec || 0;
     const lv = v === 0 ? 0 : v < 300 ? 1 : v < 900 ? 2 : v < 1800 ? 3 : 4;
-    const sq = el('div', `aspect-ratio:1;border-radius:3px;background:${['#26323c', '#0e5a3a', '#14904f', '#1fbf66', '#39ff7a'][lv]}`);
+    const sq = el('div', `aspect-ratio:1;border-radius:3px;background:${['#1d3830', '#0e5a3a', '#14904f', '#1fbf66', '#4ade80'][lv]}`);
     sq.title = `${dayLabel(k, { day: 'numeric', month: 'short' })} · ${fmtDur(v)}`; hm.appendChild(sq);
   }
   const leg = el('div', 'display:flex;gap:4px;align-items:center;font-size:11px;color:#9aa7b0'); leg.append(el('span', '', L('az')));
-  ['#26323c', '#0e5a3a', '#14904f', '#1fbf66', '#39ff7a'].forEach(c => leg.appendChild(el('span', `width:12px;height:12px;border-radius:3px;background:${c}`)));
+  ['#1d3830', '#0e5a3a', '#14904f', '#1fbf66', '#4ade80'].forEach(c => leg.appendChild(el('span', `width:12px;height:12px;border-radius:3px;background:${c}`)));
   leg.append(el('span', '', L('çok'))); ch.append(hm, leg); body.appendChild(ch);
   // en çok çalışılan sureler
   const bys = {}; keys.forEach(k => Object.entries(days[k].ay).forEach(([a, v]) => { if (a !== 'city'){ const id = +a.split(':')[0]; bys[id] = (bys[id] || 0) + v; } }));
@@ -1871,7 +1903,7 @@ function renderHistory(body){
 function showResume(){
   const l = store.get('last'); if (!l || !META[l.s - 1]) return;
   const bar = document.createElement('div'); bar.id = 'resumeBar';
-  bar.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navh,72px) + 14px + env(safe-area-inset-bottom));z-index:60;background:#1b2530;border:2px solid #e2b857;border-radius:16px;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:min(94vw,520px);box-shadow:0 8px 30px #000a';
+  bar.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navh,72px) + 14px + env(safe-area-inset-bottom));z-index:60;background:#132a23;border:2px solid #e2b857;border-radius:16px;padding:10px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:min(94vw,520px);box-shadow:0 8px 30px #000a';
   const tx = document.createElement('span'); tx.style.cssText = 'flex:1 1 180px';
   const ago = l.t ? ` · ${new Date(l.t).toLocaleString(LOC(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : '';
   tx.textContent = L('Kaldığın yer: {s} {a}. ayet', { s: sName(META[l.s - 1]), a: l.a }) + ago;

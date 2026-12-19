@@ -1,5 +1,11 @@
 # Değişiklik günlüğü
 
+## 3D ortam ve uygulama arayüzü yenilendi (ui-ux-pro-max)
+- Gökyüzü: tepe maviden ufukta sıcak kreme geçen gradyan, uyumlu sis; ACES ton eşleme
+- Şehir: adaçayı yeşili zemin, kum taşı mahalle plakaları; Mekkî binalar kum taşı, Medenî binalar açık turkuaz taş; kemerli, içeriden ışıklı pencereler
+- Seçim çerçevesi neon yeşil yerine altın; kat salonlarında yumuşak pastel duvarlar (her ayetin kendi tonu korunur), altın kürsü; salon arka planı koyu zümrüt
+- Arayüz: zümrüt tonlu koyu tema belirteçleri, mor sürüm rozeti kaldırıldı; butonlardaki emojiler otomatik olarak SVG simgeye dönüşür
+
 ## UI/UX modernizasyonu (ui-ux-pro-max: "Accessible & Ethical")
 - Site, yönetim/danışman/tester panelleri ve uygulama menüsünde emoji simgeler yerine SVG simge seti (`/assets/icons.svg`, Lucide ISC + Simple Icons CC0)
 - Okunaklı yazı tipi: Atkinson Hyperlegible (Arapça: Noto Kufi Arabic, Kur'an metni: Scheherazade New)
