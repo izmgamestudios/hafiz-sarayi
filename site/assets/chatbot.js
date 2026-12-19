@@ -72,27 +72,31 @@
     return sc ? top : null;
   }
   const css = `
-  #hbBtn{position:fixed;inset-inline-end:16px;bottom:16px;z-index:80;border:0;border-radius:999px;background:#e2b857;color:#1a1405;font:700 15px Inter,system-ui,sans-serif;padding:.8em 1.1em;box-shadow:0 10px 30px #0007;cursor:pointer}
-  #hb{position:fixed;inset-inline-end:16px;bottom:16px;z-index:81;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 32px));background:#10231c;color:#eef4f1;border:1px solid rgba(255,255,255,.14);border-radius:18px;box-shadow:0 20px 60px #000a;display:none;flex-direction:column;overflow:hidden;font:14px/1.5 Inter,system-ui,sans-serif}
+  #hbBtn{position:fixed;inset-inline-end:16px;bottom:16px;z-index:80;display:inline-flex;align-items:center;gap:8px;min-height:52px;border:0;border-radius:999px;background:var(--primary,#0e6b4f);color:var(--on-primary,#fff);font:700 16px 'Atkinson Hyperlegible',system-ui,sans-serif;padding:0 20px;box-shadow:0 10px 30px rgba(0,0,0,.28);cursor:pointer;transition:transform .18s}
+  #hbBtn:hover{transform:translateY(-2px)}#hbBtn svg,#hb header svg{width:20px;height:20px}
+  #hbBtn:focus-visible,#hb :focus-visible{outline:3px solid var(--ring,#e2b857);outline-offset:3px}
+  @media (prefers-reduced-motion:reduce){#hbBtn{transition:none}#hbBtn:hover{transform:none}}
+  #hb{position:fixed;inset-inline-end:16px;bottom:16px;z-index:81;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 32px));background:#10231c;color:#eef4f1;border:1px solid rgba(255,255,255,.14);border-radius:18px;box-shadow:0 20px 60px #000a;display:none;flex-direction:column;overflow:hidden;font:15px/1.55 'Atkinson Hyperlegible',system-ui,sans-serif}
   #hb.show{display:flex}
   #hb header{display:flex;align-items:center;gap:8px;padding:12px 14px;background:#0e2a20;border-bottom:1px solid rgba(255,255,255,.1)}
-  #hb header b{flex:1}#hb header button{background:none;border:0;color:inherit;font-size:18px;cursor:pointer}
+  #hb header b{flex:1}#hb header button{display:grid;place-items:center;width:44px;height:44px;background:none;border:0;color:inherit;cursor:pointer;border-radius:10px}
   #hbLog{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
   .hbm{max-width:88%;padding:8px 11px;border-radius:14px;white-space:pre-wrap}
   .hbm.bot{background:#183528;align-self:flex-start;border-end-start-radius:4px}
   .hbm.me{background:#e2b857;color:#1a1405;align-self:flex-end;border-end-end-radius:4px}
   .hbl{display:flex;flex-wrap:wrap;gap:6px}
-  .hbl a,.hbl button{font:inherit;font-size:13px;text-decoration:none;color:#ffe9a8;background:#13281f;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:.3em .75em;cursor:pointer}
+  .hbl a,.hbl button{font:inherit;font-size:14px;min-height:36px;display:inline-flex;align-items:center;text-decoration:none;color:#ffe9a8;background:#13281f;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:.3em .85em;cursor:pointer}
   #hb form{display:flex;gap:6px;padding:10px;border-top:1px solid rgba(255,255,255,.1)}
-  #hb input{flex:1;font:inherit;color:inherit;background:#0b1713;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:.6em .8em}
+  #hb input{flex:1;min-height:44px;font:inherit;color:inherit;background:#0b1713;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:.6em .8em}
   #hb form button{font:inherit;font-weight:700;border:0;border-radius:12px;background:#e2b857;color:#1a1405;padding:0 .9em;cursor:pointer}
   @media (prefers-color-scheme:light){html:not([data-theme=dark]) #hb{background:#fff;color:#13201a}html:not([data-theme=dark]) #hb header{background:#eef5f1}html:not([data-theme=dark]) .hbm.bot{background:#eef5f1}html:not([data-theme=dark]) .hbl a,html:not([data-theme=dark]) .hbl button{background:#fff;color:#7a5600}html:not([data-theme=dark]) #hb input{background:#f6f8f7}}
   html[data-theme=light] #hb{background:#fff;color:#13201a}html[data-theme=light] #hb header{background:#eef5f1}html[data-theme=light] .hbm.bot{background:#eef5f1}html[data-theme=light] .hbl a,html[data-theme=light] .hbl button{background:#fff;color:#7a5600}html[data-theme=light] #hb input{background:#f6f8f7}`;
+  const ICON = n => `<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><use href="/assets/icons.svg#i-${n}"/></svg>`;
   let box, log, inp, flow = null, started = false;
   function build(withBtn){
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     box = document.createElement('section'); box.id = 'hb'; box.setAttribute('aria-label', 'Yardım');
-    box.innerHTML = '<header><span>💬</span><b></b><button type="button" aria-label="Kapat">✕</button></header><div id="hbLog" aria-live="polite"></div><form><input autocomplete="off"><button type="submit"></button></form>';
+    box.innerHTML = '<header>' + ICON('message-circle') + '<b></b><button type="button" aria-label="Kapat">' + ICON('x') + '</button></header><div id="hbLog" aria-live="polite"></div><form><input autocomplete="off"><button type="submit"></button></form>';
     document.body.appendChild(box);
     log = box.querySelector('#hbLog'); inp = box.querySelector('input');
     box.querySelector('header button').onclick = close;
@@ -104,7 +108,7 @@
     const u = U[lang()]; if (!box) return;
     box.querySelector('header b').textContent = u.title; inp.placeholder = u.ph; box.querySelector('form button').textContent = u.send;
     box.dir = lang() === 'ar' ? 'rtl' : 'ltr';
-    const b = document.getElementById('hbBtn'); if (b) b.textContent = '💬 ' + u.open;
+    const b = document.getElementById('hbBtn'); if (b){ b.innerHTML = ICON('message-circle') + '<span></span>'; b.querySelector('span').textContent = u.open; }
   }
   function say(text, who = 'bot'){ const m = document.createElement('div'); m.className = 'hbm ' + who; m.textContent = text; log.appendChild(m); log.scrollTop = log.scrollHeight; return m; }
   function chips(items){
@@ -113,7 +117,7 @@
       let e;
       if (typeof act === 'string' && act !== '#report'){ e = document.createElement('a'); e.href = act; if (/^https?:/.test(act)) { e.target = '_blank'; e.rel = 'noopener'; } }
       else { e = document.createElement('button'); e.type = 'button'; e.onclick = act === '#report' ? startReport : act; }
-      e.textContent = label; c.appendChild(e);
+      e.textContent = String(label).replace(/^(?:[\p{Extended_Pictographic}\uFE0F\u200D]+\s*)+/u, ''); c.appendChild(e);
     });
     log.appendChild(c); log.scrollTop = log.scrollHeight;
   }

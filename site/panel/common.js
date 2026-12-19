@@ -23,6 +23,9 @@
   // PocketBase filtre değerlerini güvenli kaçırır
   window.pbStr = v => '"' + String(v).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
   window.pill = (v) => el('span', { class: 'pill st-' + (v || '') }, v || '—');
+  // SVG simge (Lucide sprite) ve başlıklardaki emojiyi ayıklama
+  window.ico = n => { const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), u = document.createElementNS(ns, 'use'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true'); u.setAttribute('href', '/assets/icons.svg#i-' + n); s.appendChild(u); return s; };
+  window.noEmoji = t => String(t).replace(/^(?:[\p{Extended_Pictographic}\uFE0F\u200D]+\s*)+/u, '');
   window.SURAH_LINK = (s, a) => `/simulasyon/?s=${encodeURIComponent(s)}&a=${encodeURIComponent(a || 1)}`;
   window.toCSV = (rows, cols) => {
     const q = v => '"' + String(v == null ? '' : (typeof v === 'object' ? JSON.stringify(v) : v)).replace(/"/g, '""') + '"';

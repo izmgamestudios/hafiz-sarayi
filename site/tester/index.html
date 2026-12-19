@@ -3,6 +3,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <meta name="robots" content="noindex,nofollow">
 <title>Tester girişi · Hafız Sarayı</title>
 <link rel="stylesheet" href="/panel/panel.css">
@@ -12,7 +13,7 @@
 </head>
 <body>
 <div id="login" class="login" hidden>
-  <h2 style="margin:0">🧪 Tester girişi</h2>
+  <h2 style="margin:0">Tester girişi</h2>
   <p class="mut" style="margin:0">Erken erişim başvurun onaylandıysa sana bir e-posta geldi; oradaki bağlantıyla şifreni belirle, sonra burada gir.</p>
   <div><label for="le">E-posta</label><input id="le" type="email" autocomplete="username"></div>
   <div><label for="lp">Şifre</label><input id="lp" type="password" autocomplete="current-password"></div>
@@ -23,7 +24,7 @@
 </div>
 
 <main id="app" class="wrap" hidden>
-  <div class="bar"><h1 id="hi">🧪 Test ekibi</h1><a class="btn" href="/simulasyon/?tester=1">▶ Uygulamayı aç</a><a class="btn" href="/">🏠 Site</a><button id="logout">↩ Çıkış</button></div>
+  <div class="bar"><h1 id="hi">🧪 Test ekibi</h1><a class="btn" href="/simulasyon/?tester=1"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-play"/></svg>Uygulamayı aç</a><a class="btn" href="/"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-house"/></svg>Site</a><button id="logout"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-log-out"/></svg>Çıkış</button></div>
   <div class="cards" id="cards"></div>
   <div class="card">
     <b>Bu hafta neyi deneyelim?</b>
@@ -42,7 +43,7 @@
       <div><label>Cihaz / tarayıcı (isteğe bağlı)</label><input id="fd" maxlength="80" placeholder="ör. Android, Chrome"></div>
     </div>
     <div style="margin-top:8px"><label>Ne oldu, ne bekliyordun?</label><textarea id="fb" maxlength="3000"></textarea></div>
-    <div class="bar" style="margin-top:8px"><button class="pri" id="fs">📨 Gönder</button><span class="msg" id="fm"></span></div>
+    <div class="bar" style="margin-top:8px"><button class="pri" id="fs"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-message-circle"/></svg>Gönder</button><span class="msg" id="fm"></span></div>
   </div>
   <h3>Gönderdiklerim</h3>
   <div id="mine" class="thread"></div>

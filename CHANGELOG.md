@@ -1,5 +1,13 @@
 # Değişiklik günlüğü
 
+## UI/UX modernizasyonu (ui-ux-pro-max: "Accessible & Ethical")
+- Site, yönetim/danışman/tester panelleri ve uygulama menüsünde emoji simgeler yerine SVG simge seti (`/assets/icons.svg`, Lucide ISC + Simple Icons CC0)
+- Okunaklı yazı tipi: Atkinson Hyperlegible (Arapça: Noto Kufi Arabic, Kur'an metni: Scheherazade New)
+- Yeni tasarım belirteçleri (zümrüt + altın, açık/koyu/sistem), 44–48 px dokunma hedefleri, 4.5:1 kontrast
+- Erişilebilirlik: "İçeriğe geç" bağlantısı, görünür odak halkaları, `prefers-reduced-motion`, megamenüde `aria-expanded` + Escape
+- Ana sayfaya sayılar şeridi (114 sure · 6.236 ayet · 77.429 kelime · 3 dil) ve güven rozetleri
+- Yardım botu yeni stil ve simgelerle
+
 ## v0.1.0 · Beta (erken erişim) — 2026-12-18
 
 İlk herkese açık sürüm.

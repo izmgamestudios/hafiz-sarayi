@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <title>Hafız Sarayı</title>
 <meta name="claude:search" content="A 3D memory palace for memorizing the Quran, built for children and the elderly: each surah is a glass tower with a golden dome in a city grouped by mushaf order, revelation order, juz or A–Z; each ayah is a floor whose hall shows the ayah's words on its walls. A big bottom bar, a TV-remote style D-pad and a joystick for free flight make navigation simple, and a guided Next button walks learners word by word through reading and testing, with green/turquoise/red status colors, pins, meal, tafsir and recitation.">
 <style>
@@ -24,6 +25,12 @@
   .ar{font-family:"QuranFont",serif;direction:rtl}
   .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(8px)}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  /* UI modernizasyonu: okunaklı yazı, SVG simgeler, görünür odak, yumuşak geçişler */
+  html,body{font-family:'Atkinson Hyperlegible',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  svg.i{width:1em;height:1em;display:inline-block;vertical-align:-.12em;fill:none;stroke:currentColor}
+  button{transition:background .16s,border-color .16s,color .16s,transform .12s}
+  button:hover:not(:disabled){border-color:rgba(226,184,87,.6)}
+  :where(a,select,input,textarea,[tabindex]):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
@@ -131,15 +138,19 @@
   #nav{position:fixed;left:0;right:0;bottom:0;z-index:12;height:calc(var(--navH) + var(--safe));padding:6px 6px calc(6px + var(--safe));display:grid;grid-template-columns:1fr 1fr 1.35fr 1fr 1fr;gap:6px;background:#0b1014;border-top:1px solid var(--line)}
   #nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;border-radius:14px;background:transparent;border:0;font-size:.78em;color:var(--mut);min-height:0}
   #nav button b{font-size:1.75em;line-height:1;color:var(--txt);font-weight:400}
+  #nav button:hover:not(#nNext){background:rgba(255,255,255,.06);color:var(--txt)}
+  #nav button b svg.i{width:26px;height:26px;stroke-width:2}
+  .tiles button b svg.i{width:30px;height:30px;color:var(--gold)}
+  .tiles button:hover{background:#2d3b45}
   #nav #nNext{background:var(--gold);color:#1a1405;font-weight:800;font-size:.9em}
   #nav #nNext b{color:#1a1405;font-weight:800}
 </style>
 <nav id="nav">
-  <button id="nBack"><b>⬅</b>Geri</button>
-  <button id="nSurahs"><b>🗺</b>Sureler</button>
-  <button id="nNext"><b>▶</b>İleri</button>
-  <button id="nLists"><b>📌</b>Listem</button>
-  <button id="nMenu"><b>☰</b>Menü</button>
+  <button id="nBack"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-arrow-left"/></svg></b>Geri</button>
+  <button id="nSurahs"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-compass"/></svg></b>Sureler</button>
+  <button id="nNext"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-play"/></svg></b>İleri</button>
+  <button id="nLists"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-list-music"/></svg></b>Listem</button>
+  <button id="nMenu"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-menu"/></svg></b>Menü</button>
 </nav>
 
 <style>
@@ -299,16 +310,16 @@
   <header><h2>☰ Menü</h2><span class="chip" id="anonChip" title="Anonim kullanıcı adın">👤</span><button class="x" data-close>✕</button></header>
   <div class="body">
     <div class="tiles">
-      <button data-open="shSettings"><b>⚙️</b>Ayarlar</button>
-      <button data-info="use"><b>❓</b>Nasıl kullanılır</button>
-      <button id="mIntro"><b>🎓</b>Tanıtımı tekrar izle</button>
-      <button data-info="about"><b>ℹ️</b>Hakkımızda</button>
-      <button data-info="open"><b>🔓</b>Açık kaynak</button>
-      <button data-info="call"><b>🤝</b>Danışman çağrısı</button>
-      <button id="mTime"><b>🕰</b>Zaman çizelgesi</button>
-      <button id="mData"><b>💾</b>Yedekle / Aktar</button>
-      <button id="mHelp"><b>💬</b>Yardım ve SSS</button>
-      <button id="mSite"><b>🏠</b>Proje sitesi</button>
+      <button data-open="shSettings"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-settings"/></svg></b>Ayarlar</button>
+      <button data-info="use"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-circle-help"/></svg></b>Nasıl kullanılır</button>
+      <button id="mIntro"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-graduation-cap"/></svg></b>Tanıtımı tekrar izle</button>
+      <button data-info="about"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-info"/></svg></b>Hakkımızda</button>
+      <button data-info="open"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-lock-open"/></svg></b>Açık kaynak</button>
+      <button data-info="call"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-handshake"/></svg></b>Danışman çağrısı</button>
+      <button id="mTime"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-clock"/></svg></b>Zaman çizelgesi</button>
+      <button id="mData"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-save"/></svg></b>Yedekle / Aktar</button>
+      <button id="mHelp"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-message-circle"/></svg></b>Yardım ve SSS</button>
+      <button id="mSite"><b><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-house"/></svg></b>Proje sitesi</button>
     </div>
     <div class="legend"><span><i style="background:#22d36b"></i>Öğrendim</span><span><i style="background:#12c6e6"></i>Çalışıyorum</span><span><i style="background:#ff3b55"></i>Zorlanıyorum</span><span><i style="background:#b24dff"></i>Pinli</span><span><i style="background:#e2b857"></i>Buradasın</span></div>
   </div>

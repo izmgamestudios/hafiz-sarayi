@@ -11,146 +11,191 @@
 <meta property="og:image" content="/assets/poster.jpg">
 <meta name="theme-color" content="#0e2a20">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Scheherazade+New:wght@400;700&family=Noto+Kufi+Arabic:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Noto+Kufi+Arabic:wght@400;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#0b1713;--bg2:#0f211b;--card:#13281f;--line:rgba(255,255,255,.12);--txt:#eef4f1;--mut:#a9bbb3;--gold:#e2b857;--gold2:#ffe9a8;--grn:#22d36b;--tq:#12c6e6;--r:18px;--hdr:rgba(11,23,19,.92);--btn:#1b3329;--glow:#1f5a40;--foot:#08120f;--inp:#0f211b;--link:#ffe9a8}
-  @media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f5f8f6;--bg2:#ffffff;--card:#ffffff;--line:rgba(10,40,25,.12);--txt:#12231b;--mut:#55685f;--gold2:#8a5d00;--hdr:rgba(245,248,246,.92);--btn:#e8f0ec;--glow:#cfe9da;--foot:#eaf1ed;--inp:#ffffff;--link:#8a5d00}}
-  :root[data-theme=light]{--bg:#f5f8f6;--bg2:#ffffff;--card:#ffffff;--line:rgba(10,40,25,.12);--txt:#12231b;--mut:#55685f;--gold2:#8a5d00;--hdr:rgba(245,248,246,.92);--btn:#e8f0ec;--glow:#cfe9da;--foot:#eaf1ed;--inp:#ffffff;--link:#8a5d00}
+  /* Tasarım belirteçleri: açık (varsayılan), koyu; sistem teması + elle seçim */
+  :root{
+    --bg:#f5f7f6;--surface:#ffffff;--surface-2:#eef3f1;--line:#d9e3df;--txt:#10231b;--mut:#475a52;
+    --primary:#0e6b4f;--on-primary:#ffffff;--accent:#e2b857;--on-accent:#1a1405;--link:#0b5c44;--gold-text:#7a5300;
+    --ring:#0e6b4f;--hdr:rgba(245,247,246,.86);--glow:rgba(14,107,79,.10);--shadow:0 1px 2px rgba(16,35,27,.06),0 8px 24px rgba(16,35,27,.07);
+    --r-sm:12px;--r:18px;--r-lg:26px;--dur:180ms;--ease:cubic-bezier(.2,.7,.2,1);
+    --font:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif;--font-ar:'Noto Kufi Arabic','Atkinson Hyperlegible',system-ui,sans-serif;--font-q:'Scheherazade New',serif;
+    color-scheme:light;
+  }
+  :root[data-theme=dark]{--bg:#0a1512;--surface:#10211b;--surface-2:#152a23;--line:rgba(255,255,255,.12);--txt:#eaf2ee;--mut:#a9bcb4;--primary:#3cc795;--on-primary:#052016;--link:#f2d27a;--gold-text:#f2d27a;--ring:#f2d27a;--hdr:rgba(10,21,18,.84);--glow:rgba(60,199,149,.12);--shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.35);color-scheme:dark}
+  @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a1512;--surface:#10211b;--surface-2:#152a23;--line:rgba(255,255,255,.12);--txt:#eaf2ee;--mut:#a9bcb4;--primary:#3cc795;--on-primary:#052016;--link:#f2d27a;--gold-text:#f2d27a;--ring:#f2d27a;--hdr:rgba(10,21,18,.84);--glow:rgba(60,199,149,.12);--shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.35);color-scheme:dark}}
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-  [dir=rtl] body{font-family:'Noto Kufi Arabic',Inter,system-ui,sans-serif}
-  a{color:var(--link)}
-  .wrap{max-width:1160px;margin:0 auto;padding:0 20px}
-  .ar{font-family:'Scheherazade New',serif}
-  .btn{display:inline-flex;align-items:center;gap:8px;padding:.75em 1.2em;border-radius:14px;border:1px solid var(--line);background:var(--btn);color:var(--txt);font-weight:700;text-decoration:none;cursor:pointer;font:inherit;font-weight:700}
-  .btn.gold{background:var(--gold);color:#1a1405;border-color:transparent}
-  .btn:hover{filter:brightness(1.08)}
-  /* header + megamenü */
-  header.top{position:sticky;top:0;z-index:50;background:var(--hdr);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-  .nav{display:flex;align-items:center;gap:14px;height:66px}
-  .logo{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--txt);text-decoration:none;font-size:1.08em}
-  .logo i{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#1f6b48,#0e3a2a);display:grid;place-items:center;font-style:normal;border:1px solid var(--gold)}
-  .badge{font-size:.72em;background:#5b2bd6;color:#fff;border-radius:999px;padding:.15em .6em;font-weight:700}
-  .menu{display:flex;gap:4px;margin-inline-start:auto;align-items:center}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.65 var(--font);-webkit-font-smoothing:antialiased}
+  [dir=rtl] body{font-family:var(--font-ar)}
+  a{color:var(--link);text-underline-offset:3px}
+  img,video{max-width:100%}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+  .ar{font-family:var(--font-q)}
+  .i{width:20px;height:20px;flex:none;vertical-align:-4px}
+  .skip{position:absolute;inset-inline-start:12px;top:-60px;z-index:100;background:var(--primary);color:var(--on-primary);padding:10px 16px;border-radius:var(--r-sm);font-weight:700;text-decoration:none}
+  .skip:focus{top:12px}
+  :where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid var(--ring);outline-offset:3px;border-radius:10px}
+  /* düğmeler: en az 48px dokunma alanı */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 20px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface);color:var(--txt);font:700 16px/1.2 inherit;text-decoration:none;cursor:pointer;transition:transform var(--dur) var(--ease),background var(--dur),border-color var(--dur),box-shadow var(--dur)}
+  .btn:hover{border-color:var(--primary);box-shadow:var(--shadow);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn.gold{background:var(--accent);color:var(--on-accent);border-color:transparent}
+  .btn.gold:hover{filter:brightness(1.04)}
+  .btn.pri{background:var(--primary);color:var(--on-primary);border-color:transparent}
+  .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+  /* üst bar ve megamenü */
+  header.top{position:sticky;top:0;z-index:50;background:var(--hdr);backdrop-filter:saturate(1.2) blur(12px);-webkit-backdrop-filter:saturate(1.2) blur(12px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;gap:10px;min-height:72px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--txt);text-decoration:none;font-size:1.12rem}
+  .logo i{width:40px;height:40px;border-radius:12px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center}
+  .logo i .i{width:22px;height:22px}
+  .badge{font-size:.72rem;background:var(--surface-2);color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:.15em .6em;font-weight:700}
+  .menu{display:flex;gap:2px;margin-inline-start:auto;align-items:center}
   .mi{position:relative}
-  .mi>button{background:none;border:0;color:var(--txt);font:inherit;font-weight:600;padding:.6em .8em;border-radius:10px;cursor:pointer}
-  .mi>button:hover,.mi.open>button{background:var(--btn)}
-  .mega{position:absolute;top:calc(100% + 8px);inset-inline-start:-40px;width:min(640px,92vw);background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:none;grid-template-columns:repeat(2,1fr);gap:6px;box-shadow:0 20px 60px #000a}
+  .mi>button{display:inline-flex;align-items:center;gap:6px;min-height:44px;background:none;border:0;color:var(--txt);font:700 16px var(--font);padding:0 12px;border-radius:var(--r-sm);cursor:pointer;transition:background var(--dur)}
+  [dir=rtl] .mi>button{font-family:var(--font-ar)}
+  .mi>button .i{width:16px;height:16px;transition:transform var(--dur)}
+  .mi.open>button .i{transform:rotate(180deg)}
+  .mi>button:hover,.mi.open>button{background:var(--surface-2)}
+  .mega{position:absolute;top:calc(100% + 10px);inset-inline-start:-24px;width:min(660px,92vw);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:none;grid-template-columns:repeat(2,1fr);gap:4px;box-shadow:var(--shadow)}
   .mi.open .mega{display:grid}
-  .mega a{display:flex;gap:10px;padding:10px;border-radius:12px;text-decoration:none;color:var(--txt)}
-  .mega a:hover{background:var(--btn)}
-  .mega a b{display:block}.mega a span{color:var(--mut);font-size:.88em}
-  .mega a em{font-style:normal;font-size:1.4em}
-  .lang{display:flex;gap:2px;background:var(--btn);border-radius:10px;padding:3px}
-  .lang button{background:none;border:0;color:var(--mut);font:inherit;font-weight:700;padding:.3em .55em;border-radius:8px;cursor:pointer}
-  .lang button.on{background:var(--gold);color:#1a1405}
-  .burger{display:none;margin-inline-start:auto;background:var(--btn);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:.45em .7em;font-size:1.2em}
-  @media (max-width:920px){
-    .burger{display:block}
-    .menu{display:none;position:absolute;top:66px;inset-inline:0;background:var(--bg2);flex-direction:column;align-items:stretch;padding:12px;border-bottom:1px solid var(--line);max-height:calc(100vh - 66px);overflow:auto}
+  .mega a{display:flex;gap:12px;padding:12px;border-radius:var(--r-sm);text-decoration:none;color:var(--txt);transition:background var(--dur)}
+  .mega a:hover{background:var(--surface-2)}
+  .mega a b{display:block;font-weight:700}.mega a span{color:var(--mut);font-size:.9rem;line-height:1.4}
+  .mic{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;background:var(--surface-2);color:var(--primary)}
+  .lang{display:flex;gap:2px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:3px}
+  .lang button{min-height:36px;min-width:40px;background:none;border:0;color:var(--mut);font:700 14px var(--font);border-radius:9px;cursor:pointer}
+  .lang button.on{background:var(--surface);color:var(--txt);box-shadow:var(--shadow)}
+  .theme,.burger{display:inline-grid;place-items:center;width:44px;height:44px;background:var(--surface-2);border:1px solid var(--line);color:var(--txt);border-radius:var(--r-sm);cursor:pointer}
+  .burger{display:none;margin-inline-start:auto}
+  @media (max-width:980px){
+    .burger{display:inline-grid}
+    .menu{display:none;position:absolute;top:72px;inset-inline:0;background:var(--surface);flex-direction:column;align-items:stretch;padding:14px;gap:6px;border-bottom:1px solid var(--line);max-height:calc(100vh - 72px);overflow:auto;box-shadow:var(--shadow)}
     .menu.show{display:flex}
+    .mi>button{width:100%;justify-content:space-between}
     .mega{position:static;width:auto;grid-template-columns:1fr;box-shadow:none;margin:4px 0}
-    .menu .btn{justify-content:center}
+    .menu .btn{width:100%}.lang{align-self:flex-start}
   }
   /* bölümler */
-  section{padding:84px 0;border-bottom:1px solid var(--line)}
-  h1{font-size:clamp(2.1em,5vw,3.6em);line-height:1.1;margin:.2em 0}
-  h2{font-size:clamp(1.6em,3.4vw,2.4em);margin:0 0 .4em}
-  .lead{font-size:1.15em;color:var(--mut);max-width:62ch}
-  .kicker{color:var(--gold);font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:.82em}
-  .hero{padding:56px 0 70px;background:radial-gradient(1200px 500px at 70% -10%,var(--glow) 0,transparent 60%)}
-  .hero-g{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}
-  .basm{font-size:2em;color:var(--gold2);margin:0 0 8px}
-  .devices{position:relative;padding-bottom:48px}
-  .monitor{position:relative;background:#1b1f23;border-radius:18px;padding:12px 12px 16px;box-shadow:0 30px 80px #0008;border:1px solid #2b3238}
-  .monitor .scr{border-radius:8px;overflow:hidden;aspect-ratio:16/9;background:#000}
-  .monitor .scr img,.phone .scr img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
-  .monitor::after{content:'';position:absolute;left:50%;bottom:-46px;transform:translateX(-50%);width:26%;height:46px;background:linear-gradient(#2b3238,#1b1f23);clip-path:polygon(22% 0,78% 0,100% 100%,0 100%);border-radius:0 0 6px 6px}
-  .stand{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:38%;height:8px;border-radius:8px;background:#2b3238;box-shadow:0 8px 24px #0006}
-  .phone{position:absolute;inset-inline-end:-14px;bottom:-6px;width:24%;min-width:118px;background:#111;border-radius:26px;padding:8px;border:2px solid #333;box-shadow:0 24px 60px #000a}
-  .phone .scr{border-radius:19px;overflow:hidden;aspect-ratio:9/19.5;background:#000;position:relative}
-  .phone .scr::before{content:'';position:absolute;top:6px;left:50%;transform:translateX(-50%);width:34%;height:12px;border-radius:12px;background:#000;z-index:2}
-  .theme{background:var(--btn);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:.35em .6em;font:inherit;cursor:pointer}
-  .contacts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-  dialog.jd{border:1px solid var(--line);border-radius:18px;background:var(--bg2);color:var(--txt);width:min(520px,94vw)}
-  dialog.jd::backdrop{background:#0009}
-  .ok{color:var(--grn);font-weight:700}
-  .plogos{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
-  .plogo{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:var(--txt)}
-  .plogo img{height:56px;max-width:100%;object-fit:contain;background:#fff;border-radius:8px;padding:6px}
-  .plogo .ph{height:56px;width:56px;display:grid;place-items:center;border-radius:12px;background:var(--btn);font-size:1.6em}
-  .plogo span{font-size:.85em;color:var(--mut)}
-  .pills{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 24px}
-  .pill{border:1px solid var(--line);border-radius:999px;padding:.3em .8em;font-size:.9em;color:var(--mut)}
-  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
-  .card h3{margin:.2em 0 .3em}
+  section{padding:96px 0;border-bottom:1px solid var(--line)}
+  h1,h2,h3{line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+  h1{font-size:clamp(2.3rem,5.2vw,3.9rem);margin:.15em 0 .35em}
+  h2{font-size:clamp(1.75rem,3.4vw,2.5rem);margin:0 0 .5em}
+  h3{font-size:1.2rem;margin:.3em 0 .35em}
+  .lead{font-size:1.2rem;color:var(--mut);max-width:62ch;text-wrap:pretty}
+  .kicker{display:inline-flex;align-items:center;gap:8px;color:var(--gold-text);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.82rem}
+  [dir=rtl] .kicker{letter-spacing:0}
+  .hero{padding:72px 0 88px;background:radial-gradient(900px 480px at 80% -10%,var(--glow),transparent 70%)}
+  .hero-g{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center}
+  .basm{font-size:2.1rem;color:var(--gold-text);margin:0 0 10px;line-height:1.6}
+  .pills{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 28px}
+  .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:.35em .9em;font-size:.95rem;color:var(--mut)}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap}
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:-40px;position:relative;z-index:2}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow)}
+  .stat b{display:block;font-size:1.9rem;line-height:1.1;color:var(--primary)}
+  .stat span{color:var(--mut);font-size:.95rem}
+  .trust{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;padding:28px 0 0;color:var(--mut);font-weight:700}
+  .trust span{display:inline-flex;align-items:center;gap:8px}.trust .i{color:var(--primary)}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;transition:border-color var(--dur),box-shadow var(--dur),transform var(--dur) var(--ease)}
   .card p{margin:0;color:var(--mut)}
-  .ic{font-size:1.8em}
-  .steps{counter-reset:s;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-  .steps .card::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--gold);color:#1a1405;font-weight:800;margin-bottom:6px}
-  video{width:100%;border-radius:var(--r);border:1px solid var(--line);background:#000}
-  .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-  .gal figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:zoom-in}
+  #ozellikler .card:hover,.jobs .card:hover{border-color:color-mix(in srgb,var(--primary) 45%,var(--line));box-shadow:var(--shadow);transform:translateY(-2px)}
+  .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--surface-2);color:var(--primary);margin-bottom:8px}
+  .ic .i{width:26px;height:26px}
+  .ic.q{font-family:var(--font-q);font-size:1.8rem}
+  .steps{counter-reset:s;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .steps .card::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--primary);color:var(--on-primary);font-weight:700;margin-bottom:10px}
+  video{width:100%;border-radius:var(--r);border:1px solid var(--line);background:#000;box-shadow:var(--shadow)}
+  .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .gal figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:zoom-in;transition:box-shadow var(--dur),transform var(--dur) var(--ease)}
+  .gal figure:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
   .gal img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;object-position:top}
-  .gal figcaption{padding:8px 12px;font-size:.9em;color:var(--mut)}
-  .note{border-inline-start:4px solid var(--gold);background:var(--card);padding:14px 18px;border-radius:12px;color:var(--txt)}
-  .jobs .card{display:flex;flex-direction:column;gap:8px}
-  .tag{display:inline-block;font-size:.78em;border-radius:999px;padding:.1em .6em;background:var(--btn);color:var(--mut);margin-inline-end:4px}
-  form{display:grid;gap:10px}
-  input,select,textarea{width:100%;font:inherit;color:var(--txt);background:var(--inp);border:1px solid var(--line);border-radius:12px;padding:.7em .9em}
-  label{font-size:.9em;color:var(--mut)}
-  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  footer{padding:50px 0 30px;background:var(--foot)}
-  .fgrid{display:grid;grid-template-columns:1.3fr repeat(4,1fr);gap:22px}
-  footer a{color:var(--mut);text-decoration:none;display:block;padding:3px 0}
-  footer a:hover{color:var(--gold2)}
-  .copy{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);color:var(--mut);font-size:.88em;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-  .lb{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:90;padding:20px}
+  .gal figcaption{padding:10px 14px;font-size:.95rem;color:var(--mut)}
+  .note{border-inline-start:4px solid var(--accent);background:var(--surface);padding:16px 20px;border-radius:var(--r-sm);color:var(--txt)}
+  .jobs .card{display:flex;flex-direction:column;gap:10px}
+  .jobs .card .btn{margin-top:auto;align-self:flex-start}
+  .tag{display:inline-block;font-size:.8rem;border-radius:999px;padding:.15em .65em;background:var(--surface-2);color:var(--mut);margin-inline-end:4px;border:1px solid var(--line)}
+  form{display:grid;gap:14px}
+  input,select,textarea{width:100%;min-height:48px;font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:var(--r-sm);padding:.7em .9em;transition:border-color var(--dur)}
+  textarea{min-height:110px}
+  input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--primary) 40%,var(--line))}
+  label{display:block;font-size:.95rem;color:var(--mut);margin-bottom:4px;font-weight:700}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  footer{padding:64px 0 32px;background:var(--surface-2)}
+  .fgrid{display:grid;grid-template-columns:1.3fr repeat(4,1fr);gap:28px}
+  footer b{display:block;margin-bottom:8px}
+  footer a{color:var(--mut);text-decoration:none;display:flex;align-items:center;gap:8px;min-height:36px}
+  footer a:hover{color:var(--txt)}
+  .copy{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);color:var(--mut);font-size:.9rem;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .lb{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;place-items:center;z-index:90;padding:20px}
   .lb.show{display:grid}.lb img{max-width:100%;max-height:92vh;border-radius:12px}
-  @media (max-width:920px){.hero-g,.grid2,.fgrid{grid-template-columns:1fr}.grid3,.gal{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}}
-  @media (max-width:560px){.grid3,.gal,.steps,.row2{grid-template-columns:1fr}section{padding:60px 0}}
+  /* cihaz mockup'ları */
+  .devices{position:relative;display:block;padding-bottom:48px}
+  .monitor{position:relative;background:#1b1f23;border-radius:20px;padding:12px 12px 16px;box-shadow:0 30px 80px rgba(0,0,0,.35);border:1px solid #2b3238}
+  .monitor .scr{border-radius:9px;overflow:hidden;aspect-ratio:16/9;background:#000}
+  .monitor .scr img,.phone .scr img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+  .monitor::after{content:'';position:absolute;left:50%;bottom:-46px;transform:translateX(-50%);width:26%;height:46px;background:linear-gradient(#2b3238,#1b1f23);clip-path:polygon(22% 0,78% 0,100% 100%,0 100%)}
+  .stand{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:38%;height:8px;border-radius:8px;background:#2b3238}
+  .phone{position:absolute;inset-inline-end:-12px;bottom:-6px;width:24%;min-width:118px;background:#111;border-radius:28px;padding:8px;border:2px solid #333;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  .phone .scr{border-radius:21px;overflow:hidden;aspect-ratio:9/19.5;background:#000;position:relative}
+  .phone .scr::before{content:'';position:absolute;top:6px;left:50%;transform:translateX(-50%);width:34%;height:12px;border-radius:12px;background:#000;z-index:2}
+  .contacts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  dialog.jd{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--txt);width:min(540px,94vw);padding:22px}
+  dialog.jd::backdrop{background:rgba(0,0,0,.55)}
+  .ok{color:var(--primary);font-weight:700}
+  .plogos{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+  .plogo{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;text-decoration:none;color:var(--txt);transition:box-shadow var(--dur)}
+  .plogo:hover{box-shadow:var(--shadow)}
+  .plogo img{height:56px;max-width:100%;object-fit:contain;background:#fff;border-radius:8px;padding:6px}
+  .plogo .ph{height:56px;width:56px;display:grid;place-items:center;border-radius:14px;background:var(--surface-2);font-size:1.6rem;font-weight:700;color:var(--primary)}
+  .plogo span{font-size:.9rem;color:var(--mut)}
+  .mailnote{margin:0}
+  @media (max-width:980px){.hero-g,.grid2,.fgrid{grid-template-columns:1fr}.grid3,.gal{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(3,1fr);margin-top:24px}.hero{padding-bottom:40px}}
+  @media (max-width:600px){body{font-size:16px}.grid3,.gal,.steps,.row2{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}section{padding:64px 0}.wrap{padding:0 18px}.phone{width:30%}}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}.btn:hover,.card:hover,.gal figure:hover{transform:none!important}}
 </style>
 </head>
 <body>
+<a class="skip" href="#main" data-t="skip">İçeriğe geç</a>
 <header class="top">
   <div class="wrap nav">
-    <a class="logo" href="#top"><i>🕌</i><span data-t="brand">Hafız Sarayı</span> <span class="badge" id="ver">β</span></a>
-    <button class="burger" id="burger" aria-label="Menü">☰</button>
+    <a class="logo" href="#main"><i><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-landmark"/></svg></i><span data-t="brand">Hafız Sarayı</span> <span class="badge" id="ver">β</span></a>
+    <button class="burger" id="burger" aria-label="Menü" aria-expanded="false" aria-controls="menu"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-menu"/></svg></button>
     <nav class="menu" id="menu">
-      <div class="mi"><button data-t="m_project">Proje ▾</button>
+      <div class="mi"><button type="button" aria-haspopup="true" aria-expanded="false"><span data-t="m_project">Proje</span><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-chevron-down"/></svg></button>
         <div class="mega">
-          <a href="#hakkinda"><em>🕌</em><div><b data-t="m_about">Hakkında</b><span data-t="m_about_d">Niyetimiz ve uyarımız</span></div></a>
-          <a href="#nasil"><em>🧭</em><div><b data-t="m_how">Nasıl kullanılır</b><span data-t="m_how_d">Dört adımda başla</span></div></a>
-          <a href="#ozellikler"><em>✨</em><div><b data-t="m_feat">Özellikler</b><span data-t="m_feat_d">Bina, kat, kelime, tilavet</span></div></a>
-          <a href="#galeri"><em>🖼</em><div><b data-t="m_gal">Ekran görüntüleri ve video</b><span data-t="m_gal_d">Tanıtım filmi</span></div></a>
+          <a href="#hakkinda"><i class="mic"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-landmark"/></svg></i><div><b data-t="m_about">Hakkında</b><span data-t="m_about_d">Niyetimiz ve uyarımız</span></div></a>
+          <a href="#nasil"><i class="mic"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-compass"/></svg></i><div><b data-t="m_how">Nasıl kullanılır</b><span data-t="m_how_d">Dört adımda başla</span></div></a>
+          <a href="#ozellikler"><i class="mic"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-sparkles"/></svg></i><div><b data-t="m_feat">Özellikler</b><span data-t="m_feat_d">Bina, kat, kelime, tilavet</span></div></a>
+          <a href="#galeri"><i class="mic"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-image"/></svg></i><div><b data-t="m_gal">Ekran görüntüleri ve video</b><span data-t="m_gal_d">Tanıtım filmi</span></div></a>
         </div></div>
-      <div class="mi"><button data-t="m_comm">Topluluk ▾</button>
+      <div class="mi"><button type="button" aria-haspopup="true" aria-expanded="false"><span data-t="m_comm">Topluluk</span><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-chevron-down"/></svg></button>
         <div class="mega">
-          <a href="#acik-kaynak"><em>💚</em><div><b data-t="m_os">Açık kaynak, kâr amacı yok</b><span data-t="m_os_d">MIT lisansı, herkese açık</span></div></a>
-          <a href="#danisman"><em>📚</em><div><b data-t="m_adv">Danışman çağrısı</b><span data-t="m_adv_d">İlahiyat mezunlarına davet</span></div></a>
-          <a href="#kariyer"><em>🤝</em><div><b data-t="m_jobs">Kariyer (gönüllü)</b><span data-t="m_jobs_d">Açık gönüllü pozisyonlar</span></div></a>
-          <a href="#erken-erisim"><em>🚀</em><div><b data-t="m_early">Erken erişim başvurusu</b><span data-t="m_early_d">Test ekibine katıl</span></div></a>
-          <a href="/tester/"><em>🧪</em><div><b data-t="m_tester">Tester girişi</b><span data-t="m_tester_d">Onaylanan test ekibi için</span></div></a>
-          <a href="#destekciler"><em>🏛</em><div><b data-t="m_part">İş birlikçiler ve sponsorlar</b><span data-t="m_part_d">Yatırımcılar, referans kurumlar</span></div></a>
+          <a href="#acik-kaynak"><i class="mic"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-heart-handshake"/></svg></i><div><b data-t="m_os">Açık kaynak, kâr amacı yok</b><span data-t="m_os_d">MIT lisansı, herkese açık</span></div></a>
+          <a href="#danisman"><i class="mic"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-graduation-cap"/></svg></i><div><b data-t="m_adv">Danışman çağrısı</b><span data-t="m_adv_d">İlahiyat mezunlarına davet</span></div></a>
+          <a href="#kariyer"><i class="mic"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-handshake"/></svg></i><div><b data-t="m_jobs">Kariyer (gönüllü)</b><span data-t="m_jobs_d">Açık gönüllü pozisyonlar</span></div></a>
+          <a href="#erken-erisim"><i class="mic"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-rocket"/></svg></i><div><b data-t="m_early">Erken erişim başvurusu</b><span data-t="m_early_d">Test ekibine katıl</span></div></a>
+          <a href="/tester/"><i class="mic"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-flask-conical"/></svg></i><div><b data-t="m_tester">Tester girişi</b><span data-t="m_tester_d">Onaylanan test ekibi için</span></div></a>
+          <a href="#destekciler"><i class="mic"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-building-2"/></svg></i><div><b data-t="m_part">İş birlikçiler ve sponsorlar</b><span data-t="m_part_d">Yatırımcılar, referans kurumlar</span></div></a>
         </div></div>
-      <div class="mi"><button data-t="m_res">Kaynaklar ▾</button>
+      <div class="mi"><button type="button" aria-haspopup="true" aria-expanded="false"><span data-t="m_res">Kaynaklar</span><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-chevron-down"/></svg></button>
         <div class="mega">
-          <a href="https://github.com/izmgamestudios/hafiz-sarayi" target="_blank" rel="noopener"><em>🐙</em><div><b>GitHub</b><span data-t="m_gh_d">Kaynak kodu ve katkı</span></div></a>
-          <a href="https://github.com/izmgamestudios/hafiz-sarayi/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><em>📝</em><div><b data-t="m_log">Değişiklik günlüğü</b><span data-t="m_log_d">Her sürümde ne değişti</span></div></a>
-          <a href="#kaynakca"><em>📖</em><div><b data-t="m_src">Veri kaynakları</b><span data-t="m_src_d">Metin, meal, tilavet lisansları</span></div></a>
-          <a href="#iletisim"><em>✉️</em><div><b data-t="m_contact">İletişim</b><span>E-posta · WhatsApp · LinkedIn</span></div></a>
+          <a href="https://github.com/izmgamestudios/hafiz-sarayi" target="_blank" rel="noopener"><i class="mic"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-github"/></svg></i><div><b>GitHub</b><span data-t="m_gh_d">Kaynak kodu ve katkı</span></div></a>
+          <a href="https://github.com/izmgamestudios/hafiz-sarayi/blob/main/CHANGELOG.md" target="_blank" rel="noopener"><i class="mic"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-list"/></svg></i><div><b data-t="m_log">Değişiklik günlüğü</b><span data-t="m_log_d">Her sürümde ne değişti</span></div></a>
+          <a href="#kaynakca"><i class="mic"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-book-open"/></svg></i><div><b data-t="m_src">Veri kaynakları</b><span data-t="m_src_d">Metin, meal, tilavet lisansları</span></div></a>
+          <a href="#iletisim"><i class="mic"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-mail"/></svg></i><div><b data-t="m_contact">İletişim</b><span>E-posta · WhatsApp · LinkedIn</span></div></a>
         </div></div>
       <div class="lang" role="group" aria-label="Dil"><button data-l="tr">TR</button><button data-l="en">EN</button><button data-l="ar">AR</button></div>
-      <button class="theme" id="theme" type="button" aria-label="Tema">🖥️</button>
-      <a class="btn gold" href="/simulasyon/" data-t="cta_open">▶ Simülasyonu aç</a>
+      <button class="theme" id="theme" type="button" aria-label="Tema"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-monitor"/></svg></button>
+      <a class="btn gold" href="/simulasyon/"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-play"/></svg><span data-t="cta_open">▶ Simülasyonu aç</span></a>
     </nav>
   </div>
 </header>
 
-<main id="top">
+<main id="main">
   <section class="hero">
     <div class="wrap hero-g">
       <div>
@@ -159,10 +204,10 @@
         <h1 data-t="h_title">Kur’an’ı bir hafıza sarayında ezberle</h1>
         <p class="lead" data-t="h_lead">Her sure bir bina, her ayet bir kat, her kelime o katın duvarında. Tilavetle kelime kelime takip et, ezberledikçe binalar yeşile dönsün.</p>
         <div class="pills"><span class="pill" data-t="p1">👧 Çocuklar</span><span class="pill" data-t="p2">📿 Hafız adayları</span><span class="pill" data-t="p3">👴 Yaşlılar</span><span class="pill" data-t="p4">🌐 TR · EN · AR</span></div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <a class="btn gold" href="/simulasyon/" data-t="cta_start">▶ Hemen başla</a>
-          <a class="btn" href="#galeri" data-t="cta_video">🎬 Tanıtım videosu</a>
-          <a class="btn" href="https://github.com/izmgamestudios/hafiz-sarayi" target="_blank" rel="noopener">🐙 GitHub</a>
+        <div class="cta-row">
+          <a class="btn gold" href="/simulasyon/"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-play"/></svg><span data-t="cta_start">▶ Hemen başla</span></a>
+          <a class="btn" href="#galeri"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-video"/></svg><span data-t="cta_video">🎬 Tanıtım videosu</span></a>
+          <a class="btn" href="https://github.com/izmgamestudios/hafiz-sarayi" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-github"/></svg>GitHub</a>
         </div>
       </div>
       <a class="devices" href="/simulasyon/" aria-label="Simülasyonu aç">
@@ -172,6 +217,22 @@
       </a>
     </div>
   </section>
+
+  <div class="wrap" aria-label="Sayılarla">
+    <div class="stats">
+      <div class="stat"><b>114</b><span data-t="st1">sure = bina</span></div>
+      <div class="stat"><b>6.236</b><span data-t="st2">ayet = kat</span></div>
+      <div class="stat"><b>77.429</b><span data-t="st3">kelime duvarlarda</span></div>
+      <div class="stat"><b>3</b><span data-t="st4">dil: TR · EN · AR</span></div>
+      <div class="stat"><b>%100</b><span data-t="st5">ücretsiz ve açık kaynak</span></div>
+    </div>
+    <div class="trust">
+      <span><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-code"/></svg><span data-t="tr1">MIT lisanslı açık kaynak</span></span>
+      <span><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-hand-heart"/></svg><span data-t="tr2">Kâr amacı yok</span></span>
+      <span><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-eye-off"/></svg><span data-t="tr3">Reklam yok</span></span>
+      <span><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-shield-check"/></svg><span data-t="tr4">Kişisel veri toplanmaz</span></span>
+    </div>
+  </div>
 
   <section id="hakkinda">
     <div class="wrap grid2" style="align-items:start">
@@ -211,12 +272,12 @@
       <span class="kicker" data-t="f_kick">Özellikler</span>
       <h2 data-t="f_title">Ezberi kolaylaştıran bir şehir</h2>
       <div class="grid3">
-        <div class="card"><div class="ic">🏙</div><h3 data-t="f1_t">114 sure, 114 bina</h3><p data-t="f1_p">Mushaf, nüzul, cüz, A–Z, Mekkî/Medenî ve duruma göre gruplama.</p></div>
-        <div class="card"><div class="ic">🎙</div><h3 data-t="f2_t">Tilavetle kelime takibi</h3><p data-t="f2_p">Mişârî Alafasy tilaveti; okunan kelime hem duvarda hem oynatıcıda renklenir.</p></div>
-        <div class="card"><div class="ic">🌐</div><h3 data-t="f3_t">Türkçe, İngilizce, Arapça</h3><p data-t="f3_p">Meal, tefsir, okunuş ve Latin harfleri; doğal erkek sesiyle meal.</p></div>
-        <div class="card"><div class="ic">🎵</div><h3 data-t="f4_t">Oynatma listeleri</h3><p data-t="f4_p">“3. cüzdayım”, “Namaz sureleri”… kaldığın yerden devam.</p></div>
-        <div class="card"><div class="ic">۩</div><h3 data-t="f5_t">Edep ve uyarılar</h3><p data-t="f5_p">Sure başında İstiâze ve Besmele, tilavet secdesi uyarısı, Sadakallâhülazîm.</p></div>
-        <div class="card"><div class="ic">📊</div><h3 data-t="f6_t">Geçmişim ve görevler</h3><p data-t="f6_p">Günlük süre, ısı haritası, günlük/haftalık/aylık hedefler.</p></div>
+        <div class="card"><div class="ic"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-building-2"/></svg></div><h3 data-t="f1_t">114 sure, 114 bina</h3><p data-t="f1_p">Mushaf, nüzul, cüz, A–Z, Mekkî/Medenî ve duruma göre gruplama.</p></div>
+        <div class="card"><div class="ic"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-headphones"/></svg></div><h3 data-t="f2_t">Tilavetle kelime takibi</h3><p data-t="f2_p">Mişârî Alafasy tilaveti; okunan kelime hem duvarda hem oynatıcıda renklenir.</p></div>
+        <div class="card"><div class="ic"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-globe"/></svg></div><h3 data-t="f3_t">Türkçe, İngilizce, Arapça</h3><p data-t="f3_p">Meal, tefsir, okunuş ve Latin harfleri; doğal erkek sesiyle meal.</p></div>
+        <div class="card"><div class="ic"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-list-music"/></svg></div><h3 data-t="f4_t">Oynatma listeleri</h3><p data-t="f4_p">“3. cüzdayım”, “Namaz sureleri”… kaldığın yerden devam.</p></div>
+        <div class="card"><div class="ic q" aria-hidden="true">۩</div><h3 data-t="f5_t">Edep ve uyarılar</h3><p data-t="f5_p">Sure başında İstiâze ve Besmele, tilavet secdesi uyarısı, Sadakallâhülazîm.</p></div>
+        <div class="card"><div class="ic"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-chart-column"/></svg></div><h3 data-t="f6_t">Geçmişim ve görevler</h3><p data-t="f6_p">Günlük süre, ısı haritası, günlük/haftalık/aylık hedefler.</p></div>
       </div>
     </div>
   </section>
@@ -245,7 +306,7 @@
         <h2 data-t="o_title">Herkesin, herkes için</h2>
         <p data-t="o_p1">Hafız Sarayı ücretsizdir ve öyle kalacak. Reklam yok, satış yok, kişisel veri toplanmaz. Kod MIT lisansıyla GitHub’da; Kur’an metni ve meal verileri kendi lisanslarıyla kullanılır.</p>
         <p data-t="o_p2">Veritabanı ve uygulamanın gelişmesi için maddi ve manevi desteğinizi bekliyoruz: kod, tasarım, ses, çeviri, test, dua ve yaymak.</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn gold" href="https://github.com/izmgamestudios/hafiz-sarayi" target="_blank" rel="noopener" data-t="o_cta">🐙 Koda katkı ver</a><a class="btn" href="mailto:izmgamestudios@gmail.com?subject=Haf%C4%B1z%20Saray%C4%B1%20destek" data-t="o_cta2">💚 Destek ol</a></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn gold" href="https://github.com/izmgamestudios/hafiz-sarayi" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-github"/></svg><span data-t="o_cta">🐙 Koda katkı ver</span></a><a class="btn" href="mailto:izmgamestudios@gmail.com?subject=Haf%C4%B1z%20Saray%C4%B1%20destek"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-heart-handshake"/></svg><span data-t="o_cta2">💚 Destek ol</span></a></div>
       </div>
       <div class="card" id="kaynakca">
         <h3 data-t="s_title">Veri kaynakları</h3>
@@ -275,7 +336,7 @@
         <div class="row2"><div><label data-t="f_name">Ad Soyad</label><input name="ad" required maxlength="80"></div><div><label data-t="f_mail">E-posta</label><input name="eposta" type="email" required maxlength="120"></div></div>
         <div><label data-t="f_edu">Eğitim / uzmanlık</label><input name="uzmanlik" maxlength="160" data-ph="ph_edu" placeholder="İlahiyat fakültesi, hafızlık, tefsir…"></div>
         <div><label data-t="f_msg">Mesajınız</label><textarea name="mesaj" rows="3" maxlength="1500"></textarea></div>
-        <button class="btn gold" type="submit" data-t="d_btn">📚 Danışman olarak başvur</button>
+        <button class="btn gold" type="submit"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-graduation-cap"/></svg><span data-t="d_btn">📚 Danışman olarak başvur</span></button>
       </form>
     </div>
   </section>
@@ -294,7 +355,7 @@
       <div>
         <span class="kicker" data-t="e_kick">Erken erişim</span>
         <h2 data-t="e_title">Test ekibine katıl</h2>
-        <p><a class="btn" href="/tester/" data-t="e_login">🧪 Zaten tester mısın? Giriş yap</a></p>
+        <p><a class="btn" href="/tester/"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-flask-conical"/></svg><span data-t="e_login">🧪 Zaten tester mısın? Giriş yap</span></a></p>
         <p data-t="e_p">Yeni özellikleri herkesten önce dene, çocuklarınla, anne babanla birlikte kullan ve bize ne zorladığını anlat. Başvurun e-posta ile bize ulaşır.</p>
       </div>
       <form class="card" data-form="erken-erisim">
@@ -302,7 +363,7 @@
         <div class="row2"><div><label data-t="f_who">Kim kullanacak?</label><select name="kullanici"><option data-t="o_who1">Kendim</option><option data-t="o_who2">Çocuğum</option><option data-t="o_who3">Annem / babam</option><option data-t="o_who4">Öğrencilerim</option></select></div>
         <div><label data-t="f_dev">Cihaz</label><select name="cihaz"><option>Android</option><option>iPhone / iPad</option><option data-t="o_pc">Bilgisayar</option></select></div></div>
         <div><label data-t="f_note">Not</label><textarea name="not" rows="2" maxlength="1000"></textarea></div>
-        <button class="btn gold" type="submit" data-t="e_btn">🚀 Başvur</button>
+        <button class="btn gold" type="submit"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-rocket"/></svg><span data-t="e_btn">🚀 Başvur</span></button>
       </form>
     </div>
   </section>
@@ -312,11 +373,11 @@
       <h2 data-t="c_title">Hata mı gördün, önerin mi var?</h2>
       <p class="lead" style="margin:0 auto 18px" data-t="c_p">Düzeltmek bizim için bir borçtur. Bize yaz:</p>
       <div class="contacts">
-        <a class="btn gold" href="mailto:izmgamestudios@gmail.com?subject=Haf%C4%B1z%20Saray%C4%B1">✉️ izmgamestudios@gmail.com</a>
-        <a class="btn" href="https://wa.me/905417709205" target="_blank" rel="noopener">💬 WhatsApp</a>
-        <a class="btn" href="tel:+905417709205">📞 0541 770 92 05</a>
-        <a class="btn" href="https://www.linkedin.com/in/huseyin-bayer-izmgamestudios/" target="_blank" rel="noopener">in LinkedIn</a>
-        <button class="btn" type="button" onclick="HafizBot.report()" data-t="c_bot">📝 Öneri / hata bildir</button>
+        <a class="btn gold" href="mailto:izmgamestudios@gmail.com?subject=Haf%C4%B1z%20Saray%C4%B1"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-mail"/></svg>izmgamestudios@gmail.com</a>
+        <a class="btn" href="https://wa.me/905417709205" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-whatsapp"/></svg>WhatsApp</a>
+        <a class="btn" href="tel:+905417709205"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-phone"/></svg>0541 770 92 05</a>
+        <a class="btn" href="https://www.linkedin.com/in/huseyin-bayer-izmgamestudios/" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-briefcase"/></svg>LinkedIn</a>
+        <button class="btn" type="button" onclick="HafizBot.report()"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-message-circle"/></svg><span data-t="c_bot">📝 Öneri / hata bildir</span></button>
       </div>
     </div>
   </section>
@@ -326,13 +387,13 @@
   <div class="wrap">
     <div class="fgrid">
       <div>
-        <a class="logo" href="#top"><i>🕌</i><span data-t="brand">Hafız Sarayı</span></a>
+        <a class="logo" href="#main"><i><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-landmark"/></svg></i><span data-t="brand">Hafız Sarayı</span></a>
         <p style="color:var(--mut);margin-top:10px" data-t="ft_p">Açık kaynak, kâr amacı gütmeyen Kur’an hafıza sarayı. Bir hocanın yerini tutmaz; ezberinizi bir hocaya dinletin.</p>
       </div>
       <div><b data-t="m_project">Proje</b><a href="#hakkinda" data-t="m_about">Hakkında</a><a href="#nasil" data-t="m_how">Nasıl kullanılır</a><a href="#ozellikler" data-t="m_feat">Özellikler</a><a href="/simulasyon/" data-t="cta_open">▶ Simülasyonu aç</a></div>
       <div><b data-t="m_comm">Topluluk</b><a href="#danisman" data-t="m_adv">Danışman çağrısı</a><a href="#kariyer" data-t="m_jobs">Kariyer (gönüllü)</a><a href="#erken-erisim" data-t="m_early">Erken erişim başvurusu</a><a href="#acik-kaynak" data-t="m_os">Açık kaynak, kâr amacı yok</a></div>
       <div><b data-t="m_res">Kaynaklar</b><a href="https://github.com/izmgamestudios/hafiz-sarayi" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/izmgamestudios/hafiz-sarayi/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-t="m_log">Değişiklik günlüğü</a><a href="#kaynakca" data-t="m_src">Veri kaynakları</a><a href="/danisman/" data-t="m_advp">Danışman paneli</a><a href="/tester/" data-t="m_tester">Tester girişi</a><a href="/cerez-politikasi/" data-t="m_cookie">Çerez politikası</a></div>
-      <div><b data-t="m_contact">İletişim</b><a href="mailto:izmgamestudios@gmail.com">✉️ izmgamestudios@gmail.com</a><a href="https://wa.me/905417709205" target="_blank" rel="noopener">💬 WhatsApp</a><a href="tel:+905417709205">📞 0541 770 92 05</a><a href="https://www.linkedin.com/in/huseyin-bayer-izmgamestudios/" target="_blank" rel="noopener">in LinkedIn</a></div>
+      <div><b data-t="m_contact">İletişim</b><a href="mailto:izmgamestudios@gmail.com"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-mail"/></svg>izmgamestudios@gmail.com</a><a href="https://wa.me/905417709205" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-whatsapp"/></svg>WhatsApp</a><a href="tel:+905417709205"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-phone"/></svg>0541 770 92 05</a><a href="https://www.linkedin.com/in/huseyin-bayer-izmgamestudios/" target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-briefcase"/></svg>LinkedIn</a></div>
     </div>
     <div class="copy"><span>© 2026 IZM Game Studios · Ortak Ofis · <span data-t="ft_lic">MIT lisansı, kâr amacı gütmez</span></span><span id="verFoot"></span></div>
   </div>
@@ -340,14 +401,14 @@
 <div id="cn" hidden style="position:fixed;left:12px;right:12px;bottom:12px;z-index:85;max-width:640px;margin:0 auto;background:var(--bg2);border:2px solid var(--gold);border-radius:16px;padding:14px 16px;box-shadow:0 10px 40px #0009">
   <b data-t="cn_t">🍪 Çerez ve anonim kullanım</b>
   <p style="margin:.4em 0 .7em;font-size:.95em" data-t="cn_p">Uygulamada sana anonim bir kullanıcı adı (ör. anonim2745) verilir. İzin verirsen yalnızca anonim kullanım bilgileri (ekranlarda geçen süre, tıklama sayısı, çalışılan ayetler) uygulamayı geliştirmek için saklanır. Ad, e-posta, konum gibi kişisel veri toplanmaz.</p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn gold" type="button" id="cnY" data-t="cn_y">Kabul et</button><button class="btn" type="button" id="cnN" data-t="cn_n">Reddet</button><a href="/cerez-politikasi/" data-t="m_cookie">Çerez politikası</a></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn gold" type="button" id="cnY"><span data-t="cn_y">Kabul et</span></button><button class="btn" type="button" id="cnN"><span data-t="cn_n">Reddet</span></button><a href="/cerez-politikasi/" data-t="m_cookie">Çerez politikası</a></div>
 </div>
 <div class="lb" id="lb"><img alt=""></div>
 <dialog class="jd" id="jd"><form method="dialog" id="jf" style="display:grid;gap:10px">
   <h3 id="jt" style="margin:0"></h3>
   <div class="row2"><div><label data-t="f_name">Ad Soyad</label><input name="ad" required maxlength="80"></div><div><label data-t="f_mail">E-posta</label><input name="eposta" type="email" required maxlength="120"></div></div>
   <div><label data-t="f_exp">Deneyim, haftalık ayırabileceğin süre, GitHub / portföy</label><textarea name="mesaj" rows="4" maxlength="1500"></textarea></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold" type="submit" data-t="j_send">🤝 Başvuruyu gönder</button><button class="btn" type="button" onclick="document.getElementById('jd').close()" data-t="j_cancel">Vazgeç</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold" type="submit"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-handshake"/></svg><span data-t="j_send">🤝 Başvuruyu gönder</span></button><button class="btn" type="button" onclick="document.getElementById('jd').close()"><span data-t="j_cancel">Vazgeç</span></button></div>
   <p class="jm" style="margin:0"></p>
 </form></dialog>
 <script src="/assets/chatbot.js" defer></script>
@@ -370,7 +431,7 @@ const T = {
   d_kick:'Call for advisors',d_title:'We warmly invite theology graduates to join us',d_p:'We are looking for advice from theology graduates, hafizes and teachers on the accuracy of symbols, tafsir choices, reminders and how things are explained to children. We are preparing a separate advisor panel for corrections, approvals and comments.',f_name:'Full name',f_mail:'Email',f_edu:'Education / expertise',ph_edu:'Theology faculty, hifz, tafsir…',f_msg:'Your message',d_btn:'📚 Apply as an advisor',
   k_kick:'Careers · Volunteer',k_title:'Open volunteer roles',k_lead:'All roles are volunteer and remote. Even a few hours a week matter.',
   e_kick:'Early access',e_title:'Join the test team',e_p:'Try new features before anyone else, use them with your children or parents, and tell us what was hard. Your application reaches us by email.',f_who:'Who will use it?',o_who1:'Myself',o_who2:'My child',o_who3:'My mother / father',o_who4:'My students',f_dev:'Device',o_pc:'Computer',f_note:'Note',e_btn:'🚀 Apply',
-  c_title:'Spotted a mistake or have an idea?',c_p:'Correcting it is a duty for us. Write to us:',ft_p:'An open-source, non-profit Qur’an memory palace. It does not replace a teacher; recite your memorisation to one.',ft_lic:'MIT licence, non-profit',c_bot:'📝 Suggest / report',m_tester:'Tester sign-in',m_tester_d:'For the approved test team',m_cookie:'Cookie policy',e_login:'🧪 Already a tester? Sign in',cn_t:'🍪 Cookies and anonymous usage',cn_p:'The app gives you an anonymous name (e.g. anonim2745). If you allow it, only anonymous usage data (time on screens, click counts, ayahs studied) is stored to improve the app. No personal data such as name, email or location is collected.',cn_y:'Accept',cn_n:'Decline',pt_kick:'Walking with us',pt_title:'Partners, supporters and sponsors',pt_join:'Would your organisation like to support us?',m_part:'Partners & sponsors',m_part_d:'Investors, reference institutions',cat_is_birligi:'🤝 Partners',cat_yatirimci:'💼 Investors',cat_referans:'🏛 Reference institutions',cat_sponsor:'⭐ Sponsors',cat_destekci:'💚 Supporters',m_advp:'Advisor panel',g_note:'The video is narrated and subtitled in the selected language. Change the language from the top menu.',f_exp:'Experience, weekly time you can give, GitHub / portfolio',j_send:'🤝 Send application',j_cancel:'Cancel',sent:'✅ Received, thank you! We will get back to you.',fallback:'Could not reach the server; your email app will open instead.',apply:'🤝 Apply'},
+  c_title:'Spotted a mistake or have an idea?',c_p:'Correcting it is a duty for us. Write to us:',ft_p:'An open-source, non-profit Qur’an memory palace. It does not replace a teacher; recite your memorisation to one.',ft_lic:'MIT licence, non-profit',c_bot:'Suggest / report',skip:'Skip to content',st1:'surahs = buildings',st2:'ayahs = floors',st3:'words on the walls',st4:'languages: TR · EN · AR',st5:'free and open source',tr1:'MIT-licensed open source',tr2:'Non-profit',tr3:'No ads',tr4:'No personal data collected',m_tester:'Tester sign-in',m_tester_d:'For the approved test team',m_cookie:'Cookie policy',e_login:'🧪 Already a tester? Sign in',cn_t:'🍪 Cookies and anonymous usage',cn_p:'The app gives you an anonymous name (e.g. anonim2745). If you allow it, only anonymous usage data (time on screens, click counts, ayahs studied) is stored to improve the app. No personal data such as name, email or location is collected.',cn_y:'Accept',cn_n:'Decline',pt_kick:'Walking with us',pt_title:'Partners, supporters and sponsors',pt_join:'Would your organisation like to support us?',m_part:'Partners & sponsors',m_part_d:'Investors, reference institutions',cat_is_birligi:'🤝 Partners',cat_yatirimci:'💼 Investors',cat_referans:'🏛 Reference institutions',cat_sponsor:'⭐ Sponsors',cat_destekci:'💚 Supporters',m_advp:'Advisor panel',g_note:'The video is narrated and subtitled in the selected language. Change the language from the top menu.',f_exp:'Experience, weekly time you can give, GitHub / portfolio',j_send:'🤝 Send application',j_cancel:'Cancel',sent:'✅ Received, thank you! We will get back to you.',fallback:'Could not reach the server; your email app will open instead.',apply:'🤝 Apply'},
  ar: {brand:'قصر الحافظ',m_project:'المشروع ▾',m_about:'من نحن',m_about_d:'نيتنا وتنبيهنا',m_how:'طريقة الاستخدام',m_how_d:'ابدأ في أربع خطوات',m_feat:'المزايا',m_feat_d:'مبنى، طابق، كلمة، تلاوة',m_gal:'صور وفيديو',m_gal_d:'فيلم تعريفي',
   m_comm:'المجتمع ▾',m_os:'مفتوح المصدر وغير ربحي',m_os_d:'رخصة MIT ومتاح للجميع',m_adv:'دعوة للمستشارين',m_adv_d:'دعوة لخريجي الشريعة',m_jobs:'وظائف تطوعية',m_jobs_d:'أدوار تطوعية مفتوحة',m_early:'الوصول المبكر',m_early_d:'انضم إلى فريق الاختبار',
   m_res:'المصادر ▾',m_gh_d:'الشيفرة المصدرية والمساهمة',m_log:'سجل التغييرات',m_log_d:'ما الجديد في كل إصدار',m_src:'مصادر البيانات',m_src_d:'تراخيص النص والترجمة والتلاوة',m_contact:'تواصل',cta_open:'▶ افتح المحاكاة',
@@ -386,7 +447,7 @@ const T = {
   d_kick:'دعوة للمستشارين',d_title:'نرحب بخريجي الشريعة بكل احترام',d_p:'نطلب مشورة خريجي كليات الشريعة والحفاظ والمعلمين في صحة الرموز واختيارات التفسير والتنبيهات وطريقة الشرح للأطفال. نُعدّ لوحة خاصة للمستشارين للتصحيح والموافقة والتعليق.',f_name:'الاسم الكامل',f_mail:'البريد الإلكتروني',f_edu:'التعليم / التخصص',ph_edu:'كلية الشريعة، الحفظ، التفسير…',f_msg:'رسالتك',d_btn:'📚 قدّم كمستشار',
   k_kick:'وظائف · تطوع',k_title:'أدوار تطوعية مفتوحة',k_lead:'جميع الأدوار تطوعية وعن بُعد. حتى ساعات قليلة في الأسبوع لها قيمة.',
   e_kick:'الوصول المبكر',e_title:'انضم إلى فريق الاختبار',e_p:'جرّب المزايا الجديدة قبل الجميع، واستخدمها مع أطفالك أو والديك، وأخبرنا بما كان صعبًا. يصلنا طلبك بالبريد.',f_who:'من سيستخدمه؟',o_who1:'أنا',o_who2:'طفلي',o_who3:'أمي / أبي',o_who4:'طلابي',f_dev:'الجهاز',o_pc:'حاسوب',f_note:'ملاحظة',e_btn:'🚀 قدّم',
-  c_title:'هل رأيت خطأ أو لديك اقتراح؟',c_p:'تصحيحه دين علينا. راسلنا:',ft_p:'قصر ذاكرة للقرآن مفتوح المصدر وغير ربحي. لا يغني عن المعلم؛ اعرض حفظك على معلم.',ft_lic:'رخصة MIT، غير ربحي',c_bot:'📝 اقتراح / بلاغ',m_tester:'دخول المختبرين',m_tester_d:'لفريق الاختبار المعتمد',m_cookie:'سياسة الكوكيز',e_login:'🧪 مختبر بالفعل؟ سجّل الدخول',cn_t:'🍪 الكوكيز والاستخدام المجهول',cn_p:'يمنحك التطبيق اسمًا مجهولًا (مثل anonim2745). إن سمحت، تُحفظ بيانات استخدام مجهولة فقط (الوقت على الشاشات، عدد النقرات، الآيات المدروسة) لتحسين التطبيق. لا تُجمع بيانات شخصية.',cn_y:'قبول',cn_n:'رفض',pt_kick:'يسيرون معنا',pt_title:'الشركاء والداعمون والرعاة',pt_join:'هل ترغب مؤسستكم في دعمنا؟',m_part:'الشركاء والرعاة',m_part_d:'المستثمرون والمؤسسات المرجعية',cat_is_birligi:'🤝 الشركاء',cat_yatirimci:'💼 المستثمرون',cat_referans:'🏛 مؤسسات مرجعية',cat_sponsor:'⭐ الرعاة',cat_destekci:'💚 الداعمون',m_advp:'لوحة المستشار',g_note:'الفيديو مسجل بالصوت ومترجم باللغة المختارة. غيّر اللغة من القائمة العلوية.',f_exp:'الخبرة والوقت الأسبوعي وGitHub / أعمالك',j_send:'🤝 أرسل الطلب',j_cancel:'إلغاء',sent:'✅ وصل طلبك، شكرًا لك! سنتواصل معك.',fallback:'تعذر الوصول إلى الخادم؛ سيفتح تطبيق البريد بدلًا من ذلك.',apply:'🤝 قدّم'}
+  c_title:'هل رأيت خطأ أو لديك اقتراح؟',c_p:'تصحيحه دين علينا. راسلنا:',ft_p:'قصر ذاكرة للقرآن مفتوح المصدر وغير ربحي. لا يغني عن المعلم؛ اعرض حفظك على معلم.',ft_lic:'رخصة MIT، غير ربحي',c_bot:'اقتراح / بلاغ',skip:'انتقل إلى المحتوى',st1:'سورة = مبنى',st2:'آية = طابق',st3:'كلمة على الجدران',st4:'لغات: TR · EN · AR',st5:'مجاني ومفتوح المصدر',tr1:'مفتوح المصدر برخصة MIT',tr2:'غير ربحي',tr3:'بلا إعلانات',tr4:'لا تُجمع بيانات شخصية',m_tester:'دخول المختبرين',m_tester_d:'لفريق الاختبار المعتمد',m_cookie:'سياسة الكوكيز',e_login:'🧪 مختبر بالفعل؟ سجّل الدخول',cn_t:'🍪 الكوكيز والاستخدام المجهول',cn_p:'يمنحك التطبيق اسمًا مجهولًا (مثل anonim2745). إن سمحت، تُحفظ بيانات استخدام مجهولة فقط (الوقت على الشاشات، عدد النقرات، الآيات المدروسة) لتحسين التطبيق. لا تُجمع بيانات شخصية.',cn_y:'قبول',cn_n:'رفض',pt_kick:'يسيرون معنا',pt_title:'الشركاء والداعمون والرعاة',pt_join:'هل ترغب مؤسستكم في دعمنا؟',m_part:'الشركاء والرعاة',m_part_d:'المستثمرون والمؤسسات المرجعية',cat_is_birligi:'🤝 الشركاء',cat_yatirimci:'💼 المستثمرون',cat_referans:'🏛 مؤسسات مرجعية',cat_sponsor:'⭐ الرعاة',cat_destekci:'💚 الداعمون',m_advp:'لوحة المستشار',g_note:'الفيديو مسجل بالصوت ومترجم باللغة المختارة. غيّر اللغة من القائمة العلوية.',f_exp:'الخبرة والوقت الأسبوعي وGitHub / أعمالك',j_send:'🤝 أرسل الطلب',j_cancel:'إلغاء',sent:'✅ وصل طلبك، شكرًا لك! سنتواصل معك.',fallback:'تعذر الوصول إلى الخادم؛ سيفتح تطبيق البريد بدلًا من ذلك.',apply:'🤝 قدّم'}
 };
 const JOBS = [
  {ic:'🧑‍💻', tr:['Frontend / three.js geliştirici','3D sahne, performans, mobil uyum.'], en:['Frontend / three.js developer','3D scene, performance, mobile.'], ar:['مطور واجهات / three.js','المشهد ثلاثي الأبعاد والأداء والجوال.'], tags:['JavaScript','three.js']},
@@ -405,7 +466,8 @@ document.querySelectorAll('[data-ph]').forEach(e => { TR0[e.dataset.ph] = e.plac
 TR0.cat_is_birligi = '🤝 İş birlikçilerimiz'; TR0.cat_yatirimci = '💼 Yatırımcılarımız'; TR0.cat_referans = '🏛 Referans kurumlar'; TR0.cat_sponsor = '⭐ Sponsorlarımız'; TR0.cat_destekci = '💚 Destekçilerimiz';
 TR0.apply = '🤝 Başvur'; TR0.sent = '✅ Başvurun bize ulaştı, teşekkürler! Sana döneceğiz.'; TR0.fallback = 'Sunucuya ulaşılamadı; e-posta uygulaman açılıyor.'; TR0.mailnote = 'E-posta uygulamanız bilgilerle dolu açılır; yalnızca gönder’e basın.';
 let lang = 'tr';
-const t = k => (T[lang] && T[lang][k]) || TR0[k] || k;
+const strip = v => String(v).replace(/^(?:[\p{Extended_Pictographic}\u2190-\u21FF\u2300-\u23FF\u25A0-\u27BF\uFE0F\u200D]+\s*)+/u, '');
+const t = k => strip((T[lang] && T[lang][k]) || TR0[k] || k).replace(/\s*▾$/, '');
 function setLang(l){
   lang = ['tr', 'en', 'ar'].includes(l) ? l : 'tr';
   try { localStorage.setItem('hafiz:site-lang', lang); } catch {}
@@ -446,12 +508,13 @@ function renderJobs(){
   const box = document.getElementById('jobs'); box.innerHTML = '';
   (LIVE_JOBS || JOBS).forEach(j => {
     const [title, desc] = j[lang] || j.tr, c = document.createElement('div'); c.className = 'card';
-    const h = document.createElement('h3'); h.textContent = `${j.ic} ${title}`;
+    const h = document.createElement('h3'); h.textContent = title;
+    const ib = document.createElement('div'); ib.className = 'ic'; ib.innerHTML = '<svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-hand-heart"/></svg>';
     const p = document.createElement('p'); p.textContent = desc;
     const tg = document.createElement('div'); j.tags.forEach(x => { const s = document.createElement('span'); s.className = 'tag'; s.textContent = x; tg.appendChild(s); });
     const a = document.createElement('button'); a.type = 'button'; a.className = 'btn'; a.textContent = t('apply');
-    a.onclick = () => { curJob = j; document.getElementById('jt').textContent = `${j.ic} ${title}`; const f = document.getElementById('jf'); f.reset(); f.querySelector('.jm').textContent = ''; document.getElementById('jd').showModal(); };
-    c.append(h, p, tg, a); box.appendChild(c);
+    a.onclick = () => { curJob = j; document.getElementById('jt').textContent = title; const f = document.getElementById('jf'); f.reset(); f.querySelector('.jm').textContent = ''; document.getElementById('jd').showModal(); };
+    c.append(ib, h, p, tg, a); box.appendChild(c);
   });
 }
 // Başvuru formları: e-posta uygulamasını doldurulmuş açar (veritabanı yok)
@@ -483,8 +546,8 @@ document.getElementById('jf').addEventListener('submit', async e => {
   catch { m.textContent = t('fallback'); mailFallback('Hafız Sarayı gönüllü başvurusu: ' + (curJob ? curJob.tr[0] : ''), fd); }
 });
 // tema: sistem → açık → koyu
-const THEMES = ['system', 'light', 'dark'], TI = { system: '🖥️', light: '☀️', dark: '🌙' };
-function applyTheme(th){ if (th === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = th; document.getElementById('theme').textContent = TI[th]; document.getElementById('theme').title = th; }
+const THEMES = ['system', 'light', 'dark'], TI = { system: 'monitor', light: 'sun', dark: 'moon' }, TL = { system: 'Tema: sistem', light: 'Tema: açık', dark: 'Tema: koyu' };
+function applyTheme(th){ if (th === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = th; const tb = document.getElementById('theme'); tb.innerHTML = `<svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-${TI[th]}"/></svg>`; tb.title = TL[th]; tb.setAttribute('aria-label', TL[th]); }
 let theme = 'system'; try { theme = localStorage.getItem('hafiz:theme') || 'system'; } catch {}
 applyTheme(theme);
 document.getElementById('theme').onclick = () => { theme = THEMES[(THEMES.indexOf(theme) + 1) % 3]; try { localStorage.setItem('hafiz:theme', theme); } catch {} applyTheme(theme); };
@@ -504,10 +567,12 @@ async function setVideo(){
   const set = v => { try { localStorage.setItem('hafiz:consent', JSON.stringify(v)); } catch {} box.hidden = true; };
   document.getElementById('cnY').onclick = () => set('yes'); document.getElementById('cnN').onclick = () => set('no'); })();
 // menü
-document.querySelectorAll('.mi>button').forEach(b => b.addEventListener('click', e => { const mi = b.parentElement, o = mi.classList.contains('open'); document.querySelectorAll('.mi').forEach(x => x.classList.remove('open')); if (!o) mi.classList.add('open'); e.stopPropagation(); }));
-document.addEventListener('click', () => document.querySelectorAll('.mi').forEach(x => x.classList.remove('open')));
+const closeMenus = () => document.querySelectorAll('.mi').forEach(x => { x.classList.remove('open'); x.querySelector('button').setAttribute('aria-expanded', 'false'); });
+document.querySelectorAll('.mi>button').forEach(b => b.addEventListener('click', e => { const mi = b.parentElement, o = mi.classList.contains('open'); closeMenus(); if (!o){ mi.classList.add('open'); b.setAttribute('aria-expanded', 'true'); } e.stopPropagation(); }));
+document.addEventListener('click', e => { if (!e.target.closest('.mega')) closeMenus(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ const open = document.querySelector('.mi.open>button'); closeMenus(); if (open) open.focus(); } });
 document.querySelectorAll('.mega a,.menu>a').forEach(a => a.addEventListener('click', () => { document.getElementById('menu').classList.remove('show'); }));
-document.getElementById('burger').onclick = () => document.getElementById('menu').classList.toggle('show');
+document.getElementById('burger').onclick = e => { const m = document.getElementById('menu'), on = m.classList.toggle('show'); e.currentTarget.setAttribute('aria-expanded', String(on)); };
 document.querySelectorAll('.lang button').forEach(b => b.onclick = () => setLang(b.dataset.l));
 // galeri büyütme
 const lb = document.getElementById('lb');

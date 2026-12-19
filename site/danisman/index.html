@@ -3,6 +3,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <meta name="robots" content="noindex,nofollow">
 <title>Danışman paneli · Hafız Sarayı</title>
 <link rel="stylesheet" href="/panel/panel.css">
@@ -11,7 +12,7 @@
 </head>
 <body>
 <div id="login" class="login" hidden>
-  <h2 style="margin:0">📚 Danışman paneli</h2>
+  <h2 style="margin:0">Danışman paneli</h2>
   <p class="mut" style="margin:0">Hafız Sarayı’na gönüllü danışmanlık yapan hocalarımız için. Hesabınızı yönetici açar; şifrenizi size gelen e-postadaki bağlantıyla kendiniz belirlersiniz.</p>
   <div><label for="le">E-posta</label><input id="le" type="email" autocomplete="username"></div>
   <div><label for="lp">Şifre</label><input id="lp" type="password" autocomplete="current-password"></div>
@@ -22,16 +23,16 @@
 
 <div id="app" class="app" hidden>
   <aside>
-    <div class="brand">📚 Danışman paneli</div>
-    <button data-v="open" class="on">🟠 Açık bildirimler</button>
-    <button data-v="mine">🙋 Üstlendiklerim</button>
-    <button data-v="review">🔵 İncelemede</button>
-    <button data-v="done">✅ Çözülenler</button>
-    <button data-v="all">📋 Hepsi</button>
+    <div class="brand"><span class="logo"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-graduation-cap"/></svg></span>Danışman paneli</div>
+    <button data-v="open" class="on"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-inbox"/></svg>Açık bildirimler</button>
+    <button data-v="mine"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-user"/></svg>Üstlendiklerim</button>
+    <button data-v="review"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-search"/></svg>İncelemede</button>
+    <button data-v="done"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-circle-check"/></svg>Çözülenler</button>
+    <button data-v="all"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-list"/></svg>Hepsi</button>
     <div style="margin-top:auto;display:grid;gap:6px">
-      <a class="btn" href="/simulasyon/" target="_blank">🕌 Uygulama</a>
-      <a class="btn" href="/yonetim/" id="toAdmin" hidden>⚙️ Yönetim</a>
-      <button id="logout">↩ Çıkış</button>
+      <a class="btn" href="/simulasyon/" target="_blank"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-landmark"/></svg>Uygulama</a>
+      <a class="btn" href="/yonetim/" id="toAdmin" hidden><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-settings"/></svg>Yönetim</a>
+      <button id="logout"><svg class="i" aria-hidden="true"><use href="/assets/icons.svg#i-log-out"/></svg>Çıkış</button>
       <span class="mut" id="who" style="font-size:.82em"></span>
     </div>
   </aside>
